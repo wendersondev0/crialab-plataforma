@@ -13,4 +13,6 @@ public interface IFavoritosUsuario
     Task<IReadOnlyList<FavoritoContaItem>> ListarDaContaAsync(string usuarioId, CancellationToken cancelamento = default);
 
     Task RemoverDaContaAsync(string usuarioId, string produtoId, CancellationToken cancelamento = default);
+
+    Task MesclarAsync(string usuarioId, IReadOnlyList<string>? ids, CancellationToken cancelamento = default);
 }

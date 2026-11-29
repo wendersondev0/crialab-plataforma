@@ -33,10 +33,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
+import { useFavoritos } from "./favoritos";
 import { destinoLocal, gravarToken } from "./sessao";
 
 const rota = useRoute();
 const router = useRouter();
+const favoritos = useFavoritos();
 const email = ref("");
 const senha = ref("");
 const lembrar = ref(false);
@@ -66,6 +68,7 @@ async function enviar() {
       return;
     }
     gravarToken(corpo.accessToken, lembrar.value);
+    await favoritos.mesclarAnonimos();
     await router.push(destinoLocal(rota.query.returnUrl, "/"));
   } catch {
     erroRede.value = "Não foi possível entrar.";
