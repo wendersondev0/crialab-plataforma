@@ -72,4 +72,38 @@ public sealed class FavoritosUsuario(ContextoAplicacao db) : IFavoritosUsuario
         db.Favoritos.Remove(favorito);
         await db.SaveChangesAsync(cancelamento);
     }
+
+    public async Task MesclarAsync(string usuarioId, IReadOnlyList<string>? ids, CancellationToken cancelamento = default)
+    {
+        if (ids is null || ids.Count == 0)
+            return;
+
+        var existentes = await db.Favoritos.AsNoTracking()
+            .Where(x => x.UsuarioId == usuarioId)
+            .Select(x => x.ProdutoId)
+            .ToListAsync(cancelamento);
+        var jaTem = existentes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var novos = new List<Favorito>();
+        foreach (var bruto in ids)
+        {
+            var id = bruto?.Trim();
+            if (string.IsNullOrWhiteSpace(id) || jaTem.Contains(id))
+                continue;
+            if (!await db.Produtos.AnyAsync(x => x.Id == id, cancelamento))
+                continue;
+            novos.Add(new Favorito
+            {
+                UsuarioId = usuarioId,
+                ProdutoId = id,
+                CriadoEm = DateTime.UtcNow
+            });
+            jaTem.Add(id);
+        }
+
+        if (novos.Count == 0)
+            return;
+
+        db.Favoritos.AddRange(novos);
+        await db.SaveChangesAsync(cancelamento);
+    }
 }

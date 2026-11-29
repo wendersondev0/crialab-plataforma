@@ -39,5 +39,26 @@ export const useFavoritos = defineStore("favoritos", () => {
     return agora;
   }
 
-  return { ids, tem, alternar };
+  function limpar() {
+    ids.value = [];
+    localStorage.removeItem(CHAVE);
+  }
+
+  async function mesclarAnonimos() {
+    const lista = ler();
+    const token = lerToken();
+    if (!lista.length || !token) return;
+    const resposta = await fetch("/api/conta/favoritos/mesclar", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ ids: lista }),
+    });
+    if (!resposta.ok) return;
+    limpar();
+  }
+
+  return { ids, tem, alternar, limpar, mesclarAnonimos };
 });

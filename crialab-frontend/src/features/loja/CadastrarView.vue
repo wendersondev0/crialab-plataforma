@@ -37,9 +37,11 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { RouterLink, useRouter } from "vue-router";
+import { useFavoritos } from "./favoritos";
 import { gravarToken } from "./sessao";
 
 const router = useRouter();
+const favoritos = useFavoritos();
 const nomeCompleto = ref("");
 const email = ref("");
 const senha = ref("");
@@ -76,6 +78,7 @@ async function enviar() {
       return;
     }
     gravarToken(corpo.accessToken, false);
+    await favoritos.mesclarAnonimos();
     await router.push("/conta");
   } catch {
     erroRede.value = "Não foi possível criar a conta.";
