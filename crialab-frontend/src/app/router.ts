@@ -9,6 +9,8 @@ import CheckoutView from "../features/loja/CheckoutView.vue";
 import ReciboView from "../features/loja/ReciboView.vue";
 import ContatoView from "../features/loja/ContatoView.vue";
 import SobreView from "../features/loja/SobreView.vue";
+import PrivacidadeView from "../features/loja/PrivacidadeView.vue";
+import ErroView from "../features/loja/ErroView.vue";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -26,9 +28,13 @@ export const router = createRouter({
         { path: "recibo/:id", name: "recibo", component: ReciboView },
         { path: "contato", name: "contato", component: ContatoView },
         { path: "sobre", name: "sobre", component: SobreView },
+        { path: "privacidade", name: "privacidade", component: PrivacidadeView },
+        { path: "Privacy", redirect: "/privacidade" },
+        { path: "Error", name: "erro", component: ErroView },
         { path: "pronta-entrega", redirect: { path: "/produtos", query: { ModalidadeFiltro: "pronta-entrega" } } },
         { path: "sob-demanda", redirect: { path: "/produtos", query: { ModalidadeFiltro: "sob-demanda" } } },
         { path: "personalizados", redirect: { path: "/produtos", query: { ModalidadeFiltro: "personalizado" } } },
+        { path: ":pathMatch(.*)*", name: "nao-encontrado", component: ErroView },
       ],
     },
   ],
