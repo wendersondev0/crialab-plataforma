@@ -1,9 +1,11 @@
 using System.Text;
 using CriaLab.Application;
+using CriaLab.Application.Admin;
 using CriaLab.Application.Comercio;
 using CriaLab.Application.Conta;
 using CriaLab.Application.Identidade;
 using CriaLab.Domain.Identidade;
+using CriaLab.Infrastructure.Admin;
 using CriaLab.Infrastructure.Arquivos;
 using CriaLab.Infrastructure.Comercio;
 using CriaLab.Infrastructure.Conta;
@@ -72,6 +74,7 @@ public static class InjecaoInfraestrutura
         services.AddScoped<IPedidosConta, PedidosContaLoja>();
         services.AddScoped<IOrcamentosConta, OrcamentosContaLoja>();
         services.AddScoped<IPerguntasConta, PerguntasContaLoja>();
+        services.AddScoped<IProdutosAdmin, ProdutosAdmin>();
         services.AddScoped<IRecibos, Recibos>();
         services.AddScoped<IContatos, Contatos>();
         services.AddScoped<GravadorImagem>();
