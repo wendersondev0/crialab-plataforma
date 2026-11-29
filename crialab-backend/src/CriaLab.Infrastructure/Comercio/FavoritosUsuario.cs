@@ -33,4 +33,43 @@ public sealed class FavoritosUsuario(ContextoAplicacao db) : IFavoritosUsuario
         await db.SaveChangesAsync(cancelamento);
         return true;
     }
+
+    public async Task<IReadOnlyList<FavoritoContaItem>> ListarDaContaAsync(string usuarioId, CancellationToken cancelamento = default)
+    {
+        var ids = await db.Favoritos.AsNoTracking()
+            .Where(x => x.UsuarioId == usuarioId)
+            .OrderByDescending(x => x.CriadoEm)
+            .Select(x => x.ProdutoId)
+            .ToListAsync(cancelamento);
+        if (ids.Count == 0)
+            return [];
+
+        var produtos = await db.Produtos.AsNoTracking()
+            .Include(x => x.Fotos)
+            .Where(x => ids.Contains(x.Id))
+            .ToListAsync(cancelamento);
+        var porId = produtos.ToDictionary(x => x.Id, StringComparer.OrdinalIgnoreCase);
+        var itens = new List<FavoritoContaItem>();
+        foreach (var id in ids)
+        {
+            if (!porId.TryGetValue(id, out var produto))
+                continue;
+            var foto = produto.Fotos.OrderBy(f => f.Ordem).Select(f => f.Arquivo).FirstOrDefault();
+            itens.Add(new FavoritoContaItem(produto.Id, produto.Titulo, produto.Preco, string.IsNullOrWhiteSpace(foto) ? null : foto));
+        }
+
+        return itens;
+    }
+
+    public async Task RemoverDaContaAsync(string usuarioId, string produtoId, CancellationToken cancelamento = default)
+    {
+        var favorito = await db.Favoritos.FirstOrDefaultAsync(
+            x => x.UsuarioId == usuarioId && x.ProdutoId == produtoId,
+            cancelamento);
+        if (favorito is null)
+            return;
+
+        db.Favoritos.Remove(favorito);
+        await db.SaveChangesAsync(cancelamento);
+    }
 }
