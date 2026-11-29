@@ -194,6 +194,7 @@ onMounted(() => {
     void router.replace({ path: "/conta/entrar", query: { returnUrl: rota.fullPath } });
     return;
   }
+  if (rota.query.aviso === "aceito") ok.value = "Orçamento aceito. Pedido criado.";
   void carregar();
 });
 

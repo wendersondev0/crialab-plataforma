@@ -70,6 +70,8 @@ public static class InjecaoInfraestrutura
         services.AddScoped<ICheckoutLoja, CheckoutLoja>();
         services.AddScoped<IEnderecosConta, EnderecosConta>();
         services.AddScoped<IPedidosConta, PedidosContaLoja>();
+        services.AddScoped<IOrcamentosConta, OrcamentosContaLoja>();
+        services.AddScoped<IPerguntasConta, PerguntasContaLoja>();
         services.AddScoped<IRecibos, Recibos>();
         services.AddScoped<IContatos, Contatos>();
         services.AddScoped<GravadorImagem>();

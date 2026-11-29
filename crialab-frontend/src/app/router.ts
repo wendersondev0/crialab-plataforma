@@ -15,6 +15,9 @@ import CadastrarView from "../features/loja/CadastrarView.vue";
 import SairView from "../features/loja/SairView.vue";
 import ContaView from "../features/loja/ContaView.vue";
 import PedidosContaView from "../features/loja/PedidosContaView.vue";
+import FavoritosContaView from "../features/loja/FavoritosContaView.vue";
+import OrcamentosContaView from "../features/loja/OrcamentosContaView.vue";
+import PerguntasContaView from "../features/loja/PerguntasContaView.vue";
 import ErroView from "../features/loja/ErroView.vue";
 
 export const router = createRouter({
@@ -38,6 +41,9 @@ export const router = createRouter({
         { path: "conta/cadastrar", name: "cadastrar", component: CadastrarView },
         { path: "conta/sair", name: "sair", component: SairView },
         { path: "conta/pedidos", name: "pedidos-conta", component: PedidosContaView },
+        { path: "conta/favoritos", name: "favoritos-conta", component: FavoritosContaView },
+        { path: "conta/orcamentos", name: "orcamentos-conta", component: OrcamentosContaView },
+        { path: "conta/perguntas", name: "perguntas-conta", component: PerguntasContaView },
         { path: "conta", name: "conta", component: ContaView },
         { path: "Privacy", redirect: "/privacidade" },
         { path: "Conta/Login", redirect: (para) => ({ path: "/conta/entrar", query: para.query }) },
