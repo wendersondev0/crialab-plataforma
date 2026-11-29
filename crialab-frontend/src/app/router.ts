@@ -19,6 +19,7 @@ import FavoritosContaView from "../features/loja/FavoritosContaView.vue";
 import OrcamentosContaView from "../features/loja/OrcamentosContaView.vue";
 import PerguntasContaView from "../features/loja/PerguntasContaView.vue";
 import ErroView from "../features/loja/ErroView.vue";
+import AdminProdutosView from "../features/admin/AdminProdutosView.vue";
 import { lerToken } from "../features/loja/sessao";
 
 export const router = createRouter({
@@ -46,6 +47,8 @@ export const router = createRouter({
         { path: "conta/orcamentos", name: "orcamentos-conta", component: OrcamentosContaView, meta: { exigeSessao: true } },
         { path: "conta/perguntas", name: "perguntas-conta", component: PerguntasContaView, meta: { exigeSessao: true } },
         { path: "conta", name: "conta", component: ContaView, meta: { exigeSessao: true } },
+        { path: "admin", redirect: "/admin/produtos" },
+        { path: "admin/produtos", name: "admin-produtos", component: AdminProdutosView, meta: { exigeSessao: true } },
         { path: "Privacy", redirect: "/privacidade" },
         { path: "Conta/Login", redirect: (para) => ({ path: "/conta/entrar", query: para.query }) },
         { path: "Conta/Register", redirect: "/conta/cadastrar" },
