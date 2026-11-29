@@ -45,6 +45,19 @@
           </form>
           <RouterLink class="linha" :to="`/recibo/${pedido.id}`">Recibo</RouterLink>
         </article>
+        <h2>Personalizados aguardando preço</h2>
+        <p v-if="!orcamentos.length" class="intro">Nenhum personalizado pendente.</p>
+        <form v-for="orcamento in orcamentos" :key="orcamento.id" class="cartao" @submit.prevent="responder(orcamento)">
+          <div class="topo">
+            <strong>{{ orcamento.titulo }}</strong>
+            <span>{{ orcamento.status }}</span>
+          </div>
+          <p>{{ orcamento.detalhes }}</p>
+          <label>Valor (R$)
+            <input v-model="orcamento.valorEdit" type="number" min="0" step="0.01" required />
+          </label>
+          <button class="botao" type="submit" :disabled="agindo === orcamento.id">Devolver o valor</button>
+        </form>
       </template>
     </template>
   </main>
@@ -81,6 +94,16 @@ const ok = ref("");
 const agindo = ref("");
 const copiado = ref("");
 const pedidos = ref<Pedido[]>([]);
+const orcamentos = ref<Orcamento[]>([]);
+
+interface Orcamento {
+  id: string;
+  titulo: string;
+  status: string;
+  detalhes: string;
+  valor: number | null;
+  valorEdit: string;
+}
 
 function moeda(valor: number) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -121,8 +144,15 @@ async function carregar() {
       return;
     }
     if (!resposta.ok) throw new Error("pedidos");
-    const corpo = (await resposta.json()) as { pedidos?: Omit<Pedido, "statusEdit" | "notaEdit">[] };
+    const corpo = (await resposta.json()) as {
+      pedidos?: Omit<Pedido, "statusEdit" | "notaEdit">[];
+      orcamentos?: Omit<Orcamento, "valorEdit">[];
+    };
     pedidos.value = (corpo.pedidos ?? []).map((pedido) => ({ ...pedido, statusEdit: pedido.status, notaEdit: pedido.nota }));
+    orcamentos.value = (corpo.orcamentos ?? []).map((orcamento) => ({
+      ...orcamento,
+      valorEdit: orcamento.valor == null ? "" : String(orcamento.valor),
+    }));
   } catch {
     erro.value = "Não foi possível carregar os pedidos.";
   } finally {
@@ -165,6 +195,26 @@ async function notaDe(pedido: Pedido) {
     await carregar();
   } catch {
     erro.value = "Não foi possível salvar a nota.";
+  } finally {
+    agindo.value = "";
+  }
+}
+
+async function responder(orcamento: Orcamento) {
+  ok.value = "";
+  erro.value = "";
+  agindo.value = orcamento.id;
+  try {
+    const resposta = await fetch(`/api/admin/pedidos/orcamentos/${orcamento.id}/responder`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${lerToken()}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ valor: Number(orcamento.valorEdit) }),
+    });
+    if (!resposta.ok) throw new Error("orcamento");
+    ok.value = "Valor devolvido ao cliente.";
+    await carregar();
+  } catch {
+    erro.value = "Não foi possível devolver o valor.";
   } finally {
     agindo.value = "";
   }
