@@ -3,7 +3,7 @@
 - **Data do plano:** 2026-11-05 12:34 (America/Sao_Paulo)
 - **Fonte do comportamento:** `crialab-plataforma-old` (ASP.NET Core 10, Razor Pages, EF Core, Identity, PostgreSQL)
 - **Destino:** `crialab-plataforma/crialab-frontend` e `crialab-plataforma/crialab-backend`
-- **Estado:** plano aprovado como contrato de trabalho. O Razor segue como app em execução. Fase 3 começou: home, busca, listagem, ficha, favorito, orçamento, pergunta, frete da ficha, carrinho, a cotação do checkout e a gravação do pedido já abrem no Vue. O recibo abre para o dono e para o administrador. O contato mostra WhatsApp, e-mail e telefone clicáveis e grava a mensagem. O sobre e o rodapé mostram os parceiros com URL. A privacidade e a página de erro abrem no Vue. O topo avisa orçamento respondido, pedido aguardando pagamento ou pago, e pergunta respondida. No celular, o menu gaveta abre os atalhos da loja, a conta e o carrinho. Entrar, criar conta e sair funcionam, e o login volta para a página pedida quando o endereço é do próprio site. Meus dados salva nome, telefone e documento. A conta inclui e remove endereços. Os pedidos da conta filtram, simulam pagamento, cancelam e registram devolução. Favoritos, orçamentos e perguntas da conta estão na área da pessoa.
+- **Estado:** plano aprovado como contrato de trabalho. O Razor segue como app em execução. Fase 3 começou: home, busca, listagem, ficha, favorito, orçamento, pergunta, frete da ficha, carrinho, a cotação do checkout e a gravação do pedido já abrem no Vue. O recibo abre para o dono e para o administrador. O contato mostra WhatsApp, e-mail e telefone clicáveis e grava a mensagem. O sobre e o rodapé mostram os parceiros com URL. A privacidade e a página de erro abrem no Vue. O topo avisa orçamento respondido, pedido aguardando pagamento ou pago, e pergunta respondida. No celular, o menu gaveta abre os atalhos da loja, a conta e o carrinho. Entrar, criar conta e sair funcionam, e o login volta para a página pedida quando o endereço é do próprio site. Meus dados salva nome, telefone e documento. A conta inclui e remove endereços. Os pedidos da conta filtram, simulam pagamento, cancelam e registram devolução. Favoritos, orçamentos e perguntas da conta estão na área da pessoa. No login e no cadastro, os favoritos anônimos entram na conta. Sem sessão, a área da conta e o recibo voltam para o login, e as listas só mostram dados daquela pessoa.
 
 Este arquivo é a lista de trabalho. Um item só sai de aberto quando o comportamento correspondente do Razor existe na API e na tela, com a revisão da seção 8 marcada.
 
@@ -234,8 +234,8 @@ Itens do checkout que a conversão copia como estão, mesmo parecendo simplifica
 - [x] Favoritos da conta e remover
 - [x] Orçamentos: filtros, aceitar `respondido` com valor (vira `aceito` e cria pedido `aguardando pagamento`), recusar `respondido` (vira `recusado`)
 - [x] Perguntas do cliente: todas, aguardando resposta, respondidas
-- [ ] Merge de favoritos anônimos no login
-- [ ] Guarda: área da conta exige sessão; recibo e listas só mostram dados daquele usuário
+- [x] Merge de favoritos anônimos no login
+- [x] Guarda: área da conta exige sessão; recibo e listas só mostram dados daquele usuário
 
 ### Fase 5 — Catálogo administrativo
 

@@ -19,6 +19,7 @@ import FavoritosContaView from "../features/loja/FavoritosContaView.vue";
 import OrcamentosContaView from "../features/loja/OrcamentosContaView.vue";
 import PerguntasContaView from "../features/loja/PerguntasContaView.vue";
 import ErroView from "../features/loja/ErroView.vue";
+import { lerToken } from "../features/loja/sessao";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -33,18 +34,18 @@ export const router = createRouter({
         { path: "produto/:id", name: "produto", component: ProdutoView },
         { path: "carrinho", name: "carrinho", component: CarrinhoView },
         { path: "checkout", name: "checkout", component: CheckoutView },
-        { path: "recibo/:id", name: "recibo", component: ReciboView },
+        { path: "recibo/:id", name: "recibo", component: ReciboView, meta: { exigeSessao: true } },
         { path: "contato", name: "contato", component: ContatoView },
         { path: "sobre", name: "sobre", component: SobreView },
         { path: "privacidade", name: "privacidade", component: PrivacidadeView },
         { path: "conta/entrar", name: "entrar", component: EntrarView },
         { path: "conta/cadastrar", name: "cadastrar", component: CadastrarView },
         { path: "conta/sair", name: "sair", component: SairView },
-        { path: "conta/pedidos", name: "pedidos-conta", component: PedidosContaView },
-        { path: "conta/favoritos", name: "favoritos-conta", component: FavoritosContaView },
-        { path: "conta/orcamentos", name: "orcamentos-conta", component: OrcamentosContaView },
-        { path: "conta/perguntas", name: "perguntas-conta", component: PerguntasContaView },
-        { path: "conta", name: "conta", component: ContaView },
+        { path: "conta/pedidos", name: "pedidos-conta", component: PedidosContaView, meta: { exigeSessao: true } },
+        { path: "conta/favoritos", name: "favoritos-conta", component: FavoritosContaView, meta: { exigeSessao: true } },
+        { path: "conta/orcamentos", name: "orcamentos-conta", component: OrcamentosContaView, meta: { exigeSessao: true } },
+        { path: "conta/perguntas", name: "perguntas-conta", component: PerguntasContaView, meta: { exigeSessao: true } },
+        { path: "conta", name: "conta", component: ContaView, meta: { exigeSessao: true } },
         { path: "Privacy", redirect: "/privacidade" },
         { path: "Conta/Login", redirect: (para) => ({ path: "/conta/entrar", query: para.query }) },
         { path: "Conta/Register", redirect: "/conta/cadastrar" },
@@ -57,4 +58,9 @@ export const router = createRouter({
       ],
     },
   ],
+});
+
+router.beforeEach((para) => {
+  if (!para.meta.exigeSessao || lerToken()) return;
+  return { path: "/conta/entrar", query: { returnUrl: para.fullPath } };
 });
