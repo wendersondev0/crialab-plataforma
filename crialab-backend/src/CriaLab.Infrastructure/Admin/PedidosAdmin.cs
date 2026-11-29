@@ -30,7 +30,23 @@ public sealed class PedidosAdmin(ContextoAplicacao db) : IPedidosAdmin
             pedido.Os != null,
             pedido.Itens.Any(item => string.Equals(item.Tipo, "personalizado", StringComparison.OrdinalIgnoreCase)),
             pedido.Itens.Select(item => new PedidoAdminLinha(item.Titulo, item.Quantidade)).ToList())).ToList();
-        return new PedidosAdminResposta(repassar, itens);
+        var orcamentos = await db.OrcamentosCliente.AsNoTracking()
+            .Where(x => x.Status == StatusOrcamento.Aguardando || x.Status == StatusOrcamento.Respondido)
+            .OrderByDescending(x => x.CriadoEm)
+            .Select(x => new OrcamentoAdminItem(x.Id, x.Titulo, x.Status, x.Detalhes, x.Valor))
+            .ToListAsync(cancelamento);
+        return new PedidosAdminResposta(repassar, itens, orcamentos);
+    }
+
+    public async Task<bool> ResponderOrcamentoAsync(string id, decimal valor, CancellationToken cancelamento = default)
+    {
+        var orcamento = await db.OrcamentosCliente.FirstOrDefaultAsync(x => x.Id == id, cancelamento);
+        if (orcamento is null)
+            return false;
+        orcamento.Valor = valor;
+        orcamento.Status = StatusOrcamento.Respondido;
+        await db.SaveChangesAsync(cancelamento);
+        return true;
     }
 
     public async Task<bool?> DefinirStatusAsync(string id, string? status, CancellationToken cancelamento = default)

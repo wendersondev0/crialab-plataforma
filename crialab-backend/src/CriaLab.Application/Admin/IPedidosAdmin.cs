@@ -15,7 +15,12 @@ public sealed record PedidoAdminItem(
     bool TemPersonalizado,
     IReadOnlyList<PedidoAdminLinha> Itens);
 
-public sealed record PedidosAdminResposta(bool RepassarFrete, IReadOnlyList<PedidoAdminItem> Pedidos);
+public sealed record OrcamentoAdminItem(string Id, string Titulo, string Status, string Detalhes, decimal? Valor);
+
+public sealed record PedidosAdminResposta(
+    bool RepassarFrete,
+    IReadOnlyList<PedidoAdminItem> Pedidos,
+    IReadOnlyList<OrcamentoAdminItem> Orcamentos);
 
 public interface IPedidosAdmin
 {
@@ -24,4 +29,6 @@ public interface IPedidosAdmin
     Task<bool?> DefinirStatusAsync(string id, string? status, CancellationToken cancelamento = default);
 
     Task<bool> GravarNotaAsync(string id, string? nota, CancellationToken cancelamento = default);
+
+    Task<bool> ResponderOrcamentoAsync(string id, decimal valor, CancellationToken cancelamento = default);
 }
