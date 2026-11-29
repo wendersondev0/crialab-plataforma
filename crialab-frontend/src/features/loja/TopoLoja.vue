@@ -20,6 +20,26 @@
         </template>
       </div>
     </div>
+    <div class="conta">
+      <button type="button" :aria-label="nomeConta" :aria-expanded="contaAberta" aria-haspopup="true" @click="alternarConta">
+        {{ nomeConta }}
+      </button>
+      <div v-if="contaAberta" class="popup" role="menu">
+        <template v-if="entrou">
+          <RouterLink to="/conta" @click="contaAberta = false">Minha conta</RouterLink>
+          <RouterLink to="/conta/pedidos" @click="contaAberta = false">Meus pedidos</RouterLink>
+          <RouterLink to="/conta/favoritos" @click="contaAberta = false">Favoritos</RouterLink>
+          <RouterLink to="/conta/orcamentos" @click="contaAberta = false">Orçamentos</RouterLink>
+          <RouterLink to="/conta/perguntas" @click="contaAberta = false">Perguntas</RouterLink>
+          <RouterLink v-if="administrador" to="/admin" @click="contaAberta = false">Administração</RouterLink>
+          <RouterLink to="/conta/sair" @click="contaAberta = false">Sair</RouterLink>
+        </template>
+        <template v-else>
+          <RouterLink to="/conta/entrar" @click="contaAberta = false">Entrar</RouterLink>
+          <RouterLink to="/conta/cadastrar" @click="contaAberta = false">Criar conta</RouterLink>
+        </template>
+      </div>
+    </div>
   </div>
 
   <div v-if="gaveta" id="menu-gaveta" class="gaveta">
@@ -71,11 +91,21 @@ interface Aviso {
 const rota = useRoute();
 const carrinho = useCarrinho();
 const aberto = ref(false);
+const contaAberta = ref(false);
 const gaveta = ref(false);
 const carregando = ref(false);
 const erro = ref("");
 const itens = ref<Aviso[]>([]);
 const administrador = ref(false);
+const entrou = ref(false);
+const nomeCompleto = ref("");
+const emailConta = ref("");
+const nomeConta = computed(() => {
+  if (!entrou.value) return "Conta";
+  const base = nomeCompleto.value.trim() || emailConta.value.trim();
+  if (!base) return "Conta";
+  return base.split(" ")[0];
+});
 
 const quantidadeCarrinho = computed(() => carrinho.itens.reduce((soma, item) => soma + item.quantidade, 0));
 
@@ -101,16 +131,33 @@ async function carregar() {
 
 async function alternar() {
   aberto.value = !aberto.value;
-  if (aberto.value) await carregar();
+  if (aberto.value) {
+    contaAberta.value = false;
+    await carregar();
+  }
 }
 
-async function saberPapel() {
-  if (!lerToken()) return;
+function alternarConta() {
+  contaAberta.value = !contaAberta.value;
+  if (contaAberta.value) aberto.value = false;
+}
+
+async function saberConta() {
+  if (!lerToken()) {
+    entrou.value = false;
+    administrador.value = false;
+    nomeCompleto.value = "";
+    emailConta.value = "";
+    return;
+  }
+  entrou.value = true;
   try {
     const resposta = await fetch("/api/conta/eu", { headers: cabecalhos() });
     if (!resposta.ok) return;
-    const corpo = (await resposta.json()) as { papeis?: string[] };
+    const corpo = (await resposta.json()) as { papeis?: string[]; nomeCompleto?: string | null; email?: string | null };
     administrador.value = (corpo.papeis ?? []).includes("Administrador");
+    nomeCompleto.value = corpo.nomeCompleto ?? "";
+    emailConta.value = corpo.email ?? "";
   } catch {
     administrador.value = false;
   }
@@ -119,20 +166,23 @@ async function saberPapel() {
 function tecla(evento: KeyboardEvent) {
   if (evento.key !== "Escape") return;
   aberto.value = false;
+  contaAberta.value = false;
   gaveta.value = false;
 }
 
 onMounted(() => {
   window.addEventListener("keydown", tecla);
   void carregar();
-  void saberPapel();
+  void saberConta();
 });
 
 onUnmounted(() => window.removeEventListener("keydown", tecla));
 
 watch(() => rota.fullPath, () => {
   aberto.value = false;
+  contaAberta.value = false;
   gaveta.value = false;
+  void saberConta();
 });
 </script>
 
@@ -149,6 +199,7 @@ watch(() => rota.fullPath, () => {
 
 .hamburguer,
 .notificacoes > button,
+.conta > button,
 .aviso button,
 .cabeca button,
 nav a {
@@ -157,6 +208,7 @@ nav a {
 
 .hamburguer,
 .notificacoes > button,
+.conta > button,
 .aviso button,
 .cabeca button {
   border: 0;
@@ -174,11 +226,13 @@ nav a {
   padding: 0.4rem 0.9rem;
 }
 
-.notificacoes {
+.notificacoes,
+.conta {
   position: relative;
 }
 
 .notificacoes > button,
+.conta > button,
 .cabeca button {
   padding: 0.4rem 0.9rem;
 }
