@@ -13,6 +13,7 @@ using CriaLab.Application.Features.Comercio.PedirOrcamento;
 using CriaLab.Application.Features.Comercio.ResumirCarrinho;
 using CriaLab.Application.Features.Catalogo.ListarProdutos;
 using CriaLab.Application.Features.Catalogo.ObterHome;
+using CriaLab.Application.Features.Catalogo.ObterSobre;
 using CriaLab.Application.Features.Catalogo.ObterProduto;
 using CriaLab.Application.Features.Identidade.Cadastrar;
 using CriaLab.Application.Features.Identidade.Entrar;
@@ -35,6 +36,7 @@ public static class InjecaoAplicacao
         services.AddScoped<SairHandler>();
         services.AddScoped<EuHandler>();
         services.AddScoped<ObterHomeHandler>();
+        services.AddScoped<ObterSobreHandler>();
         services.AddScoped<BuscarHandler>();
         services.AddScoped<ListarProdutosHandler>();
         services.AddScoped<ObterProdutoHandler>();
