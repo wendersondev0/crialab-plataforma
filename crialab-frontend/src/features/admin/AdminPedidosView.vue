@@ -44,6 +44,7 @@
             <button class="linha" type="submit" :disabled="agindo === pedido.id">Salvar nota</button>
           </form>
           <RouterLink class="linha" :to="`/recibo/${pedido.id}`">Recibo</RouterLink>
+          <RouterLink v-if="pedido.temOs || pedido.temPersonalizado" class="linha" :to="`/admin/os/${pedido.id}`">Ordem de serviço</RouterLink>
         </article>
         <h2>Personalizados aguardando preço</h2>
         <p v-if="!orcamentos.length" class="intro">Nenhum personalizado pendente.</p>
@@ -78,6 +79,8 @@ interface Pedido {
   total: number;
   liquido: number;
   nota: string;
+  temOs: boolean;
+  temPersonalizado: boolean;
   itens: Linha[];
   statusEdit: string;
   notaEdit: string;

@@ -4,6 +4,7 @@ Mais recente primeiro. Convenção em [../README.md](../README.md).
 
 | Data | Título | Arquivo |
 | --- | --- | --- |
+| 2026-11-29 20:59 | Ordens de serviço | [2026/11/2026-11-29-2059-ordens-de-servico.md](2026/11/2026-11-29-2059-ordens-de-servico.md) |
 | 2026-11-29 20:56 | Valor do orçamento | [2026/11/2026-11-29-2056-valor-do-orcamento.md](2026/11/2026-11-29-2056-valor-do-orcamento.md) |
 | 2026-11-29 18:46 | Pedidos da administração | [2026/11/2026-11-29-1846-pedidos-da-administracao.md](2026/11/2026-11-29-1846-pedidos-da-administracao.md) |
 | 2026-11-29 18:40 | Ficha do produto | [2026/11/2026-11-29-1840-ficha-do-produto.md](2026/11/2026-11-29-1840-ficha-do-produto.md) |
