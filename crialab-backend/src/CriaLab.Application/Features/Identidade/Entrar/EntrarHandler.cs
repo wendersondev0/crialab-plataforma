@@ -31,7 +31,7 @@ public sealed class EntrarHandler(
         var access = emissor.CriarAccessToken(usuario, papeis);
         return ResultadoIdentidade<SessaoResposta>.Ok(new SessaoResposta(
             access,
-            new UsuarioResposta(usuario.Id, usuario.Email!, usuario.NomeCompleto, usuario.TelefoneContato, papeis.ToArray()),
+            new UsuarioResposta(usuario.Id, usuario.Email!, usuario.NomeCompleto, usuario.TelefoneContato, usuario.Documento, papeis.ToArray()),
             refresh));
     }
 }

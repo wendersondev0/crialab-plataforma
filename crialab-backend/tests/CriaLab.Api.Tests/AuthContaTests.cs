@@ -110,6 +110,40 @@ public class AuthContaTests
         Assert.Contains("Usuario", papeis);
     }
 
+    [Fact]
+    public async Task Atualizar_dados_grava_nome_telefone_e_documento()
+    {
+        await using var fabrica = CriarFabrica();
+        var cliente = fabrica.CreateClient();
+        var email = $"dados.{Guid.NewGuid():N}@teste.crialab.local";
+        var cadastro = await cliente.PostAsJsonAsync("/api/conta/cadastrar", new
+        {
+            nomeCompleto = "Antes",
+            email,
+            senha = "Senha@123!",
+            confirmarSenha = "Senha@123!"
+        });
+        var sessao = await LerSessao(cadastro);
+        cliente.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", sessao.GetProperty("accessToken").GetString());
+
+        var atualizacao = await cliente.PutAsJsonAsync("/api/conta/eu", new
+        {
+            nomeCompleto = "  Depois da tela  ",
+            telefoneContato = "  ",
+            documento = " 123.456.789-00 "
+        });
+        Assert.Equal(HttpStatusCode.OK, atualizacao.StatusCode);
+        var corpo = await atualizacao.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Depois da tela", corpo.GetProperty("nomeCompleto").GetString());
+        Assert.Equal(JsonValueKind.Null, corpo.GetProperty("telefoneContato").ValueKind);
+        Assert.Equal("123.456.789-00", corpo.GetProperty("documento").GetString());
+
+        var eu = await cliente.GetFromJsonAsync<JsonElement>("/api/conta/eu");
+        Assert.Equal("Depois da tela", eu.GetProperty("nomeCompleto").GetString());
+        Assert.Equal("123.456.789-00", eu.GetProperty("documento").GetString());
+    }
+
     private static async Task<JsonElement> LerSessao(HttpResponseMessage resposta)
     {
         await using var stream = await resposta.Content.ReadAsStreamAsync();

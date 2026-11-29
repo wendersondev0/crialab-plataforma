@@ -170,13 +170,21 @@ function tecla(evento: KeyboardEvent) {
   gaveta.value = false;
 }
 
+function contaAtualizada() {
+  void saberConta();
+}
+
 onMounted(() => {
   window.addEventListener("keydown", tecla);
+  window.addEventListener("crialab-conta-atualizada", contaAtualizada);
   void carregar();
   void saberConta();
 });
 
-onUnmounted(() => window.removeEventListener("keydown", tecla));
+onUnmounted(() => {
+  window.removeEventListener("keydown", tecla);
+  window.removeEventListener("crialab-conta-atualizada", contaAtualizada);
+});
 
 watch(() => rota.fullPath, () => {
   aberto.value = false;

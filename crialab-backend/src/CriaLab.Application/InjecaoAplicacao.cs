@@ -17,6 +17,7 @@ using CriaLab.Application.Features.Catalogo.ObterSobre;
 using CriaLab.Application.Features.Loja.ObterErro;
 using CriaLab.Application.Features.Loja.ObterNotificacoes;
 using CriaLab.Application.Features.Catalogo.ObterProduto;
+using CriaLab.Application.Features.Identidade.AtualizarDados;
 using CriaLab.Application.Features.Identidade.Cadastrar;
 using CriaLab.Application.Features.Identidade.Entrar;
 using CriaLab.Application.Features.Identidade.Eu;
@@ -37,6 +38,7 @@ public static class InjecaoAplicacao
         services.AddScoped<RenovarHandler>();
         services.AddScoped<SairHandler>();
         services.AddScoped<EuHandler>();
+        services.AddScoped<AtualizarDadosHandler>();
         services.AddScoped<ObterHomeHandler>();
         services.AddScoped<ObterSobreHandler>();
         services.AddScoped<ObterErroHandler>();

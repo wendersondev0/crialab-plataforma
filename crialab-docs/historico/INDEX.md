@@ -4,6 +4,7 @@ Mais recente primeiro. Convenção em [../README.md](../README.md).
 
 | Data | Título | Arquivo |
 | --- | --- | --- |
+| 2026-11-29 17:31 | Meus dados | [2026/11/2026-11-29-1731-meus-dados.md](2026/11/2026-11-29-1731-meus-dados.md) |
 | 2026-11-29 17:27 | Entrar, cadastrar e sair | [2026/11/2026-11-29-1727-entrar-cadastrar-sair.md](2026/11/2026-11-29-1727-entrar-cadastrar-sair.md) |
 | 2026-11-29 17:20 | Menu gaveta da loja | [2026/11/2026-11-29-1720-menu-gaveta.md](2026/11/2026-11-29-1720-menu-gaveta.md) |
 | 2026-11-29 17:16 | Notificações do topo | [2026/11/2026-11-29-1716-notificacoes-do-topo.md](2026/11/2026-11-29-1716-notificacoes-do-topo.md) |
