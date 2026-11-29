@@ -1,10 +1,12 @@
 using System.Text;
 using CriaLab.Application;
 using CriaLab.Application.Comercio;
+using CriaLab.Application.Conta;
 using CriaLab.Application.Identidade;
 using CriaLab.Domain.Identidade;
 using CriaLab.Infrastructure.Arquivos;
 using CriaLab.Infrastructure.Comercio;
+using CriaLab.Infrastructure.Conta;
 using CriaLab.Infrastructure.Identidade;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.DataProtection;
@@ -66,6 +68,8 @@ public static class InjecaoInfraestrutura
         services.AddScoped<IPerguntasProduto, PerguntasProduto>();
         services.AddScoped<IFreteProduto, FreteProduto>();
         services.AddScoped<ICheckoutLoja, CheckoutLoja>();
+        services.AddScoped<IEnderecosConta, EnderecosConta>();
+        services.AddScoped<IPedidosConta, PedidosContaLoja>();
         services.AddScoped<IRecibos, Recibos>();
         services.AddScoped<IContatos, Contatos>();
         services.AddScoped<GravadorImagem>();

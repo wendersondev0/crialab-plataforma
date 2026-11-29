@@ -11,12 +11,21 @@
         <RouterLink class="linha" to="/conta/sair">Sair</RouterLink>
       </header>
 
+      <nav class="abas" aria-label="Conta">
+        <RouterLink :to="{ path: '/conta', query: { aba: 'dados' } }" custom v-slot="{ href, navigate }">
+          <a :href="href" :aria-current="aba === 'dados' ? 'page' : undefined" @click="navigate">Meus dados</a>
+        </RouterLink>
+        <RouterLink :to="{ path: '/conta', query: { aba: 'enderecos' } }" custom v-slot="{ href, navigate }">
+          <a :href="href" :aria-current="aba === 'enderecos' ? 'page' : undefined" @click="navigate">Endereços</a>
+        </RouterLink>
+      </nav>
+
       <p v-if="carregando">Carregando os dados...</p>
-      <p v-else-if="erroRede && !dados" class="aviso" role="alert">
+      <p v-else-if="erroRede && !dados && aba === 'dados'" class="aviso" role="alert">
         {{ erroRede }}
         <button type="button" @click="carregar">Tentar de novo</button>
       </p>
-      <form v-else class="cartao" @submit.prevent="salvar">
+      <form v-else-if="aba === 'dados'" class="cartao" @submit.prevent="salvar">
         <h2>Dados pessoais</h2>
         <p class="intro">Atualize nome, telefone e documento da conta.</p>
         <p v-if="ok" class="ok" role="status">{{ ok }}</p>
@@ -45,17 +54,61 @@
         </label>
         <button class="botao" type="submit" :disabled="salvando">{{ salvando ? "Salvando..." : "Salvar dados" }}</button>
       </form>
+      <section v-else class="enderecos">
+        <p v-if="erroEnderecos" class="aviso" role="alert">
+          {{ erroEnderecos }}
+          <button type="button" @click="carregarEnderecos">Tentar de novo</button>
+        </p>
+        <p v-if="ok" class="ok" role="status">{{ ok }}</p>
+        <p v-if="!enderecos.length" class="vazio">Nenhum endereço guardado.</p>
+        <article v-for="item in enderecos" :key="item.id" class="cartao">
+          <div class="topo-card">
+            <strong>{{ item.rotulo }}</strong>
+            <button type="button" class="linha" :disabled="removendo === item.id" @click="remover(item.id)">Remover</button>
+          </div>
+          <p>{{ item.linha }}</p>
+          <p class="intro">CEP {{ item.cep }}</p>
+        </article>
+        <form class="cartao" @submit.prevent="guardar">
+          <h2>Novo endereço</h2>
+          <ul v-if="erros.length" class="erros" role="alert">
+            <li v-for="erro in erros" :key="erro">{{ erro }}</li>
+          </ul>
+          <label>
+            Apelido
+            <input v-model="rotulo" type="text" placeholder="Casa, Trabalho…" />
+          </label>
+          <label>
+            Endereço completo
+            <input v-model="linha" type="text" required placeholder="Rua, número, bairro, cidade/UF" />
+          </label>
+          <label>
+            CEP
+            <input v-model="cep" type="text" required inputmode="numeric" placeholder="29000-000" />
+          </label>
+          <button class="botao" type="submit" :disabled="guardando">{{ guardando ? "Guardando..." : "Guardar endereço" }}</button>
+        </form>
+      </section>
     </template>
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { computed, onMounted, ref, watch } from "vue";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "./sessao";
 
+interface Endereco {
+  id: string;
+  rotulo: string;
+  cep: string;
+  linha: string;
+}
+
 const router = useRouter();
+const rota = useRoute();
 const token = ref(lerToken());
+const aba = computed(() => (rota.query.aba === "enderecos" ? "enderecos" : "dados"));
 const carregando = ref(false);
 const salvando = ref(false);
 const erroRede = ref("");
@@ -66,6 +119,13 @@ const nomeCompleto = ref("");
 const email = ref("");
 const telefone = ref("");
 const documento = ref("");
+const enderecos = ref<Endereco[]>([]);
+const erroEnderecos = ref("");
+const rotulo = ref("Casa");
+const linha = ref("");
+const cep = ref("");
+const guardando = ref(false);
+const removendo = ref("");
 const nomeExibido = computed(() => nomeCompleto.value.trim() || "Cliente");
 
 async function carregar() {
@@ -74,7 +134,7 @@ async function carregar() {
   try {
     const resposta = await fetch("/api/conta/eu", { headers: { Authorization: `Bearer ${lerToken()}` } });
     if (resposta.status === 401) {
-      await router.replace({ path: "/conta/entrar", query: { returnUrl: "/conta" } });
+      await router.replace({ path: "/conta/entrar", query: { returnUrl: rota.fullPath } });
       return;
     }
     if (!resposta.ok) throw new Error("eu");
@@ -145,12 +205,80 @@ async function lerErros(resposta: Response) {
   }
 }
 
+async function carregarEnderecos() {
+  erroEnderecos.value = "";
+  try {
+    const resposta = await fetch("/api/conta/enderecos", { headers: { Authorization: `Bearer ${lerToken()}` } });
+    if (!resposta.ok) throw new Error("enderecos");
+    const corpo = (await resposta.json()) as { itens?: Endereco[] };
+    enderecos.value = corpo.itens ?? [];
+  } catch {
+    erroEnderecos.value = "Não foi possível carregar os endereços.";
+  }
+}
+
+async function guardar() {
+  ok.value = "";
+  erros.value = [];
+  erroEnderecos.value = "";
+  guardando.value = true;
+  try {
+    const resposta = await fetch("/api/conta/enderecos", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${lerToken()}`,
+      },
+      body: JSON.stringify({ rotulo: rotulo.value, linha: linha.value, cep: cep.value }),
+    });
+    if (!resposta.ok) {
+      erros.value = await lerErros(resposta);
+      if (!erros.value.length) erroEnderecos.value = "Não foi possível guardar o endereço.";
+      return;
+    }
+    linha.value = "";
+    cep.value = "";
+    rotulo.value = "Casa";
+    ok.value = "Endereço guardado.";
+    await carregarEnderecos();
+  } catch {
+    erroEnderecos.value = "Não foi possível guardar o endereço.";
+  } finally {
+    guardando.value = false;
+  }
+}
+
+async function remover(id: string) {
+  ok.value = "";
+  erroEnderecos.value = "";
+  removendo.value = id;
+  try {
+    const resposta = await fetch(`/api/conta/enderecos/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${lerToken()}` },
+    });
+    if (!resposta.ok) throw new Error("remover");
+    ok.value = "Endereço removido.";
+    await carregarEnderecos();
+  } catch {
+    erroEnderecos.value = "Não foi possível remover o endereço.";
+  } finally {
+    removendo.value = "";
+  }
+}
+
 onMounted(() => {
   if (!token.value) {
-    void router.replace({ path: "/conta/entrar", query: { returnUrl: "/conta" } });
+    void router.replace({ path: "/conta/entrar", query: { returnUrl: rota.fullPath } });
     return;
   }
   void carregar();
+  void carregarEnderecos();
+});
+
+watch(aba, () => {
+  ok.value = "";
+  erros.value = [];
 });
 </script>
 
@@ -265,5 +393,44 @@ input:disabled {
 .aviso button {
   display: block;
   margin-top: 0.5rem;
+}
+
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.abas a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  color: inherit;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.abas a[aria-current="page"] {
+  background: #e8772a;
+  color: #fff;
+}
+
+.enderecos {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.topo-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.vazio {
+  margin: 0;
 }
 </style>
