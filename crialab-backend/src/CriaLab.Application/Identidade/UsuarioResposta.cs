@@ -5,4 +5,5 @@ public sealed record UsuarioResposta(
     string Email,
     string NomeCompleto,
     string? TelefoneContato,
+    string? Documento,
     IReadOnlyList<string> Papeis);

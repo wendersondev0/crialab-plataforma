@@ -1,4 +1,5 @@
 using Carter;
+using CriaLab.Application.Features.Identidade.AtualizarDados;
 using CriaLab.Application.Features.Identidade.Cadastrar;
 using CriaLab.Application.Features.Identidade.Entrar;
 using CriaLab.Application.Features.Identidade.Eu;
@@ -20,6 +21,7 @@ public sealed class ModuloContaAuth : ICarterModule
         grupo.MapPost("/renovar", RenovarAsync);
         grupo.MapPost("/sair", SairAsync);
         grupo.MapGet("/eu", EuAsync).RequireAuthorization();
+        grupo.MapPut("/eu", AtualizarAsync).RequireAuthorization();
     }
 
     private static async Task<IResult> CadastrarAsync(
@@ -61,6 +63,20 @@ public sealed class ModuloContaAuth : ICarterModule
         await handler.ExecutarAsync(http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, cookie);
         http.Response.Cookies.Delete(jwt.Value.CookieRefresh);
         return Results.NoContent();
+    }
+
+    private static async Task<IResult> AtualizarAsync(
+        AtualizarDadosPedido pedido,
+        AtualizarDadosHandler handler,
+        HttpContext http)
+    {
+        var resultado = await handler.ExecutarAsync(http.User, pedido);
+        if (!resultado.Sucesso)
+        {
+            return Results.Json(new { erros = resultado.Erros }, statusCode: resultado.Status);
+        }
+
+        return Results.Ok(resultado.Valor);
     }
 
     private static async Task<IResult> EuAsync(EuHandler handler, HttpContext http)

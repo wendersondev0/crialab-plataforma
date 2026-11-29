@@ -23,6 +23,6 @@ public sealed class EuHandler(UserManager<UsuarioAplicacao> usuarios)
 
         var papeis = await usuarios.GetRolesAsync(usuario);
         return ResultadoIdentidade<UsuarioResposta>.Ok(
-            new UsuarioResposta(usuario.Id, usuario.Email!, usuario.NomeCompleto, usuario.TelefoneContato, papeis.ToArray()));
+            new UsuarioResposta(usuario.Id, usuario.Email!, usuario.NomeCompleto, usuario.TelefoneContato, usuario.Documento, papeis.ToArray()));
     }
 }
