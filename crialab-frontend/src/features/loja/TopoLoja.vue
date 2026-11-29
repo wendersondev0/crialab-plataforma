@@ -1,0 +1,297 @@
+<template>
+  <div class="faixa">
+    <button class="hamburguer" type="button" aria-label="Abrir menu" :aria-expanded="gaveta" aria-controls="menu-gaveta" @click="gaveta = true">
+      Menu
+    </button>
+    <div class="notificacoes">
+      <button type="button" aria-label="Notificações" :aria-expanded="aberto" aria-haspopup="true" @click="alternar">
+        Notificações
+        <span v-if="itens.length" class="selo">{{ itens.length }}</span>
+      </button>
+      <div v-if="aberto" class="popup" role="menu">
+        <p v-if="carregando">Carregando as notificações...</p>
+        <p v-else-if="erro" class="aviso" role="alert">
+          {{ erro }}
+          <button type="button" @click="carregar">Tentar de novo</button>
+        </p>
+        <p v-else-if="!itens.length" class="vazio">Nenhuma notificação.</p>
+        <template v-else>
+          <RouterLink v-for="(item, indice) in itens" :key="indice" :to="item.href" @click="aberto = false">{{ item.texto }}</RouterLink>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="gaveta" id="menu-gaveta" class="gaveta">
+    <button class="fundo" type="button" aria-label="Fechar menu" @click="gaveta = false"></button>
+    <aside class="painel" role="dialog" aria-modal="true" aria-label="Menu da loja">
+      <div class="cabeca">
+        <strong>Menu</strong>
+        <button type="button" aria-label="Fechar menu" @click="gaveta = false">Fechar</button>
+      </div>
+      <nav>
+        <RouterLink to="/" @click="gaveta = false">Início</RouterLink>
+        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'pronta-entrega' } }" @click="gaveta = false">Pronta Entrega</RouterLink>
+        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'sob-demanda' } }" @click="gaveta = false">Sob Demanda</RouterLink>
+        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'personalizado' } }" @click="gaveta = false">Personalizados</RouterLink>
+        <RouterLink to="/sobre" @click="gaveta = false">Sobre a Cria Lab</RouterLink>
+        <RouterLink to="/contato" @click="gaveta = false">Ajuda / Contato</RouterLink>
+        <RouterLink to="/conta" @click="gaveta = false">Minha conta</RouterLink>
+        <RouterLink to="/conta/pedidos" @click="gaveta = false">Meus pedidos</RouterLink>
+        <RouterLink to="/conta/favoritos" @click="gaveta = false">Favoritos</RouterLink>
+        <RouterLink to="/conta/orcamentos" @click="gaveta = false">Orçamentos</RouterLink>
+        <RouterLink to="/conta/perguntas" @click="gaveta = false">Perguntas</RouterLink>
+        <RouterLink to="/carrinho" @click="gaveta = false">
+          Carrinho
+          <span v-if="quantidadeCarrinho" class="selo">{{ quantidadeCarrinho }}</span>
+        </RouterLink>
+        <RouterLink v-if="administrador" to="/admin" @click="gaveta = false">Administração</RouterLink>
+      </nav>
+    </aside>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { RouterLink, useRoute } from "vue-router";
+import { useCarrinho } from "./carrinho";
+import { lerToken } from "./favoritos";
+
+interface Aviso {
+  texto: string;
+  href: string;
+}
+
+const rota = useRoute();
+const carrinho = useCarrinho();
+const aberto = ref(false);
+const gaveta = ref(false);
+const carregando = ref(false);
+const erro = ref("");
+const itens = ref<Aviso[]>([]);
+const administrador = ref(false);
+
+const quantidadeCarrinho = computed(() => carrinho.itens.reduce((soma, item) => soma + item.quantidade, 0));
+
+function cabecalhos() {
+  const token = lerToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+async function carregar() {
+  erro.value = "";
+  carregando.value = true;
+  try {
+    const resposta = await fetch("/api/loja/notificacoes", { headers: cabecalhos() });
+    if (!resposta.ok) throw new Error("notificacoes");
+    const corpo = (await resposta.json()) as { itens?: Aviso[] };
+    itens.value = corpo.itens ?? [];
+  } catch {
+    erro.value = "Não foi possível carregar as notificações.";
+  } finally {
+    carregando.value = false;
+  }
+}
+
+async function alternar() {
+  aberto.value = !aberto.value;
+  if (aberto.value) await carregar();
+}
+
+async function saberPapel() {
+  if (!lerToken()) return;
+  try {
+    const resposta = await fetch("/api/conta/eu", { headers: cabecalhos() });
+    if (!resposta.ok) return;
+    const corpo = (await resposta.json()) as { papeis?: string[] };
+    administrador.value = (corpo.papeis ?? []).includes("Administrador");
+  } catch {
+    administrador.value = false;
+  }
+}
+
+function tecla(evento: KeyboardEvent) {
+  if (evento.key !== "Escape") return;
+  aberto.value = false;
+  gaveta.value = false;
+}
+
+onMounted(() => {
+  window.addEventListener("keydown", tecla);
+  void carregar();
+  void saberPapel();
+});
+
+onUnmounted(() => window.removeEventListener("keydown", tecla));
+
+watch(() => rota.fullPath, () => {
+  aberto.value = false;
+  gaveta.value = false;
+});
+</script>
+
+<style scoped>
+.faixa {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.45rem 1rem;
+  background: #c65a12;
+  color: #fff;
+}
+
+.hamburguer,
+.notificacoes > button,
+.aviso button,
+.cabeca button,
+nav a {
+  min-height: 44px;
+}
+
+.hamburguer,
+.notificacoes > button,
+.aviso button,
+.cabeca button {
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hamburguer {
+  display: none;
+  margin-right: auto;
+  padding: 0.4rem 0.9rem;
+}
+
+.notificacoes {
+  position: relative;
+}
+
+.notificacoes > button,
+.cabeca button {
+  padding: 0.4rem 0.9rem;
+}
+
+.selo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  margin-left: 0.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #c65a12;
+  font-size: 0.85rem;
+}
+
+.popup {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 0.35rem;
+  width: min(320px, calc(100vw - 2rem));
+  padding: 0.75rem;
+  border-radius: 16px;
+  background: #fff;
+  color: #1b2430;
+  box-shadow: 0 12px 32px rgba(27, 36, 48, 0.18);
+}
+
+.popup a,
+.vazio,
+.aviso {
+  margin: 0;
+}
+
+.popup a {
+  display: block;
+  padding: 0.55rem 0.4rem;
+  border-radius: 10px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.popup a:hover {
+  background: #f7f4ee;
+}
+
+.aviso {
+  color: #9b2c2c;
+}
+
+.aviso button {
+  margin-top: 0.4rem;
+  background: #e8772a;
+}
+
+.gaveta {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+
+.fundo {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(27, 36, 48, 0.48);
+  cursor: pointer;
+}
+
+.painel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(320px, 88vw);
+  height: 100%;
+  padding: 0.75rem 0.9rem 1.5rem;
+  background: #fff;
+  color: #1b2430;
+}
+
+.cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #eadfce;
+}
+
+.cabeca button {
+  background: #e8772a;
+}
+
+nav {
+  display: grid;
+  align-content: start;
+  overflow: auto;
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 0.2rem;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 720px) {
+  .hamburguer {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+</style>
