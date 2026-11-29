@@ -14,6 +14,7 @@ import EntrarView from "../features/loja/EntrarView.vue";
 import CadastrarView from "../features/loja/CadastrarView.vue";
 import SairView from "../features/loja/SairView.vue";
 import ContaView from "../features/loja/ContaView.vue";
+import PedidosContaView from "../features/loja/PedidosContaView.vue";
 import ErroView from "../features/loja/ErroView.vue";
 
 export const router = createRouter({
@@ -36,6 +37,7 @@ export const router = createRouter({
         { path: "conta/entrar", name: "entrar", component: EntrarView },
         { path: "conta/cadastrar", name: "cadastrar", component: CadastrarView },
         { path: "conta/sair", name: "sair", component: SairView },
+        { path: "conta/pedidos", name: "pedidos-conta", component: PedidosContaView },
         { path: "conta", name: "conta", component: ContaView },
         { path: "Privacy", redirect: "/privacidade" },
         { path: "Conta/Login", redirect: (para) => ({ path: "/conta/entrar", query: para.query }) },
