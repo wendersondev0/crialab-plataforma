@@ -8,6 +8,7 @@
           <h1>Gestão de produtos</h1>
           <p class="intro">Pronta entrega, sob demanda e personalizados no mesmo lugar. Filtre por modalidade, ordene e gerencie a peça sem sair da lista.</p>
         </div>
+        <RouterLink class="botao" to="/admin/produtos/novo">Novo produto</RouterLink>
       </header>
 
       <p v-if="carregando">Carregando os produtos...</p>
@@ -72,6 +73,7 @@
               · {{ peca.vendas }} vendas
             </p>
             <div class="acoes">
+              <RouterLink class="linha" :to="`/admin/produtos/${peca.id}`">Editar</RouterLink>
               <button type="button" class="linha" :disabled="agindo === peca.id" @click="duplicar(peca.id)">Duplicar</button>
               <button v-if="peca.situacao === 'publicado'" type="button" class="linha" :disabled="agindo === peca.id" @click="situacaoDe(peca.id, 'pausar')">Pausar</button>
               <button v-else type="button" class="linha" :disabled="agindo === peca.id" @click="situacaoDe(peca.id, 'publicar')">Publicar</button>
@@ -91,7 +93,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { caminhoMidia } from "../loja/home";
 import { lerToken } from "../loja/sessao";
 
@@ -300,6 +302,14 @@ watch(() => rota.fullPath, () => {
   font-family: "Segoe UI", sans-serif;
 }
 
+.cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: start;
+  justify-content: space-between;
+}
+
 .olho { margin: 0; color: #c65a12; font-weight: 800; }
 h1, h2 { margin: 0.15rem 0 0; }
 .intro { color: #5c6b7a; }
@@ -356,12 +366,15 @@ img, .sem-foto {
 .acoes { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 
 .botao, .linha {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   border: 0;
   border-radius: 999px;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .botao { padding: 0 1rem; background: #e8772a; color: #fff; }
