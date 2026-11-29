@@ -10,6 +10,9 @@ import ReciboView from "../features/loja/ReciboView.vue";
 import ContatoView from "../features/loja/ContatoView.vue";
 import SobreView from "../features/loja/SobreView.vue";
 import PrivacidadeView from "../features/loja/PrivacidadeView.vue";
+import EntrarView from "../features/loja/EntrarView.vue";
+import CadastrarView from "../features/loja/CadastrarView.vue";
+import SairView from "../features/loja/SairView.vue";
 import ErroView from "../features/loja/ErroView.vue";
 
 export const router = createRouter({
@@ -29,7 +32,13 @@ export const router = createRouter({
         { path: "contato", name: "contato", component: ContatoView },
         { path: "sobre", name: "sobre", component: SobreView },
         { path: "privacidade", name: "privacidade", component: PrivacidadeView },
+        { path: "conta/entrar", name: "entrar", component: EntrarView },
+        { path: "conta/cadastrar", name: "cadastrar", component: CadastrarView },
+        { path: "conta/sair", name: "sair", component: SairView },
         { path: "Privacy", redirect: "/privacidade" },
+        { path: "Conta/Login", redirect: (para) => ({ path: "/conta/entrar", query: para.query }) },
+        { path: "Conta/Register", redirect: "/conta/cadastrar" },
+        { path: "Conta/Logout", redirect: "/conta/sair" },
         { path: "Error", name: "erro", component: ErroView },
         { path: "pronta-entrega", redirect: { path: "/produtos", query: { ModalidadeFiltro: "pronta-entrega" } } },
         { path: "sob-demanda", redirect: { path: "/produtos", query: { ModalidadeFiltro: "sob-demanda" } } },

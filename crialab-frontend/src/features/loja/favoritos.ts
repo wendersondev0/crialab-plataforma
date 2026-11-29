@@ -1,8 +1,10 @@
 import { ref } from "vue";
 import { defineStore } from "pinia";
+import { lerToken } from "./sessao";
 
 const CHAVE = "crialab-favoritos";
-const CHAVE_TOKEN = "crialab-access-token";
+
+export { lerToken };
 
 function ler(): string[] {
   try {
@@ -17,11 +19,6 @@ function ler(): string[] {
 
 function salvar(lista: string[]) {
   localStorage.setItem(CHAVE, JSON.stringify(lista));
-}
-
-export function lerToken(): string | null {
-  const token = localStorage.getItem(CHAVE_TOKEN);
-  return token && token.trim() ? token : null;
 }
 
 export const useFavoritos = defineStore("favoritos", () => {
