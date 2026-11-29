@@ -8,7 +8,10 @@
           <h1>Gestão de produtos</h1>
           <p class="intro">Pronta entrega, sob demanda e personalizados no mesmo lugar. Filtre por modalidade, ordene e gerencie a peça sem sair da lista.</p>
         </div>
-        <RouterLink class="botao" to="/admin/produtos/novo">Novo produto</RouterLink>
+        <div class="acoes">
+          <RouterLink class="linha" to="/admin/pedidos">Pedidos</RouterLink>
+          <RouterLink class="botao" to="/admin/produtos/novo">Novo produto</RouterLink>
+        </div>
       </header>
 
       <p v-if="carregando">Carregando os produtos...</p>
