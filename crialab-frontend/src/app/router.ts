@@ -20,6 +20,7 @@ import OrcamentosContaView from "../features/loja/OrcamentosContaView.vue";
 import PerguntasContaView from "../features/loja/PerguntasContaView.vue";
 import ErroView from "../features/loja/ErroView.vue";
 import AdminProdutosView from "../features/admin/AdminProdutosView.vue";
+import AdminProdutoEditView from "../features/admin/AdminProdutoEditView.vue";
 import { lerToken } from "../features/loja/sessao";
 
 export const router = createRouter({
@@ -48,6 +49,9 @@ export const router = createRouter({
         { path: "conta/perguntas", name: "perguntas-conta", component: PerguntasContaView, meta: { exigeSessao: true } },
         { path: "conta", name: "conta", component: ContaView, meta: { exigeSessao: true } },
         { path: "admin", redirect: "/admin/produtos" },
+        { path: "admin/personalizados", redirect: { path: "/admin/produtos", query: { modalidade: "personalizado" } } },
+        { path: "admin/produtos/novo", name: "admin-produto-novo", component: AdminProdutoEditView, meta: { exigeSessao: true } },
+        { path: "admin/produtos/:id", name: "admin-produto-editar", component: AdminProdutoEditView, meta: { exigeSessao: true } },
         { path: "admin/produtos", name: "admin-produtos", component: AdminProdutosView, meta: { exigeSessao: true } },
         { path: "Privacy", redirect: "/privacidade" },
         { path: "Conta/Login", redirect: (para) => ({ path: "/conta/entrar", query: para.query }) },
