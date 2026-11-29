@@ -1,0 +1,36 @@
+using Carter;
+using CriaLab.Api.Autorizacao;
+using CriaLab.Application.Admin;
+
+namespace CriaLab.Api.Features.Admin;
+
+public sealed class ModuloPedidosAdmin : ICarterModule
+{
+    public void AddRoutes(IEndpointRouteBuilder app)
+    {
+        var grupo = app.MapGrupoAdmin("/api/admin/pedidos");
+        grupo.MapGet("", async (IPedidosAdmin pedidos, CancellationToken cancelamento) =>
+            Results.Ok(await pedidos.ListarAsync(cancelamento)));
+        grupo.MapPost("/{id}/status", StatusAsync);
+        grupo.MapPost("/{id}/nota", NotaAsync);
+    }
+
+    private static async Task<IResult> StatusAsync(string id, StatusPedidoAdmin pedido, IPedidosAdmin pedidos, CancellationToken cancelamento)
+    {
+        var resultado = await pedidos.DefinirStatusAsync(id, pedido.Status, cancelamento);
+        if (resultado is null)
+            return Results.NotFound();
+        return resultado.Value
+            ? Results.NoContent()
+            : Results.Json(new { erros = new[] { "Status inválido." } }, statusCode: StatusCodes.Status400BadRequest);
+    }
+
+    private static async Task<IResult> NotaAsync(string id, NotaPedidoAdmin pedido, IPedidosAdmin pedidos, CancellationToken cancelamento)
+    {
+        var ok = await pedidos.GravarNotaAsync(id, pedido.Nota, cancelamento);
+        return ok ? Results.NoContent() : Results.NotFound();
+    }
+
+    private sealed record StatusPedidoAdmin(string? Status);
+    private sealed record NotaPedidoAdmin(string? Nota);
+}
