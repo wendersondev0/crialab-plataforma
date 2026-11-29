@@ -31,9 +31,15 @@
       </div>
       <nav>
         <RouterLink to="/" @click="gaveta = false">Início</RouterLink>
-        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'pronta-entrega' } }" @click="gaveta = false">Pronta Entrega</RouterLink>
-        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'sob-demanda' } }" @click="gaveta = false">Sob Demanda</RouterLink>
-        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'personalizado' } }" @click="gaveta = false">Personalizados</RouterLink>
+        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'pronta-entrega' } }" custom v-slot="{ href, navigate }">
+          <a :href="href" @click="(evento) => { navigate(evento); gaveta = false; }">Pronta Entrega</a>
+        </RouterLink>
+        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'sob-demanda' } }" custom v-slot="{ href, navigate }">
+          <a :href="href" @click="(evento) => { navigate(evento); gaveta = false; }">Sob Demanda</a>
+        </RouterLink>
+        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'personalizado' } }" custom v-slot="{ href, navigate }">
+          <a :href="href" @click="(evento) => { navigate(evento); gaveta = false; }">Personalizados</a>
+        </RouterLink>
         <RouterLink to="/sobre" @click="gaveta = false">Sobre a Cria Lab</RouterLink>
         <RouterLink to="/contato" @click="gaveta = false">Ajuda / Contato</RouterLink>
         <RouterLink to="/conta" @click="gaveta = false">Minha conta</RouterLink>
