@@ -4,6 +4,7 @@ Mais recente primeiro. Convenção em [../README.md](../README.md).
 
 | Data | Título | Arquivo |
 | --- | --- | --- |
+| 2026-11-29 21:12 | Preço do orçamento interno | [2026/11/2026-11-29-2112-preco-do-orcamento.md](2026/11/2026-11-29-2112-preco-do-orcamento.md) |
 | 2026-11-29 21:09 | Orçamentos internos | [2026/11/2026-11-29-2109-orcamentos-internos.md](2026/11/2026-11-29-2109-orcamentos-internos.md) |
 | 2026-11-29 21:02 | Concluir ordem de serviço | [2026/11/2026-11-29-2102-concluir-ordem.md](2026/11/2026-11-29-2102-concluir-ordem.md) |
 | 2026-11-29 20:59 | Ordens de serviço | [2026/11/2026-11-29-2059-ordens-de-servico.md](2026/11/2026-11-29-2059-ordens-de-servico.md) |
