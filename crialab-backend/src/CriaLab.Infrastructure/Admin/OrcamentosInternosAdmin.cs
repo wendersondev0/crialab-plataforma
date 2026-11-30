@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CriaLab.Application.Admin;
+using CriaLab.Domain.Calculos;
 using CriaLab.Domain.Entidades;
 using Microsoft.EntityFrameworkCore;
 
@@ -56,7 +57,48 @@ public sealed class OrcamentosInternosAdmin(ContextoAplicacao db) : IOrcamentosI
         var orcamento = await db.OrcamentosInternos.AsNoTracking()
             .Include(x => x.Itens)
             .FirstOrDefaultAsync(x => x.Id == id, cancelamento);
-        return orcamento is null ? null : Mapa(orcamento);
+        if (orcamento is null)
+            return null;
+        var calculo = await CalcularAsync(ParaSalvar(orcamento), cancelamento);
+        return Mapa(orcamento, calculo);
+    }
+
+    public async Task<CalculoOrcamento> CalcularAsync(SalvarOrcamentoInterno pedido, CancellationToken cancelamento = default)
+    {
+        var desconto = Math.Clamp(pedido.DescontoPct, 0, 90) / 100m;
+        var itens = (pedido.Itens ?? [])
+            .Where(x => !string.IsNullOrWhiteSpace(x.Nome))
+            .Select(x => new OrcamentoCalculoHelper.ItemEntrada { Quantidade = x.Quantidade, Preco = x.Preco });
+        var conta = OrcamentoCalculoHelper.Orcar(
+            pedido.PrecoKg,
+            pedido.PesoG,
+            pedido.LixoG,
+            pedido.EnergiaPorMinuto,
+            pedido.Depreciacao,
+            pedido.Manutencao,
+            pedido.Minutos,
+            pedido.Servico,
+            pedido.MargemSite,
+            pedido.TaxaFalha,
+            desconto,
+            itens);
+        var faixas = await db.FaixasMarketplace.AsNoTracking()
+            .Where(x => x.Canal == "Shopee")
+            .OrderBy(x => x.De)
+            .ToListAsync(cancelamento);
+        var shopee = OrcamentoCalculoHelper.PrecoCanal(conta.Original, faixas, pedido.FreteCanal);
+        return new CalculoOrcamento(
+            new CalculoContaOrcamento(
+                conta.Filamento,
+                conta.Tempo,
+                conta.Parametros,
+                conta.Custo,
+                conta.Lucro,
+                conta.Reserva,
+                conta.Horas,
+                conta.Dias,
+                conta.Direto),
+            new CalculoShopeeOrcamento(shopee.FaixasVazias, shopee.Preco, shopee.Liquido, shopee.Comissao, shopee.Aviso ?? ""));
     }
 
     public async Task<SalvarOrcamentoInternoResultado> SalvarAsync(string id, SalvarOrcamentoInterno pedido, CancellationToken cancelamento = default)
@@ -100,8 +142,7 @@ public sealed class OrcamentosInternosAdmin(ContextoAplicacao db) : IOrcamentosI
         return SalvarOrcamentoInternoResultado.Salvo;
     }
 
-    private static OrcamentoInternoEdicao Mapa(OrcamentoInterno orcamento) => new(
-        orcamento.Id,
+    private static SalvarOrcamentoInterno ParaSalvar(OrcamentoInterno orcamento) => new(
         orcamento.Nome,
         orcamento.Material,
         orcamento.Minutos,
@@ -118,6 +159,26 @@ public sealed class OrcamentosInternosAdmin(ContextoAplicacao db) : IOrcamentosI
         orcamento.FreteCanal,
         orcamento.Enviado,
         orcamento.Itens.Select(x => new OrcamentoItemEdicao(x.Nome, x.Quantidade, x.Preco)).ToList());
+
+    private static OrcamentoInternoEdicao Mapa(OrcamentoInterno orcamento, CalculoOrcamento calculo) => new(
+        orcamento.Id,
+        orcamento.Nome,
+        orcamento.Material,
+        orcamento.Minutos,
+        orcamento.PesoG,
+        orcamento.LixoG,
+        orcamento.PrecoKg,
+        orcamento.EnergiaPorMinuto,
+        orcamento.Depreciacao,
+        orcamento.Manutencao,
+        orcamento.Servico,
+        orcamento.TaxaFalha,
+        orcamento.MargemSite,
+        DescontoPct(orcamento.DescontosMarcadosJson),
+        orcamento.FreteCanal,
+        orcamento.Enviado,
+        orcamento.Itens.Select(x => new OrcamentoItemEdicao(x.Nome, x.Quantidade, x.Preco)).ToList(),
+        calculo);
 
     private static decimal DescontoPct(string? json)
     {

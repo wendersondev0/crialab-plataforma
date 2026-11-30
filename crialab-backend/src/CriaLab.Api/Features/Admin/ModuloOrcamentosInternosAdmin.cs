@@ -13,6 +13,8 @@ public sealed class ModuloOrcamentosInternosAdmin : ICarterModule
             Results.Ok(await orcamentos.ListarAsync(cancelamento)));
         grupo.MapPost("", async (IOrcamentosInternosAdmin orcamentos, CancellationToken cancelamento) =>
             Results.Ok(new { id = await orcamentos.CriarAsync(cancelamento) }));
+        grupo.MapPost("/calcular", async (SalvarOrcamentoInterno pedido, IOrcamentosInternosAdmin orcamentos, CancellationToken cancelamento) =>
+            Results.Ok(await orcamentos.CalcularAsync(pedido, cancelamento)));
         grupo.MapGet("/{id}", async (string id, IOrcamentosInternosAdmin orcamentos, CancellationToken cancelamento) =>
         {
             var detalhe = await orcamentos.ObterAsync(id, cancelamento);

@@ -17,7 +17,7 @@
         {{ erro }}
         <button type="button" @click="carregar">Tentar de novo</button>
       </p>
-      <form v-else class="cartao" @submit.prevent="salvar">
+      <form v-else class="cartao" @submit.prevent="salvar" @input="agendar">
         <p v-if="ok" role="status">{{ ok }}</p>
         <p v-if="erro" class="aviso" role="alert">{{ erro }}</p>
         <div class="grade">
@@ -53,6 +53,32 @@
             <button class="linha" type="button" @click="form.itens.splice(indice, 1)">Remover</button>
           </article>
         </section>
+        <div class="canais">
+          <article>
+            <h2>Conta</h2>
+            <p>Filamento {{ moeda(calculo.conta.filamento) }}</p>
+            <p>Tempo {{ moeda(calculo.conta.tempo) }}</p>
+            <p>Parâmetros {{ moeda(calculo.conta.parametros) }}</p>
+            <p>Custo {{ moeda(calculo.conta.custo) }}</p>
+            <p>Lucro {{ moeda(calculo.conta.lucro) }} · Reserva {{ moeda(calculo.conta.reserva) }}</p>
+            <p>Prazo ~ {{ calculo.conta.horas }} h / {{ calculo.conta.dias }} d</p>
+          </article>
+          <article>
+            <h2>Site</h2>
+            <p class="preco">{{ moeda(calculo.conta.precoSite) }}</p>
+            <p class="intro">À vista na loja (arredondado para cima).</p>
+          </article>
+          <article>
+            <h2>Shopee</h2>
+            <p v-if="calculo.shopee.faixasVazias" class="intro">Sem faixas de marketplace no seed.</p>
+            <p v-else-if="calculo.shopee.preco == null" class="intro">{{ calculo.shopee.aviso || "Sem preço válido." }}</p>
+            <template v-else>
+              <p class="preco">{{ moeda(calculo.shopee.preco) }}</p>
+              <p class="intro">Líquido {{ moeda(calculo.shopee.liquido || 0) }} · comissão {{ moeda(calculo.shopee.comissao) }}</p>
+              <p v-if="calculo.shopee.aviso" class="aviso">{{ calculo.shopee.aviso }}</p>
+            </template>
+          </article>
+        </div>
         <div class="acoes">
           <button class="botao" type="submit" :disabled="salvando">Salvar</button>
           <RouterLink class="linha" to="/admin/orcamentos">Cancelar</RouterLink>
@@ -68,10 +94,14 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "../loja/sessao";
 
 interface Item { nome: string; quantidade: number; preco: number }
+interface Conta { filamento: number; tempo: number; parametros: number; custo: number; lucro: number; reserva: number; horas: number; dias: number; precoSite: number }
+interface Shopee { faixasVazias: boolean; preco: number | null; liquido: number | null; comissao: number; aviso: string }
+interface Calculo { conta: Conta; shopee: Shopee }
 interface Edicao {
   id: string; nome: string; material: string; minutos: number; pesoG: number; lixoG: number; precoKg: number;
   energiaPorMinuto: number; depreciacao: number; manutencao: number; servico: number; taxaFalha: number;
   margemSite: number; descontoPct: number; freteCanal: number; enviado: boolean; itens: Item[];
+  calculo?: Calculo;
 }
 
 const rota = useRoute();
@@ -84,6 +114,20 @@ const naoEncontrado = ref(false);
 const erro = ref("");
 const ok = ref("");
 const form = reactive<Edicao>(vazio());
+const calculo = ref<Calculo>(calculoVazio());
+let pedidoCalculo = 0;
+let timerCalculo = 0;
+
+function calculoVazio(): Calculo {
+  return {
+    conta: { filamento: 0, tempo: 0, parametros: 0, custo: 0, lucro: 0, reserva: 0, horas: 0, dias: 0, precoSite: 0 },
+    shopee: { faixasVazias: false, preco: null, liquido: null, comissao: 0, aviso: "" },
+  };
+}
+
+function moeda(valor: number) {
+  return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
 
 function vazio(): Edicao {
   return {
@@ -95,6 +139,48 @@ function vazio(): Edicao {
 
 function aplicar(corpo: Edicao) {
   Object.assign(form, corpo, { itens: (corpo.itens ?? []).map(item => ({ ...item })) });
+  if (corpo.calculo) calculo.value = corpo.calculo;
+}
+
+function corpoCalculo() {
+  return {
+    nome: form.nome,
+    material: form.material,
+    minutos: form.minutos,
+    pesoG: form.pesoG,
+    lixoG: form.lixoG,
+    precoKg: form.precoKg,
+    energiaPorMinuto: form.energiaPorMinuto,
+    depreciacao: form.depreciacao,
+    manutencao: form.manutencao,
+    servico: form.servico,
+    taxaFalha: form.taxaFalha,
+    margemSite: form.margemSite,
+    descontoPct: form.descontoPct,
+    freteCanal: form.freteCanal,
+    enviado: form.enviado,
+    itens: form.itens,
+  };
+}
+
+function agendar() {
+  window.clearTimeout(timerCalculo);
+  timerCalculo = window.setTimeout(() => { void calcular(); }, 250);
+}
+
+async function calcular() {
+  const atual = ++pedidoCalculo;
+  try {
+    const resposta = await fetch("/api/admin/orcamentos/calcular", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${lerToken()}`, "Content-Type": "application/json" },
+      body: JSON.stringify(corpoCalculo()),
+    });
+    if (!resposta.ok || atual !== pedidoCalculo) return;
+    calculo.value = (await resposta.json()) as Calculo;
+  } catch {
+    if (atual === pedidoCalculo) erro.value = "Não foi possível calcular o preço.";
+  }
 }
 
 function adicionar() {
@@ -145,24 +231,7 @@ async function salvar() {
     const resposta = await fetch(`/api/admin/orcamentos/${form.id}`, {
       method: "PUT",
       headers: { Authorization: `Bearer ${lerToken()}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        nome: form.nome,
-        material: form.material,
-        minutos: form.minutos,
-        pesoG: form.pesoG,
-        lixoG: form.lixoG,
-        precoKg: form.precoKg,
-        energiaPorMinuto: form.energiaPorMinuto,
-        depreciacao: form.depreciacao,
-        manutencao: form.manutencao,
-        servico: form.servico,
-        taxaFalha: form.taxaFalha,
-        margemSite: form.margemSite,
-        descontoPct: form.descontoPct,
-        freteCanal: form.freteCanal,
-        enviado: form.enviado,
-        itens: form.itens,
-      }),
+      body: JSON.stringify(corpoCalculo()),
     });
     if (resposta.status === 400) {
       const corpo = (await resposta.json()) as { erros?: string[] };
@@ -196,7 +265,9 @@ onMounted(() => {
 h1, h2 { margin: 0.15rem 0 0; }
 .intro { color: #5c6b7a; }
 .cartao { display: grid; gap: 0.9rem; margin: 0.75rem 0; padding: 1rem; border-radius: 18px; background: #fff; }
-.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
+.grade, .canais { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
+.canais article { display: grid; gap: 0.25rem; padding: 0.85rem; border-radius: 16px; background: #f6f8fb; }
+.preco { margin: 0; font-size: 1.6rem; font-weight: 800; }
 label { display: grid; gap: 0.3rem; font-weight: 700; }
 input { min-height: 44px; border: 1px solid #d5dde6; border-radius: 12px; padding: 0 0.75rem; font: inherit; }
 .check { display: flex; align-items: center; gap: 0.5rem; }

@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using CriaLab.Domain.Calculos;
 using CriaLab.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Hosting;
@@ -62,6 +63,15 @@ public class OrcamentosInternosAdminTests
             Assert.Equal(20m, detalhe.GetProperty("pesoG").GetDecimal());
             Assert.Equal(0.4m, detalhe.GetProperty("margemSite").GetDecimal());
             Assert.False(detalhe.GetProperty("enviado").GetBoolean());
+            var esperado = OrcamentoCalculoHelper.Orcar(85, 20, 0, 0.005m, 0.02m, 0.01m, 60, 0, 0.4m, 0.05m, 0, null);
+            Assert.Equal(esperado.Direto, detalhe.GetProperty("calculo").GetProperty("conta").GetProperty("precoSite").GetDecimal());
+            Assert.Equal(esperado.Horas, detalhe.GetProperty("calculo").GetProperty("conta").GetProperty("horas").GetInt32());
+            await using (var escopo = fabrica.Services.CreateAsyncScope())
+            {
+                var banco = escopo.ServiceProvider.GetRequiredService<ContextoAplicacao>();
+                var temFaixa = await banco.FaixasMarketplace.AnyAsync(x => x.Canal == "Shopee");
+                Assert.Equal(!temFaixa, detalhe.GetProperty("calculo").GetProperty("shopee").GetProperty("faixasVazias").GetBoolean());
+            }
 
             var vazio = new
             {
@@ -118,6 +128,10 @@ public class OrcamentosInternosAdminTests
             var itens = editado.GetProperty("itens").EnumerateArray().ToList();
             Assert.Single(itens);
             Assert.Equal("Embalagem", itens[0].GetProperty("nome").GetString());
+            var comDesconto = OrcamentoCalculoHelper.Orcar(
+                90, 12.5m, 1, 0.005m, 0.02m, 0.01m, 30, 4, 0.4m, 0.05m, 0.9m,
+                [new OrcamentoCalculoHelper.ItemEntrada { Quantidade = 2, Preco = 3 }]);
+            Assert.Equal(comDesconto.Direto, editado.GetProperty("calculo").GetProperty("conta").GetProperty("precoSite").GetDecimal());
             Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync("/api/admin/orcamentos/nao-existe")).StatusCode);
         }
         finally
