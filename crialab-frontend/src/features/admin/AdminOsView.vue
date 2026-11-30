@@ -26,8 +26,12 @@
           </p>
           <p>Status do pedido: {{ detalhe.statusPedido }}</p>
           <p>Status da OS: {{ detalhe.statusOs || "não aberta" }} · insumo {{ detalhe.insumoBaixado ? "baixado" : "pendente" }}</p>
-          <button v-if="!detalhe.statusOs" class="linha" type="button" :disabled="abrindo" @click="abrir">Abrir OS</button>
-          <RouterLink class="linha" :to="`/recibo/${detalhe.id}`">Recibo</RouterLink>
+          <p v-if="ok" role="status">{{ ok }}</p>
+          <div class="acoes">
+            <button v-if="!detalhe.statusOs" class="linha" type="button" :disabled="abrindo" @click="abrir">Abrir OS</button>
+            <button v-if="detalhe.statusOs !== 'concluida'" class="botao" type="button" :disabled="concluindo" @click="concluir">Concluir ordem</button>
+            <RouterLink class="linha" :to="`/recibo/${detalhe.id}`">Recibo</RouterLink>
+          </div>
         </article>
       </template>
       <template v-else>
@@ -61,6 +65,8 @@ const semAcesso = ref(false);
 const naoEncontrado = ref(false);
 const erro = ref("");
 const abrindo = ref(false);
+const concluindo = ref(false);
+const ok = ref("");
 const lista = ref<ItemLista[]>([]);
 const detalhe = ref<Detalhe | null>(null);
 const id = computed(() => typeof rota.params.id === "string" ? rota.params.id : "");
@@ -104,6 +110,7 @@ async function abrir() {
   if (!id.value) return;
   abrindo.value = true;
   erro.value = "";
+  ok.value = "";
   try {
     const resposta = await fetch(`/api/admin/os/${id.value}/abrir`, {
       method: "POST",
@@ -115,6 +122,26 @@ async function abrir() {
     erro.value = "Não foi possível abrir a OS.";
   } finally {
     abrindo.value = false;
+  }
+}
+
+async function concluir() {
+  if (!id.value) return;
+  concluindo.value = true;
+  erro.value = "";
+  ok.value = "";
+  try {
+    const resposta = await fetch(`/api/admin/os/${id.value}/concluir`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${lerToken()}` },
+    });
+    if (!resposta.ok) throw new Error("concluir");
+    await carregar();
+    ok.value = "Ordem concluída.";
+  } catch {
+    erro.value = "Não foi possível concluir a ordem.";
+  } finally {
+    concluindo.value = false;
   }
 }
 
@@ -133,12 +160,15 @@ watch(id, () => {
 
 <style scoped>
 .miolo { width: min(860px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: "Segoe UI", sans-serif; }
-.cabeca, .linha-lista { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+.cabeca, .linha-lista, .acoes { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.cabeca, .linha-lista { justify-content: space-between; }
 .olho { margin: 0; color: #c65a12; font-weight: 800; }
 h1 { margin: 0.15rem 0 0; }
 .intro { color: #5c6b7a; }
 .cartao, .vazio { display: grid; gap: 0.45rem; margin: 0.75rem 0; padding: 1rem; border-radius: 18px; background: #fff; }
-.linha { display: inline-flex; align-items: center; min-height: 44px; border: 0; border-radius: 999px; padding: 0 1rem; background: transparent; color: #0f6e6e; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; }
+.botao, .linha { display: inline-flex; align-items: center; min-height: 44px; border: 0; border-radius: 999px; padding: 0 1rem; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; }
+.botao { background: #e8772a; color: #fff; }
+.linha { background: transparent; color: #0f6e6e; }
 .aviso { color: #9b2c2c; }
 button:disabled { opacity: 0.7; }
 </style>

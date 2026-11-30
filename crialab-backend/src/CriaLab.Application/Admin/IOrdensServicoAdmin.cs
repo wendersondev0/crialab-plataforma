@@ -18,4 +18,6 @@ public interface IOrdensServicoAdmin
     Task<OsDetalhe?> ObterAsync(string id, CancellationToken cancelamento = default);
 
     Task<bool> AbrirAsync(string id, CancellationToken cancelamento = default);
+
+    Task<bool> ConcluirAsync(string id, CancellationToken cancelamento = default);
 }
