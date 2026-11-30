@@ -18,5 +18,7 @@ public sealed class ModuloOrdensServicoAdmin : ICarterModule
         });
         grupo.MapPost("/{id}/abrir", async (string id, IOrdensServicoAdmin ordens, CancellationToken cancelamento) =>
             await ordens.AbrirAsync(id, cancelamento) ? Results.NoContent() : Results.NotFound());
+        grupo.MapPost("/{id}/concluir", async (string id, IOrdensServicoAdmin ordens, CancellationToken cancelamento) =>
+            await ordens.ConcluirAsync(id, cancelamento) ? Results.NoContent() : Results.NotFound());
     }
 }
