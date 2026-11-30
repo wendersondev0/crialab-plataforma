@@ -6,6 +6,7 @@
         <p class="olho">Administração</p>
         <h1>Pedidos</h1>
         <p class="intro">Acompanhe status, recibo e a nota de cada pedido.</p>
+        <RouterLink class="linha" to="/admin/orcamentos">Orçamentos</RouterLink>
       </header>
       <p v-if="carregando">Carregando os pedidos...</p>
       <p v-else-if="semAcesso" class="aviso" role="alert">Você não tem acesso a esta área.</p>

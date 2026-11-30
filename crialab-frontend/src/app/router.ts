@@ -23,6 +23,8 @@ import AdminProdutosView from "../features/admin/AdminProdutosView.vue";
 import AdminProdutoEditView from "../features/admin/AdminProdutoEditView.vue";
 import AdminPedidosView from "../features/admin/AdminPedidosView.vue";
 import AdminOsView from "../features/admin/AdminOsView.vue";
+import AdminOrcamentosView from "../features/admin/AdminOrcamentosView.vue";
+import AdminOrcamentoEditView from "../features/admin/AdminOrcamentoEditView.vue";
 import { lerToken } from "../features/loja/sessao";
 
 export const router = createRouter({
@@ -58,6 +60,8 @@ export const router = createRouter({
         { path: "admin/pedidos", name: "admin-pedidos", component: AdminPedidosView, meta: { exigeSessao: true } },
         { path: "admin/os/:id", name: "admin-os-detalhe", component: AdminOsView, meta: { exigeSessao: true } },
         { path: "admin/os", name: "admin-os", component: AdminOsView, meta: { exigeSessao: true } },
+        { path: "admin/orcamentos/:id", name: "admin-orcamento-editar", component: AdminOrcamentoEditView, meta: { exigeSessao: true } },
+        { path: "admin/orcamentos", name: "admin-orcamentos", component: AdminOrcamentosView, meta: { exigeSessao: true } },
         { path: "Privacy", redirect: "/privacidade" },
         { path: "Conta/Login", redirect: (para) => ({ path: "/conta/entrar", query: para.query }) },
         { path: "Conta/Register", redirect: "/conta/cadastrar" },
