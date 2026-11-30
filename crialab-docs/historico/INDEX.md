@@ -4,6 +4,7 @@ Mais recente primeiro. Convenção em [../README.md](../README.md).
 
 | Data | Título | Arquivo |
 | --- | --- | --- |
+| 2026-11-29 21:20 | Atalhos de atendimento | [2026/11/2026-11-29-2120-atalhos-de-atendimento.md](2026/11/2026-11-29-2120-atalhos-de-atendimento.md) |
 | 2026-11-29 21:18 | Fiscal dos pedidos | [2026/11/2026-11-29-2118-fiscal-dos-pedidos.md](2026/11/2026-11-29-2118-fiscal-dos-pedidos.md) |
 | 2026-11-29 21:12 | Preço do orçamento interno | [2026/11/2026-11-29-2112-preco-do-orcamento.md](2026/11/2026-11-29-2112-preco-do-orcamento.md) |
 | 2026-11-29 21:09 | Orçamentos internos | [2026/11/2026-11-29-2109-orcamentos-internos.md](2026/11/2026-11-29-2109-orcamentos-internos.md) |
