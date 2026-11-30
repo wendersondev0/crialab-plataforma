@@ -22,6 +22,7 @@ import ErroView from "../features/loja/ErroView.vue";
 import AdminProdutosView from "../features/admin/AdminProdutosView.vue";
 import AdminProdutoEditView from "../features/admin/AdminProdutoEditView.vue";
 import AdminPedidosView from "../features/admin/AdminPedidosView.vue";
+import AdminFiscalView from "../features/admin/AdminFiscalView.vue";
 import AdminOsView from "../features/admin/AdminOsView.vue";
 import AdminOrcamentosView from "../features/admin/AdminOrcamentosView.vue";
 import AdminOrcamentoEditView from "../features/admin/AdminOrcamentoEditView.vue";
@@ -58,6 +59,7 @@ export const router = createRouter({
         { path: "admin/produtos/:id", name: "admin-produto-editar", component: AdminProdutoEditView, meta: { exigeSessao: true } },
         { path: "admin/produtos", name: "admin-produtos", component: AdminProdutosView, meta: { exigeSessao: true } },
         { path: "admin/pedidos", name: "admin-pedidos", component: AdminPedidosView, meta: { exigeSessao: true } },
+        { path: "admin/fiscal", name: "admin-fiscal", component: AdminFiscalView, meta: { exigeSessao: true } },
         { path: "admin/os/:id", name: "admin-os-detalhe", component: AdminOsView, meta: { exigeSessao: true } },
         { path: "admin/os", name: "admin-os", component: AdminOsView, meta: { exigeSessao: true } },
         { path: "admin/orcamentos/:id", name: "admin-orcamento-editar", component: AdminOrcamentoEditView, meta: { exigeSessao: true } },

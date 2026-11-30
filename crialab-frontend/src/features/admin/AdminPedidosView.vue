@@ -6,8 +6,13 @@
         <p class="olho">Administração</p>
         <h1>Pedidos</h1>
         <p class="intro">Acompanhe status, recibo e a nota de cada pedido.</p>
-        <RouterLink class="linha" to="/admin/orcamentos">Orçamentos</RouterLink>
       </header>
+      <nav class="abas" aria-label="Pedidos">
+        <RouterLink to="/admin/pedidos">Pedidos</RouterLink>
+        <RouterLink to="/admin/fiscal">Fiscal</RouterLink>
+        <RouterLink to="/admin/os">OS</RouterLink>
+        <RouterLink to="/admin/orcamentos">Orçamentos</RouterLink>
+      </nav>
       <p v-if="carregando">Carregando os pedidos...</p>
       <p v-else-if="semAcesso" class="aviso" role="alert">Você não tem acesso a esta área.</p>
       <p v-else-if="erro && !pedidos.length" class="aviso" role="alert">
@@ -235,6 +240,9 @@ onMounted(() => {
 
 <style scoped>
 .miolo { width: min(860px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: "Segoe UI", sans-serif; }
+.abas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0; }
+.abas a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border-radius: 999px; color: #0f6e6e; font-weight: 800; text-decoration: none; }
+.abas a[aria-current="page"] { background: #e8772a; color: #fff; }
 .olho { margin: 0; color: #c65a12; font-weight: 800; }
 h1 { margin: 0.15rem 0 0; }
 .intro { color: #5c6b7a; }
