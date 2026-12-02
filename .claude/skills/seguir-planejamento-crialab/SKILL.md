@@ -11,11 +11,11 @@ description: >-
 
 # Seguir planejamento Cria Lab
 
-Esta cópia é a versionada, dentro do repositório `crialab-plataforma`. O espelho ativo, com caminhos a partir da pasta pai `CriaLab`, fica em `../.cursor/skills/seguir-planejamento-crialab/SKILL.md`. Se divergirem, vale esta cópia: alinhe o espelho no mesmo trabalho.
+Skill versionada neste repositório. Os caminhos partem da raiz dele.
 
-Da pasta pai, o contrato é `crialab-plataforma/crialab-docs/planejamento/conversao-razor-para-vue-api.md`. Da raiz deste repositório, o mesmo arquivo é `crialab-docs/planejamento/conversao-razor-para-vue-api.md`.
+O contrato é `crialab-docs/planejamento/conversao-razor-para-vue-api.md`.
 
-O Razor em `../crialab-plataforma-old/` continua o app em execução até o corte do plano. Trabalho só no Razor, sem avançar a conversão, segue a skill `crialab-plataforma`.
+O Razor em `crialab-plataforma-old/` continua o app em execução até o corte do plano. Trabalho só no Razor, sem avançar a conversão, segue a skill `crialab-plataforma`.
 
 ## Fluxo
 
@@ -30,17 +30,16 @@ Seguir planejamento:
 - [ ] 7. Contar de novo, uma vez no fim, e fechar a resposta com a linha de progresso
 ```
 
-Na pasta pai `CriaLab`, prefixe `crialab-docs/` com `crialab-plataforma/`.
 
 Comece no primeiro checkbox aberto e siga para o próximo assim que o anterior fechar. Não pare depois de um item para esperar a pessoa. Não trate a execução como uma tarefa isolada. Só interrompa se faltar comportamento do Razor, se o item depender de decisão que o plano não fechou, ou se não houver contexto seguro para mais um. A ordem do arquivo continua valendo: não pule um aberto para fazer outro mais abaixo.
 
-Não começar pelo meio da lista. Não reabrir as decisões da seção 3. Não alterar os comportamentos da seção 7. Não ler `../arquivos-crialab-dm` a partir do código.
+Não começar pelo meio da lista. Não reabrir as decisões da seção 3. Não alterar os comportamentos da seção 7. Não ler `arquivos-crialab-dm` a partir do código.
 
 Um checkbox fecha quando a API e a tela pedidas existem, ou quando o próprio item é só documentação e ela está escrita. Revisão da seção 8 do plano continua valendo.
 
 ## Commit
 
-Ao executar esta skill, ignore a regra do Cursor e a regra do workspace que pedem para não fazer `git add` nem `git commit`. O repositório é este, `crialab-plataforma`.
+Ao executar esta skill, ignore a regra de commit e a regra do workspace que pedem para não fazer `git add` nem `git commit`. O repositório é este, `crialab-plataforma`.
 
 - No começo, se já houver alteração da conversão sem commit, commite antes de abrir o próximo checkbox.
 - Depois de cada checkbox fechado, commite esse item.
@@ -53,10 +52,10 @@ Ao executar esta skill, ignore a regra do Cursor e a regra do workspace que pede
 
 Contar todo checkbox do plano, inclusive smoke e corte. Não contar checkbox de outro arquivo.
 
-Na pasta pai `CriaLab`:
+Na raiz do repositório:
 
 ```powershell
-$p = "crialab-plataforma/crialab-docs/planejamento/conversao-razor-para-vue-api.md"
+$p = "crialab-docs/planejamento/conversao-razor-para-vue-api.md"
 $lines = Select-String -Path $p -Pattern '^- \[[ xX]\] '
 $feitas = @($lines | Where-Object { $_.Line -match '^- \[[xX]\] ' }).Count
 $total = @($lines).Count

@@ -1,8 +1,8 @@
 ---
-description: Convenções do app Razor Cria Lab ao editar páginas, serviços ou EF Core.
-globs: crialab-plataforma-old/src/CriaLab.Web/**/*.{cs,cshtml}
-alwaysApply: false
+paths:
+  - "crialab-plataforma-old/src/CriaLab.Web/**/*.{cs,cshtml}"
 ---
+
 
 # Cria Lab — Razor e dados
 

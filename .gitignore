@@ -15,3 +15,8 @@ obj/
 .idea/
 *.DotSettings.user
 appsettings.*.local.json
+
+# Contexto local para a IA: fica na pasta, nunca vai para o GitHub
+/crialab-plataforma-old/
+/arquivos-crialab-dm/
+.claude/settings.local.json

@@ -1,8 +1,3 @@
----
-description: Se um commit sugerido não foi feito, a próxima sugestão cobre o pendente e o trabalho atual numa mensagem só.
-alwaysApply: true
----
-
 # Sugestão de commit
 
 Não executar `git add`, `git commit` nem `git push`. Continua uma sugestão por repositório, em português, no formato Conventional Commits.

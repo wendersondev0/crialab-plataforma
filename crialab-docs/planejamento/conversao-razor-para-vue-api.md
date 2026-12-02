@@ -2,7 +2,7 @@
 
 - **Data do plano:** 2026-11-05 12:34 (America/Sao_Paulo)
 - **Fonte do comportamento:** `crialab-plataforma-old` (ASP.NET Core 10, Razor Pages, EF Core, Identity, PostgreSQL)
-- **Destino:** `crialab-plataforma/crialab-frontend` e `crialab-plataforma/crialab-backend`
+- **Destino:** `crialab-frontend` e `crialab-backend`
 - **Estado:** plano aprovado como contrato de trabalho. O Razor segue como app em execução. Fase 3 começou: home, busca, listagem, ficha, favorito, orçamento, pergunta, frete da ficha, carrinho, a cotação do checkout e a gravação do pedido já abrem no Vue. O recibo abre para o dono e para o administrador. O contato mostra WhatsApp, e-mail e telefone clicáveis e grava a mensagem. O sobre e o rodapé mostram os parceiros com URL. A privacidade e a página de erro abrem no Vue. O topo avisa orçamento respondido, pedido aguardando pagamento ou pago, e pergunta respondida. No celular, o menu gaveta abre os atalhos da loja, a conta e o carrinho. Entrar, criar conta e sair funcionam, e o login volta para a página pedida quando o endereço é do próprio site. Meus dados salva nome, telefone e documento. A conta inclui e remove endereços. Os pedidos da conta filtram, simulam pagamento, cancelam e registram devolução. Favoritos, orçamentos e perguntas da conta estão na área da pessoa. No login e no cadastro, os favoritos anônimos entram na conta. Sem sessão, a área da conta e o recibo voltam para o login, e as listas só mostram dados daquela pessoa. A administração lista, cria e edita produtos, com prévia do card, foto, recusa de arquivo inválido e o atalho de personalizados. Os pedidos da administração trocam de status, gravam a nota e devolvem o valor do orçamento. A lista de OS mostra pedidos com ordem ou item personalizado, e o detalhe abre a OS em aguardando quando ela ainda não existe. Concluir a OS marca o pedido como entregue, a ordem como concluída, baixa o insumo e desconta 0,05 do primeiro insumo, sem saldo negativo. A administração lista, cria e edita orçamentos internos, e a mesma lista mostra os pedidos de orçamento da loja. A edição calcula o preço direto e o preço da Shopee, com o aviso de faixa e sem inventar Mercado Livre quando não há faixa. O fiscal é aba de Pedidos: filtra, revisa a nota e exporta CSV. `/admin/perguntas` e `/admin/depoimentos` abrem o atendimento na aba correspondente.
 
 Este arquivo é a lista de trabalho. Um item só sai de aberto quando o comportamento correspondente do Razor existe na API e na tela, com a revisão da seção 8 marcada.
@@ -15,18 +15,16 @@ Entram na recriação: rotas, papéis, seed, cálculos, estoque, financeiro, fis
 
 ## 2. Pasta de trabalho
 
-A pasta pai `CriaLab` não é um repositório Git.
+A raiz `crialab-plataforma/` é o repositório Git.
 
 | Pasta | Papel |
 | --- | --- |
-| `.cursor/` | Skill e regras ativas, espelho da cópia versionada |
+| `.claude/` | Skills e regras ativas |
 | `arquivos-crialab-dm/` | Referência humana: `Fotos_Crialab`, `Redes Sociais`, `Planilhas-…`, `Orçamentos PDFs-…`. Os projetos não leem esta pasta |
-| `crialab-plataforma/` | Repositório Git. Contém `crialab-frontend/`, `crialab-backend/` e `crialab-docs/` |
 | `crialab-plataforma-old/` | App Razor em execução. É a fonte que a lista abaixo compara, até o corte da seção 9 |
 
-O Git está em `crialab-plataforma/`. O histórico desse repositório guarda o Razor. A pasta que a conversão lê é `crialab-plataforma-old/`.
+`crialab-plataforma-old/` e `arquivos-crialab-dm/` ficam no `.gitignore`. O histórico do repositório guarda o Razor. A pasta que a conversão lê é `crialab-plataforma-old/`.
 
-`.qodo/` já existia na pasta pai e fica fora deste plano. Não faz parte do produto.
 
 ## 3. Decisões travadas
 
@@ -395,7 +393,7 @@ Só depois da fase 12:
 - [ ] Subir PWA e API atrás do mesmo site
 - [ ] Percorrer o smoke mais uma vez nesse ambiente
 - [ ] Aí sim tirar `crialab-plataforma-old` da pasta de trabalho. O histórico Git continua com o Razor
-- [ ] Atualizar a skill do Cursor para a API e o PWA passarem a ser o app em execução
+- [ ] Atualizar a skill do Claude para a API e o PWA passarem a ser o app em execução
 - [ ] Arquivo de histórico do corte, com a data e o que foi conferido
 
 Até esse arquivo existir, o app em execução continua sendo o Razor.
@@ -405,4 +403,4 @@ Até esse arquivo existir, o app em execução continua sendo o Razor.
 - Gateway de pagamento, nota fiscal eletrônica de verdade, e card de Mercado Livre.
 - Ler ou importar automaticamente `arquivos-crialab-dm`.
 - Reescrever regra de negócio que a seção 7 manda copiar.
-- Criar repositório Git novo. A pasta pai não é repositório; frontend e backend só ganham Git quando isso for pedido.
+- Criar repositório Git novo.
