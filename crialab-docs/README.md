@@ -6,6 +6,8 @@ Documentação, planejamento e contexto para pessoas e para agentes. Os aplicati
 | --- | --- |
 | [planejamento/conversao-razor-para-vue-api.md](planejamento/conversao-razor-para-vue-api.md) | Plano da recriação: decisões, inventário e lista de trabalho |
 | [planejamento/lacunas.md](planejamento/lacunas.md) | O que a revisão encontrou e ainda não foi fechado |
+| [planejamento/melhorias-da-loja.md](planejamento/melhorias-da-loja.md) | Plano seguinte: o que falta para vender de verdade e o que melhorar depois |
+| [planejamento/testes-manuais.md](planejamento/testes-manuais.md) | Roteiro de testes manuais de todas as telas |
 | [historico/INDEX.md](historico/INDEX.md) | Índice do histórico, do mais recente para o mais antigo |
 | [ia/contexto-para-agentes.md](ia/contexto-para-agentes.md) | Leitura inicial de uma sessão que for implementar a conversão |
 

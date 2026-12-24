@@ -10,7 +10,7 @@
         <a :href="href" :aria-current="aba.ativa ? 'page' : undefined" @click="navigate">{{ aba.nome }}</a>
       </RouterLink>
     </nav>
-    <p v-if="estado.semAcesso" class="adm-aviso" role="alert">Você não tem acesso a esta área.</p>
+    <p v-if="estado.semAcesso" class="adm-aviso" role="alert">Você não tem acesso a esta área. <RouterLink :to="{ path: '/conta/entrar', query: { returnUrl: $route.fullPath } }">Entrar com outra conta</RouterLink></p>
     <template v-else>
       <p v-if="estado.ok" class="adm-ok" role="status">{{ estado.ok }}</p>
       <ul v-if="estado.erros.length" class="adm-aviso" role="alert">

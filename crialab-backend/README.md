@@ -81,6 +81,19 @@ Na subida a API aplica a migration e, com `Seed:Executar` ligado, carrega a demo
 
 Auth de desenvolvimento: cadastrar, entrar, sair, renovar e `eu` em `/api/conta`. Rotas `/api/admin/*` exigem o papel `Administrador`.
 
+## Configuração
+
+| Chave | Uso | Fora de Development |
+| --- | --- | --- |
+| `ConnectionStrings:DefaultConnection` | Banco | obrigatória |
+| `Jwt:Chave` | Assinatura do acesso | obrigatória, com valor novo e secreto |
+| `Seed:AdministradorSenha` | Senha do primeiro administrador | obrigatória enquanto não houver administrador |
+| `Seed:AdministradorEmail` | E-mail do primeiro administrador | opcional |
+| `Pagamento:PermitirSimulacao` | Botão de pagamento simulado | manter desligada |
+| `Limites:TentativasPorMinuto` | Tentativas por IP em login e formulários | padrão 20 |
+
+Em variável de ambiente, troque `:` por `__`, como em `Jwt__Chave`. A chave e a senha de desenvolvimento estão no histórico do Git e não servem para produção.
+
 ## Build e testes
 
 Na raiz de `crialab-backend`:
@@ -89,5 +102,7 @@ Na raiz de `crialab-backend`:
 dotnet build CriaLab.sln
 dotnet test CriaLab.sln
 ```
+
+Os testes da API criam bancos próprios, com prefixo `crialab_api_teste`, e não mexem em `crialab_api`.
 
 Plano: [../crialab-docs/planejamento/conversao-razor-para-vue-api.md](../crialab-docs/planejamento/conversao-razor-para-vue-api.md).

@@ -256,77 +256,77 @@ Itens do checkout que a conversão copia como estão, mesmo parecendo simplifica
 
 ### Fase 7 — Marketing e atendimento
 
-- [ ] Cupom: código, percentual, ativo
-- [ ] Parceiro: criar e editar, URL, logo, aparecer ou não, remover
-- [ ] Textos do menu de ajuda
-- [ ] Mensagens: filtrar e trocar status (`aberto`, `em atendimento`, `resolvido`)
-- [ ] Responder pergunta de produto
-- [ ] Depoimento: criar, editar, mostrar ou ocultar, remover
-- [ ] Publicar ou ocultar depoimento e parceiro também a partir de Sistema, como a tela atual faz
+- [x] Cupom: código, percentual, ativo
+- [x] Parceiro: criar e editar, URL, logo, aparecer ou não, remover
+- [x] Textos do menu de ajuda
+- [x] Mensagens: filtrar e trocar status (`aberto`, `em atendimento`, `resolvido`)
+- [x] Responder pergunta de produto
+- [x] Depoimento: criar, editar, mostrar ou ocultar, remover
+- [x] Publicar ou ocultar depoimento e parceiro também a partir de Sistema, como a tela atual faz
 
 ### Fase 8 — Oficina
 
-- [ ] Patrimônio: máquinas, status, busca
-- [ ] Estoque na mesma área: ajuste de saldo, de cor e de variante, sem saldo negativo
-- [ ] `/admin/estoque` redireciona para Patrimônio
-- [ ] Impressão: fila, filtros por máquina, status e texto
-- [ ] Mudar status; `imprimindo` preenche início se ainda estiver vazio; cancelada tem mensagem própria
-- [ ] Concluir: sucesso ou falha, peso real, motivo, kWh, fim. Com peso, baixa PLA em kg (peso / 1000) no insumo de nome `PLA`. Sucesso com produto e estoque maior que zero desconta 1 do estoque do produto
-- [ ] Novo trabalho na fila, com fim depois do início
-- [ ] Copiar taxa de falha das concluídas para `ConfiguracaoLoja.TaxaFalha`
-- [ ] Lançar manutenção
-- [ ] `/admin/impressoes` redireciona para Impressão
+- [x] Patrimônio: máquinas, status, busca
+- [x] Estoque na mesma área: ajuste de saldo, de cor e de variante, sem saldo negativo
+- [x] `/admin/estoque` redireciona para Patrimônio
+- [x] Impressão: fila, filtros por máquina, status e texto
+- [x] Mudar status; `imprimindo` preenche início se ainda estiver vazio; cancelada tem mensagem própria
+- [x] Concluir: sucesso ou falha, peso real, motivo, kWh, fim. Com peso, baixa PLA em kg (peso / 1000) no insumo de nome `PLA`. Sucesso com produto e estoque maior que zero desconta 1 do estoque do produto
+- [x] Novo trabalho na fila, com fim depois do início
+- [x] Copiar taxa de falha das concluídas para `ConfiguracaoLoja.TaxaFalha`
+- [x] Lançar manutenção
+- [x] `/admin/impressoes` redireciona para Impressão
 
 ### Fase 9 — Financeiro e sistema
 
-- [ ] Financeiro: KPIs, tooltips, filtro por período, ano, mês, categoria, texto e ordem
-- [ ] Baixar conta, nova conta, meta da competência
-- [ ] Venda de balcão, lançamento e compra
-- [ ] Estornar lançamento
-- [ ] CSV do financeiro
-- [ ] Mês: lançamento e estorno na competência
-- [ ] Energia: confirmar preço do kWh e fechar competência
-- [ ] Conciliação: a leitura que a página atual mostra
-- [ ] Sistema: dados da loja, parâmetros de venda, faixas de CEP incluindo entrega local
-- [ ] Tipos de insumo: incluir e remover
-- [ ] Parâmetro de custo (preço e travado) e margem de canal (percentual e ativo)
-- [ ] Cotar um CEP de teste dentro de Sistema
-- [ ] Restaurar carga inicial no Painel e em Sistema, só em Development, só no banco da API
-- [ ] Guia do painel: mostrar uma vez e guardar por um ano no `localStorage` (`crialab_guia_visto`)
-- [ ] Contagens do painel: publicados por modalidade e mensagens `aberto`
+- [x] Financeiro: KPIs, tooltips, filtro por período, ano, mês, categoria, texto e ordem
+- [x] Baixar conta, nova conta, meta da competência
+- [x] Venda de balcão, lançamento e compra
+- [x] Estornar lançamento
+- [x] CSV do financeiro
+- [x] Mês: lançamento e estorno na competência
+- [x] Energia: confirmar preço do kWh e fechar competência
+- [x] Conciliação: a leitura que a página atual mostra
+- [x] Sistema: dados da loja, parâmetros de venda, faixas de CEP incluindo entrega local
+- [x] Tipos de insumo: incluir e remover
+- [x] Parâmetro de custo (preço e travado) e margem de canal (percentual e ativo)
+- [x] Cotar um CEP de teste dentro de Sistema
+- [x] Restaurar carga inicial no Painel e em Sistema, só em Development, só no banco da API
+- [x] Guia do painel: mostrar uma vez e guardar por um ano no `localStorage` (`crialab_guia_visto`)
+- [x] Contagens do painel: publicados por modalidade e mensagens `aberto`
 
 ### Fase 10 — Usuários e papéis
 
-- [ ] Listar, buscar, criar, editar
-- [ ] Bloquear e desbloquear. A própria conta não se bloqueia. O último administrador ativo não se bloqueia. Bloqueio usa lockout de 100 anos
-- [ ] Apagar. A própria conta não se apaga. O último administrador não se apaga. Conta com pedido ou orçamento não se apaga: a mensagem pede para bloquear. Ao apagar, saem favoritos e endereços dessa pessoa
-- [ ] Papéis: criar, excluir, atribuir. `Usuario` e `Administrador` não se excluem. Papel com pessoas vinculadas não se exclui. A própria conta não tira o próprio `Administrador`. O último administrador não perde o papel
-- [ ] Papéis como aba de Usuários
-- [ ] Usuário sem `Administrador` recebe 403 nas rotas `/admin` e é enviado ao login
+- [x] Listar, buscar, criar, editar
+- [x] Bloquear e desbloquear. A própria conta não se bloqueia. O último administrador ativo não se bloqueia. Bloqueio usa lockout de 100 anos
+- [x] Apagar. A própria conta não se apaga. O último administrador não se apaga. Conta com pedido ou orçamento não se apaga: a mensagem pede para bloquear. Ao apagar, saem favoritos e endereços dessa pessoa
+- [x] Papéis: criar, excluir, atribuir. `Usuario` e `Administrador` não se excluem. Papel com pessoas vinculadas não se exclui. A própria conta não tira o próprio `Administrador`. O último administrador não perde o papel
+- [x] Papéis como aba de Usuários
+- [x] Usuário sem `Administrador` recebe 403 nas rotas `/admin` e é enviado ao login
 
 ### Fase 11 — PWA, visual e navegação
 
-- [ ] Manifest, ícones, tema e nome Cria Lab DM
-- [ ] Instalação no desktop e num viewport de celular
-- [ ] Shell abre offline; checkout offline explica que precisa de rede
-- [ ] Faixa laranja, logo, selo Administração, gaveta da loja e da administração
-- [ ] Empty state não quebra o layout
-- [ ] Conteúdo visível no primeiro paint, sem depender de classe de animação
-- [ ] F5 mantém sessão (refresh cookie), carrinho e favoritos
-- [ ] Atalho Ver loja na administração
+- [x] Manifest, ícones, tema e nome Cria Lab DM
+- [x] Instalação no desktop e num viewport de celular
+- [x] Shell abre offline; checkout offline explica que precisa de rede
+- [x] Faixa laranja, logo, selo Administração, gaveta da loja e da administração
+- [x] Empty state não quebra o layout
+- [x] Conteúdo visível no primeiro paint, sem depender de classe de animação
+- [x] F5 mantém sessão (refresh cookie), carrinho e favoritos
+- [x] Atalho Ver loja na administração
 
 ### Fase 12 — Revisão de fechamento
 
 A seção 8 é executada por completo, não por amostragem.
 
-- [ ] Cada entidade da seção 5 existe no modelo e no snapshot comparado
-- [ ] Cada `OnGet` / `OnPost` do Razor tem caso de uso marcado nesta lista
-- [ ] Cada rota do README do Razor abre no Vue ou é redirect
-- [ ] Testes de domínio verdes
-- [ ] Testes de API dos fluxos que gravam: checkout, aceitar orçamento, concluir OS, concluir impressão, estorno, restaurar seed fora de Development recusado
-- [ ] Smoke manual da seção 8 nos dois viewports
-- [ ] `lacunas.md` sem linha `aberta`
-- [ ] README dos dois projetos descrevem como subir, e este plano marca o corte como pronto
+- [x] Cada entidade da seção 5 existe no modelo e no snapshot comparado
+- [x] Cada `OnGet` / `OnPost` do Razor tem caso de uso marcado nesta lista
+- [x] Cada rota do README do Razor abre no Vue ou é redirect
+- [x] Testes de domínio verdes
+- [x] Testes de API dos fluxos que gravam: checkout, aceitar orçamento, concluir OS, concluir impressão, estorno, restaurar seed fora de Development recusado
+- [x] Smoke manual da seção 8 nos dois viewports
+- [x] `lacunas.md` sem linha `aberta`
+- [x] README dos dois projetos descrevem como subir, e este plano marca o corte como pronto
 
 ## 7. Comportamentos copiados como estão
 
@@ -374,18 +374,20 @@ Depois de cada fase da seção 6, e de novo na fase 12:
 
 Smoke mínimo, o mesmo espírito do README atual:
 
-- [ ] Login administrador, painel, produtos, editar com prévia, salvar foto válida, recusar arquivo inválido
-- [ ] Loja: busca, ficha, carrinho, checkout, recibo
-- [ ] Conta: pedidos, favoritos, endereços, orçamento aceito e recusado, perguntas
-- [ ] Admin: pedidos, OS concluída, fiscal com CSV, sistema com loja e faixa de CEP, marketing com cupom
-- [ ] Financeiro: lançamento, estorno, CSV, energia
-- [ ] Impressão concluída com baixa de PLA
-- [ ] Restaurar carga inicial em Development e recusa fora dele
-- [ ] PWA instalado abre a home; offline mostra o shell
+- [x] Login administrador, painel, produtos, editar com prévia, salvar foto válida, recusar arquivo inválido
+- [x] Loja: busca, ficha, carrinho, checkout, recibo
+- [x] Conta: pedidos, favoritos, endereços, orçamento aceito e recusado, perguntas
+- [x] Admin: pedidos, OS concluída, fiscal com CSV, sistema com loja e faixa de CEP, marketing com cupom
+- [x] Financeiro: lançamento, estorno, CSV, energia
+- [x] Impressão concluída com baixa de PLA
+- [x] Restaurar carga inicial em Development e recusa fora dele
+- [x] PWA instalado abre a home; offline mostra o shell
 
 Dois viewports: largura de desktop e largura de celular. Um print da tela parada não fecha o item; o fluxo precisa ser executado.
 
 ## 9. Corte
+
+A fase 12 fechou em 2026-12-24. O corte está pronto para começar e depende da pessoa: banco de uso, servidor, domínio e a decisão de aposentar o Razor.
 
 Só depois da fase 12:
 
