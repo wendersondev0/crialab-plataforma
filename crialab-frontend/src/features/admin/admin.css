@@ -1,0 +1,48 @@
+.adm { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: "Segoe UI", sans-serif; }
+.adm h1 { margin: 0.15rem 0 0; }
+.adm h2 { margin: 1.75rem 0 0.5rem; font-size: 1.2rem; }
+.adm p { margin: 0.35rem 0; }
+.adm-olho { color: #a84a0c; font-weight: 800; }
+.adm-discreto { color: #566473; }
+.adm-abas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0; }
+.adm-abas a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border-radius: 999px; color: #0f6e6e; font-weight: 800; text-decoration: none; }
+.adm-abas a[aria-current="page"] { background: #b8500e; color: #fff; }
+.adm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; margin: 1rem 0; }
+.adm-kpis > * { display: block; padding: 0.8rem 1rem; border: 1px solid #eadfce; border-radius: 14px; background: #fff; color: inherit; text-decoration: none; }
+.adm-kpis strong { display: block; font-size: 1.3rem; }
+.adm-kpis span { color: #566473; font-size: 0.9rem; }
+.adm-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 0.8rem; }
+.adm-cartao { padding: 1rem; border: 1px solid #eadfce; border-radius: 16px; background: #fff; overflow-wrap: anywhere; }
+.adm-cartao + .adm-cartao { margin-top: 0.8rem; }
+.adm-grade .adm-cartao + .adm-cartao { margin-top: 0; }
+.adm-topo { display: flex; justify-content: space-between; gap: 0.75rem; align-items: flex-start; }
+.adm-selo { flex: none; padding: 0.15rem 0.6rem; border-radius: 999px; background: #eef3f3; color: #0b5757; font-size: 0.85rem; font-weight: 700; }
+.adm-selo[data-tom="alerta"] { background: #fbe9e7; color: #8f2a1c; }
+.adm-selo[data-tom="mudo"] { background: #efefef; color: #555; }
+.adm-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 0.7rem; align-items: end; margin: 0.6rem 0; }
+.adm-form .largo { grid-column: 1 / -1; }
+.adm label { display: grid; gap: 0.25rem; font-weight: 700; }
+.adm label.marca { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; }
+.adm input:not([type="checkbox"]):not([type="radio"]), .adm select, .adm textarea { width: 100%; min-height: 44px; padding: 0.4rem 0.6rem; border: 1px solid #b9ab95; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-weight: 400; box-sizing: border-box; }
+.adm textarea { min-height: 5rem; }
+.adm input[type="checkbox"] { width: 1.2rem; height: 1.2rem; }
+.adm-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.6rem; }
+.adm-botao, .adm-linha { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; border-radius: 999px; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.adm-botao { border: 0; background: #b8500e; color: #fff; }
+.adm-linha { border: 1px solid #b9ab95; background: #fff; color: #1b2430; }
+.adm-linha.perigo { border-color: #b03a2e; color: #8f2a1c; }
+.adm button:disabled { opacity: 0.55; cursor: default; }
+.adm :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #0f6e6e; outline-offset: 2px; }
+.adm-aviso { padding: 0.7rem 1rem; border-radius: 12px; background: #fbe9e7; color: #8f2a1c; list-style: none; }
+.adm-ok { padding: 0.7rem 1rem; border-radius: 12px; background: #e7f4ee; color: #14573a; }
+.adm-vazio { padding: 1.5rem; border: 1px dashed #cbbda6; border-radius: 14px; text-align: center; color: #566473; }
+.adm-tabela { overflow-x: auto; }
+.adm-tabela table { width: 100%; border-collapse: collapse; background: #fff; }
+.adm-tabela th, .adm-tabela td { padding: 0.55rem 0.6rem; border-bottom: 1px solid #eadfce; text-align: left; }
+.adm-tabela .valor { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.adm-barra { height: 8px; border-radius: 999px; background: #eee5d8; overflow: hidden; }
+.adm-barra > i { display: block; height: 100%; background: #b8500e; }
+.adm-cor { display: inline-block; width: 0.9rem; height: 0.9rem; margin-right: 0.35rem; border: 1px solid #b9ab95; border-radius: 50%; vertical-align: middle; }
+.adm-saldo { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; padding: 0.3rem 0; }
+.adm-saldo button { min-width: 44px; padding: 0; }
+.adm summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 800; }

@@ -55,4 +55,9 @@ public static class RegrasImagem
 
         return ext.ToLowerInvariant();
     }
+
+    public static bool IdSeguro(string id) =>
+        id.Length is > 0 and <= TamanhoMaximoId && id.All(letra => char.IsAsciiLetterOrDigit(letra) || letra is '-' or '_');
+
+    private const int TamanhoMaximoId = 64;
 }

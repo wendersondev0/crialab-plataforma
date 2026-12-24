@@ -53,6 +53,16 @@ public class UploadTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task Logo_recusa_id_que_sai_da_pasta()
+    {
+        var cliente = await ClienteAdminAsync();
+        using var logo = Formulario(Png, "logo.png", "image/png");
+        logo.Add(new StringContent("../marca/invadido"), "id");
+        var resposta = await cliente.PostAsync("/api/admin/uploads/logo", logo);
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+    }
+
+    [Fact]
     public async Task Recusa_extensao_content_type_e_tamanho()
     {
         var cliente = await ClienteAdminAsync();

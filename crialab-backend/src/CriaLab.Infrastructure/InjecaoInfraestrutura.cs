@@ -86,6 +86,10 @@ public static class InjecaoInfraestrutura
         services.AddScoped<IOrdensServicoAdmin, OrdensServicoAdmin>();
         services.AddScoped<IOrcamentosInternosAdmin, OrcamentosInternosAdmin>();
         services.AddScoped<IFiscalAdmin, FiscalAdmin>();
+        services.AddScoped<IMarketingAdmin, MarketingAdmin>();
+        services.AddScoped<IAtendimentoAdmin, AtendimentoAdmin>();
+        services.AddScoped<IPatrimonioAdmin, PatrimonioAdmin>();
+        services.AddScoped<IImpressaoAdmin, ImpressaoAdmin>();
         services.AddScoped<IRecibos, Recibos>();
         services.AddScoped<IContatos, Contatos>();
         services.AddScoped<GravadorImagem>();

@@ -50,15 +50,15 @@ public sealed class PedidosAdmin(ContextoAplicacao db) : IPedidosAdmin
         return true;
     }
 
-    public async Task<AlteracaoStatusAdmin> DefinirStatusAsync(string id, string? status, CancellationToken cancelamento = default)
+    public async Task<ResultadoAdmin> DefinirStatusAsync(string id, string? status, CancellationToken cancelamento = default)
     {
         var texto = status?.Trim() ?? "";
         if (!StatusPedido.Todos.Contains(texto))
-            return new AlteracaoStatusAdmin(true, ["Status inválido."]);
+            return ResultadoAdmin.Invalido("Status inválido.");
         var pedido = await db.Pedidos.Include(x => x.Itens).FirstOrDefaultAsync(x => x.Id == id, cancelamento);
         if (pedido is null)
-            return new AlteracaoStatusAdmin(false, []);
-        return new AlteracaoStatusAdmin(true, await EstoquePedido.MudarStatusAsync(db, pedido, texto, cancelamento));
+            return ResultadoAdmin.Ausente;
+        return new ResultadoAdmin(true, await EstoquePedido.MudarStatusAsync(db, pedido, texto, cancelamento));
     }
 
     public async Task<bool> GravarNotaAsync(string id, string? nota, CancellationToken cancelamento = default)

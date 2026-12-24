@@ -20,20 +20,38 @@ import FavoritosContaView from "../features/loja/FavoritosContaView.vue";
 import OrcamentosContaView from "../features/loja/OrcamentosContaView.vue";
 import PerguntasContaView from "../features/loja/PerguntasContaView.vue";
 import ErroView from "../features/loja/ErroView.vue";
-import AdminProdutosView from "../features/admin/AdminProdutosView.vue";
-import AdminProdutoEditView from "../features/admin/AdminProdutoEditView.vue";
-import AdminPedidosView from "../features/admin/AdminPedidosView.vue";
-import AdminFiscalView from "../features/admin/AdminFiscalView.vue";
-import AdminAtendimentoView from "../features/admin/AdminAtendimentoView.vue";
-import AdminOsView from "../features/admin/AdminOsView.vue";
-import AdminOrcamentosView from "../features/admin/AdminOrcamentosView.vue";
-import AdminOrcamentoEditView from "../features/admin/AdminOrcamentoEditView.vue";
 import { lerToken } from "../features/loja/sessao";
 import { NOME_DA_LOJA, TITULOS } from "./titulos";
 
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
+    {
+      path: "/admin",
+      component: () => import("./AdminLayout.vue"),
+      meta: { exigeSessao: true },
+      children: [
+        { path: "", redirect: "/admin/produtos" },
+        { path: "marketing", name: "admin-marketing", component: () => import("../features/admin/AdminMarketingView.vue") },
+        { path: "patrimonio", name: "admin-patrimonio", component: () => import("../features/admin/AdminPatrimonioView.vue") },
+        { path: "estoque", redirect: "/admin/patrimonio" },
+        { path: "impressao", name: "admin-impressao", component: () => import("../features/admin/AdminImpressaoView.vue") },
+        { path: "impressoes", redirect: "/admin/impressao" },
+        { path: "personalizados", redirect: { path: "/admin/produtos", query: { modalidade: "personalizado" } } },
+        { path: "produtos/novo", name: "admin-produto-novo", component: () => import("../features/admin/AdminProdutoEditView.vue") },
+        { path: "produtos/:id", name: "admin-produto-editar", component: () => import("../features/admin/AdminProdutoEditView.vue") },
+        { path: "produtos", name: "admin-produtos", component: () => import("../features/admin/AdminProdutosView.vue") },
+        { path: "pedidos", name: "admin-pedidos", component: () => import("../features/admin/AdminPedidosView.vue") },
+        { path: "fiscal", name: "admin-fiscal", component: () => import("../features/admin/AdminFiscalView.vue") },
+        { path: "atendimento", name: "admin-atendimento", component: () => import("../features/admin/AdminAtendimentoView.vue") },
+        { path: "perguntas", redirect: { path: "/admin/atendimento", query: { aba: "perguntas" } } },
+        { path: "depoimentos", redirect: { path: "/admin/atendimento", query: { aba: "depoimentos" } } },
+        { path: "os/:id", name: "admin-os-detalhe", component: () => import("../features/admin/AdminOsView.vue") },
+        { path: "os", name: "admin-os", component: () => import("../features/admin/AdminOsView.vue") },
+        { path: "orcamentos/:id", name: "admin-orcamento-editar", component: () => import("../features/admin/AdminOrcamentoEditView.vue") },
+        { path: "orcamentos", name: "admin-orcamentos", component: () => import("../features/admin/AdminOrcamentosView.vue") },
+      ],
+    },
     {
       path: "/",
       component: LojaLayout,
@@ -57,20 +75,6 @@ export const router = createRouter({
         { path: "conta/orcamentos", name: "orcamentos-conta", component: OrcamentosContaView, meta: { exigeSessao: true } },
         { path: "conta/perguntas", name: "perguntas-conta", component: PerguntasContaView, meta: { exigeSessao: true } },
         { path: "conta", name: "conta", component: ContaView, meta: { exigeSessao: true } },
-        { path: "admin", redirect: "/admin/produtos" },
-        { path: "admin/personalizados", redirect: { path: "/admin/produtos", query: { modalidade: "personalizado" } } },
-        { path: "admin/produtos/novo", name: "admin-produto-novo", component: AdminProdutoEditView, meta: { exigeSessao: true } },
-        { path: "admin/produtos/:id", name: "admin-produto-editar", component: AdminProdutoEditView, meta: { exigeSessao: true } },
-        { path: "admin/produtos", name: "admin-produtos", component: AdminProdutosView, meta: { exigeSessao: true } },
-        { path: "admin/pedidos", name: "admin-pedidos", component: AdminPedidosView, meta: { exigeSessao: true } },
-        { path: "admin/fiscal", name: "admin-fiscal", component: AdminFiscalView, meta: { exigeSessao: true } },
-        { path: "admin/atendimento", name: "admin-atendimento", component: AdminAtendimentoView, meta: { exigeSessao: true } },
-        { path: "admin/perguntas", redirect: { path: "/admin/atendimento", query: { aba: "perguntas" } } },
-        { path: "admin/depoimentos", redirect: { path: "/admin/atendimento", query: { aba: "depoimentos" } } },
-        { path: "admin/os/:id", name: "admin-os-detalhe", component: AdminOsView, meta: { exigeSessao: true } },
-        { path: "admin/os", name: "admin-os", component: AdminOsView, meta: { exigeSessao: true } },
-        { path: "admin/orcamentos/:id", name: "admin-orcamento-editar", component: AdminOrcamentoEditView, meta: { exigeSessao: true } },
-        { path: "admin/orcamentos", name: "admin-orcamentos", component: AdminOrcamentosView, meta: { exigeSessao: true } },
         { path: "Privacy", redirect: "/privacidade" },
         { path: "Conta/Login", redirect: (para) => ({ path: "/conta/entrar", query: para.query }) },
         { path: "Conta/Register", redirect: "/conta/cadastrar" },

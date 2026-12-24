@@ -31,6 +31,11 @@ public sealed class ModuloUpload : ICarterModule
                 return Results.BadRequest(new { erros = new[] { erro } });
             }
 
+            if (!string.IsNullOrWhiteSpace(id) && !RegrasImagem.IdSeguro(id.Trim()))
+            {
+                return Results.BadRequest(new { erros = new[] { "Identificador inválido." } });
+            }
+
             var identificador = string.IsNullOrWhiteSpace(id) ? "par-" + Guid.NewGuid().ToString("N")[..8] : id.Trim();
             await using var stream = arquivo.OpenReadStream();
             var caminho = await gravador.GravarLogoAsync(stream, identificador, arquivo.FileName, cancelamento);

@@ -2,8 +2,6 @@ namespace CriaLab.Application.Admin;
 
 public sealed record PedidoAdminLinha(string Titulo, int Quantidade, string? Cor, string? Tamanho, string Detalhes);
 
-public sealed record AlteracaoStatusAdmin(bool Encontrado, IReadOnlyList<string> Erros);
-
 public sealed record PedidoAdminItem(
     string Id,
     string Status,
@@ -28,7 +26,7 @@ public interface IPedidosAdmin
 {
     Task<PedidosAdminResposta> ListarAsync(CancellationToken cancelamento = default);
 
-    Task<AlteracaoStatusAdmin> DefinirStatusAsync(string id, string? status, CancellationToken cancelamento = default);
+    Task<ResultadoAdmin> DefinirStatusAsync(string id, string? status, CancellationToken cancelamento = default);
 
     Task<bool> GravarNotaAsync(string id, string? nota, CancellationToken cancelamento = default);
 

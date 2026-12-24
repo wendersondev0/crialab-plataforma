@@ -5,6 +5,7 @@ import Aura from "@primevue/themes/aura";
 import { definePreset } from "@primevue/themes";
 import App from "./App.vue";
 import { router } from "./app/router";
+import "./app/base.css";
 
 const CriaLab = definePreset(Aura, {
   semantic: {
@@ -27,5 +28,6 @@ const CriaLab = definePreset(Aura, {
 createApp(App).use(createPinia()).use(router).use(PrimeVue, {
   theme: {
     preset: CriaLab,
+    options: { darkModeSelector: false },
   },
 }).mount("#app");
