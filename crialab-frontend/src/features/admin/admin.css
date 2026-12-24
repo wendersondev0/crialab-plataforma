@@ -46,3 +46,4 @@
 .adm-saldo { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; padding: 0.3rem 0; }
 .adm-saldo button { min-width: 44px; padding: 0; }
 .adm summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 800; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

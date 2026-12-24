@@ -32,6 +32,13 @@ export const TITULOS: Record<string, string> = {
   "admin-marketing": "Marketing · Administração",
   "admin-patrimonio": "Patrimônio · Administração",
   "admin-impressao": "Impressão · Administração",
+  "admin-painel": "Painel · Administração",
+  "admin-financeiro": "Financeiro · Administração",
+  "admin-mes": "Mês · Administração",
+  "admin-energia": "Energia · Administração",
+  "admin-conciliacao": "Conciliação · Administração",
+  "admin-sistema": "Sistema · Administração",
+  "admin-usuarios": "Usuários · Administração",
   erro: "Erro",
   "nao-encontrado": "Página não encontrada",
 };
