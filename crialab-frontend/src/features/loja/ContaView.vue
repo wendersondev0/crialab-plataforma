@@ -97,6 +97,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "./sessao";
+import { requisitar } from "../../shared/http";
 
 interface Endereco {
   id: string;
@@ -132,7 +133,7 @@ async function carregar() {
   erroRede.value = "";
   carregando.value = true;
   try {
-    const resposta = await fetch("/api/conta/eu", { headers: { Authorization: `Bearer ${lerToken()}` } });
+    const resposta = await requisitar("/api/conta/eu", { headers: { Authorization: `Bearer ${lerToken()}` } });
     if (resposta.status === 401) {
       await router.replace({ path: "/conta/entrar", query: { returnUrl: rota.fullPath } });
       return;
@@ -162,7 +163,7 @@ async function salvar() {
   erros.value = [];
   salvando.value = true;
   try {
-    const resposta = await fetch("/api/conta/eu", {
+    const resposta = await requisitar("/api/conta/eu", {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -208,7 +209,7 @@ async function lerErros(resposta: Response) {
 async function carregarEnderecos() {
   erroEnderecos.value = "";
   try {
-    const resposta = await fetch("/api/conta/enderecos", { headers: { Authorization: `Bearer ${lerToken()}` } });
+    const resposta = await requisitar("/api/conta/enderecos", { headers: { Authorization: `Bearer ${lerToken()}` } });
     if (!resposta.ok) throw new Error("enderecos");
     const corpo = (await resposta.json()) as { itens?: Endereco[] };
     enderecos.value = corpo.itens ?? [];
@@ -223,7 +224,7 @@ async function guardar() {
   erroEnderecos.value = "";
   guardando.value = true;
   try {
-    const resposta = await fetch("/api/conta/enderecos", {
+    const resposta = await requisitar("/api/conta/enderecos", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -253,7 +254,7 @@ async function remover(id: string) {
   erroEnderecos.value = "";
   removendo.value = id;
   try {
-    const resposta = await fetch(`/api/conta/enderecos/${id}`, {
+    const resposta = await requisitar(`/api/conta/enderecos/${id}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${lerToken()}` },
     });

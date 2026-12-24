@@ -123,6 +123,7 @@ import Button from "primevue/button";
 import Message from "primevue/message";
 import { preenchido, telefoneLoja, whatsappSobre, type Institucional } from "./institucional";
 import ParceiroMarca from "./ParceiroMarca.vue";
+import { requisitar } from "../../shared/http";
 
 const mascote = "/marca/mascote.png";
 const letreiro = "/marca/logo-colorida.png";
@@ -134,7 +135,7 @@ async function carregar() {
   erro.value = "";
   carregando.value = true;
   try {
-    const resposta = await fetch("/api/loja/sobre");
+    const resposta = await requisitar("/api/loja/sobre");
     if (!resposta.ok) throw new Error("sobre");
     dados.value = (await resposta.json()) as Institucional;
   } catch {

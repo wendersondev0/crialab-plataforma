@@ -55,6 +55,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "./sessao";
+import { requisitar } from "../../shared/http";
 
 interface Orcamento {
   id: string;
@@ -107,7 +108,7 @@ async function carregar() {
   erro.value = "";
   carregando.value = true;
   try {
-    const resposta = await fetch(`/api/conta/orcamentos?filtro=${filtro.value}`, {
+    const resposta = await requisitar(`/api/conta/orcamentos?filtro=${filtro.value}`, {
       headers: { Authorization: `Bearer ${lerToken()}` },
     });
     if (resposta.status === 401) {
@@ -139,7 +140,7 @@ async function agir(id: string, acao: "aceitar" | "recusar") {
   erro.value = "";
   agindo.value = id;
   try {
-    const resposta = await fetch(`/api/conta/orcamentos/${id}/${acao}`, {
+    const resposta = await requisitar(`/api/conta/orcamentos/${id}/${acao}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}` },
     });

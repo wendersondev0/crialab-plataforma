@@ -31,6 +31,7 @@
               <span>
                 {{ item.titulo }}
                 <span v-if="variacao(item)" class="discreto">({{ variacao(item) }})</span>
+                <span v-if="item.detalhes" class="discreto">{{ item.detalhes }}</span>
               </span>
               <span>{{ item.quantidade }}</span>
               <strong>{{ moeda(item.totalLinha) }}</strong>
@@ -59,11 +60,13 @@ import Button from "primevue/button";
 import Message from "primevue/message";
 import { moeda } from "./home";
 import { lerToken } from "./favoritos";
+import { requisitar } from "../../shared/http";
 
 interface ItemRecibo {
   titulo: string;
   corEscolhida: string | null;
   tamanhoEscolhido: string | null;
+  detalhes: string;
   quantidade: number;
   precoUnitario: number;
   totalLinha: number;
@@ -125,7 +128,7 @@ async function carregar() {
   if (!token.value || !id.value) return;
   carregando.value = true;
   try {
-    const resposta = await fetch(`/api/loja/pedidos/${encodeURIComponent(id.value)}`, {
+    const resposta = await requisitar(`/api/loja/pedidos/${encodeURIComponent(id.value)}`, {
       headers: { Authorization: `Bearer ${token.value}` },
     });
     if (resposta.status === 401) {

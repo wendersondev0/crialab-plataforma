@@ -52,6 +52,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "../loja/sessao";
+import { requisitar } from "../../shared/http";
 
 interface ItemLista { id: string; statusPedido: string; statusOs: string | null }
 interface Item { titulo: string; precoUnitario: number; quantidade: number }
@@ -83,7 +84,7 @@ async function carregar() {
   detalhe.value = null;
   try {
     const caminho = id.value ? `/api/admin/os/${id.value}` : "/api/admin/os";
-    const resposta = await fetch(caminho, { headers: { Authorization: `Bearer ${lerToken()}` } });
+    const resposta = await requisitar(caminho, { headers: { Authorization: `Bearer ${lerToken()}` } });
     if (resposta.status === 401) {
       await router.replace({ path: "/conta/entrar", query: { returnUrl: rota.fullPath } });
       return;
@@ -112,7 +113,7 @@ async function abrir() {
   erro.value = "";
   ok.value = "";
   try {
-    const resposta = await fetch(`/api/admin/os/${id.value}/abrir`, {
+    const resposta = await requisitar(`/api/admin/os/${id.value}/abrir`, {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}` },
     });
@@ -131,7 +132,7 @@ async function concluir() {
   erro.value = "";
   ok.value = "";
   try {
-    const resposta = await fetch(`/api/admin/os/${id.value}/concluir`, {
+    const resposta = await requisitar(`/api/admin/os/${id.value}/concluir`, {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}` },
     });

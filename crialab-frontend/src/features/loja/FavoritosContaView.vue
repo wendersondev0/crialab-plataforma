@@ -41,6 +41,7 @@ import { onMounted, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { caminhoMidia } from "./home";
 import { lerToken, useFavoritos } from "./favoritos";
+import { requisitar } from "../../shared/http";
 
 interface Favorito {
   id: string;
@@ -67,7 +68,7 @@ async function carregar() {
   erro.value = "";
   carregando.value = true;
   try {
-    const resposta = await fetch("/api/conta/favoritos", { headers: { Authorization: `Bearer ${lerToken()}` } });
+    const resposta = await requisitar("/api/conta/favoritos", { headers: { Authorization: `Bearer ${lerToken()}` } });
     if (resposta.status === 401) {
       await router.replace({ path: "/conta/entrar", query: { returnUrl: rota.fullPath } });
       return;
@@ -87,7 +88,7 @@ async function remover(id: string) {
   erro.value = "";
   removendo.value = id;
   try {
-    const resposta = await fetch(`/api/conta/favoritos/${encodeURIComponent(id)}`, {
+    const resposta = await requisitar(`/api/conta/favoritos/${encodeURIComponent(id)}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${lerToken()}` },
     });

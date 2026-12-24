@@ -46,6 +46,8 @@
             </RouterLink>
             <RouterLink class="link" to="/sobre">Sobre a Cria Lab</RouterLink>
             <RouterLink class="link" to="/contato">Contato</RouterLink>
+            <RouterLink class="link" to="/trocas">Trocas e devoluções</RouterLink>
+            <RouterLink class="link" to="/privacidade">Privacidade</RouterLink>
           </nav>
         </div>
         <div class="base">
@@ -62,6 +64,7 @@ import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { preenchido, telefoneLoja, type Institucional } from "./institucional";
 import ParceiroMarca from "./ParceiroMarca.vue";
+import { requisitar } from "../../shared/http";
 
 const logo = "/marca/logo-colorida.png";
 const dados = ref<Institucional | null>(null);
@@ -86,7 +89,7 @@ async function carregar() {
   erro.value = "";
   carregando.value = true;
   try {
-    const resposta = await fetch("/api/loja/sobre");
+    const resposta = await requisitar("/api/loja/sobre");
     if (!resposta.ok) throw new Error("sobre");
     dados.value = (await resposta.json()) as Institucional;
   } catch {

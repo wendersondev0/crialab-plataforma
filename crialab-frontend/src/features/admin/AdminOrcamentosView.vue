@@ -44,6 +44,7 @@
 import { onMounted, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "../loja/sessao";
+import { requisitar } from "../../shared/http";
 
 interface Interno { id: string; nome: string; material: string; minutos: number; pesoG: number; enviado: boolean; margemSite: number }
 interface Cliente { id: string; titulo: string; status: string; valor: number | null; criadoEm: string; detalhes: string }
@@ -76,7 +77,7 @@ async function carregar() {
   semAcesso.value = false;
   carregando.value = true;
   try {
-    const resposta = await fetch("/api/admin/orcamentos", { headers: { Authorization: `Bearer ${lerToken()}` } });
+    const resposta = await requisitar("/api/admin/orcamentos", { headers: { Authorization: `Bearer ${lerToken()}` } });
     if (resposta.status === 401) {
       await router.replace({ path: "/conta/entrar", query: { returnUrl: rota.fullPath } });
       return;
@@ -100,7 +101,7 @@ async function criar() {
   criando.value = true;
   erro.value = "";
   try {
-    const resposta = await fetch("/api/admin/orcamentos", {
+    const resposta = await requisitar("/api/admin/orcamentos", {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}` },
     });

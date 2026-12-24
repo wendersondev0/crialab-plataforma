@@ -74,8 +74,9 @@
 import { onMounted, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "../loja/sessao";
+import { requisitar } from "../../shared/http";
 
-interface Linha { titulo: string; quantidade: number }
+interface Linha { titulo: string; quantidade: number; cor: string | null; tamanho: string | null; detalhes: string }
 interface Pedido {
   id: string;
   status: string;
@@ -125,7 +126,10 @@ function quando(iso: string) {
 }
 
 function itens(pedido: Pedido) {
-  return pedido.itens.map((item) => `${item.titulo} × ${item.quantidade}`).join(", ");
+  return pedido.itens.map((item) => {
+    const escolhas = item.detalhes || [item.cor, item.tamanho].filter(Boolean).join(" ");
+    return `${item.titulo} × ${item.quantidade}${escolhas ? ` (${escolhas})` : ""}`;
+  }).join(", ");
 }
 
 async function copiar(id: string) {
@@ -143,7 +147,7 @@ async function carregar() {
   semAcesso.value = false;
   carregando.value = true;
   try {
-    const resposta = await fetch("/api/admin/pedidos", { headers: { Authorization: `Bearer ${lerToken()}` } });
+    const resposta = await requisitar("/api/admin/pedidos", { headers: { Authorization: `Bearer ${lerToken()}` } });
     if (resposta.status === 401) {
       await router.replace({ path: "/conta/entrar", query: { returnUrl: rota.fullPath } });
       return;
@@ -174,7 +178,7 @@ async function statusDe(pedido: Pedido) {
   erro.value = "";
   agindo.value = pedido.id;
   try {
-    const resposta = await fetch(`/api/admin/pedidos/${pedido.id}/status`, {
+    const resposta = await requisitar(`/api/admin/pedidos/${pedido.id}/status`, {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}`, "Content-Type": "application/json" },
       body: JSON.stringify({ status: pedido.statusEdit }),
@@ -194,7 +198,7 @@ async function notaDe(pedido: Pedido) {
   erro.value = "";
   agindo.value = pedido.id;
   try {
-    const resposta = await fetch(`/api/admin/pedidos/${pedido.id}/nota`, {
+    const resposta = await requisitar(`/api/admin/pedidos/${pedido.id}/nota`, {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}`, "Content-Type": "application/json" },
       body: JSON.stringify({ nota: pedido.notaEdit }),
@@ -214,7 +218,7 @@ async function responder(orcamento: Orcamento) {
   erro.value = "";
   agindo.value = orcamento.id;
   try {
-    const resposta = await fetch(`/api/admin/pedidos/orcamentos/${orcamento.id}/responder`, {
+    const resposta = await requisitar(`/api/admin/pedidos/orcamentos/${orcamento.id}/responder`, {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}`, "Content-Type": "application/json" },
       body: JSON.stringify({ valor: Number(orcamento.valorEdit) }),

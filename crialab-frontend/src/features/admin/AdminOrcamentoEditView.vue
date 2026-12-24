@@ -92,6 +92,7 @@
 import { onMounted, reactive, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "../loja/sessao";
+import { requisitar } from "../../shared/http";
 
 interface Item { nome: string; quantidade: number; preco: number }
 interface Conta { filamento: number; tempo: number; parametros: number; custo: number; lucro: number; reserva: number; horas: number; dias: number; precoSite: number }
@@ -171,7 +172,7 @@ function agendar() {
 async function calcular() {
   const atual = ++pedidoCalculo;
   try {
-    const resposta = await fetch("/api/admin/orcamentos/calcular", {
+    const resposta = await requisitar("/api/admin/orcamentos/calcular", {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}`, "Content-Type": "application/json" },
       body: JSON.stringify(corpoCalculo()),
@@ -194,7 +195,7 @@ async function carregar() {
   naoEncontrado.value = false;
   carregando.value = true;
   try {
-    const resposta = await fetch(`/api/admin/orcamentos/${rota.params.id}`, {
+    const resposta = await requisitar(`/api/admin/orcamentos/${rota.params.id}`, {
       headers: { Authorization: `Bearer ${lerToken()}` },
     });
     if (resposta.status === 401) {
@@ -228,7 +229,7 @@ async function salvar() {
   erro.value = "";
   ok.value = "";
   try {
-    const resposta = await fetch(`/api/admin/orcamentos/${form.id}`, {
+    const resposta = await requisitar(`/api/admin/orcamentos/${form.id}`, {
       method: "PUT",
       headers: { Authorization: `Bearer ${lerToken()}`, "Content-Type": "application/json" },
       body: JSON.stringify(corpoCalculo()),

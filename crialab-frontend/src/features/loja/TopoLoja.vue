@@ -82,6 +82,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { useCarrinho } from "./carrinho";
 import { lerToken } from "./favoritos";
+import { requisitar } from "../../shared/http";
 
 interface Aviso {
   texto: string;
@@ -109,7 +110,7 @@ const nomeConta = computed(() => {
 
 const quantidadeCarrinho = computed(() => carrinho.itens.reduce((soma, item) => soma + item.quantidade, 0));
 
-function cabecalhos() {
+function cabecalhos(): Record<string, string> {
   const token = lerToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -118,7 +119,7 @@ async function carregar() {
   erro.value = "";
   carregando.value = true;
   try {
-    const resposta = await fetch("/api/loja/notificacoes", { headers: cabecalhos() });
+    const resposta = await requisitar("/api/loja/notificacoes", { headers: cabecalhos() });
     if (!resposta.ok) throw new Error("notificacoes");
     const corpo = (await resposta.json()) as { itens?: Aviso[] };
     itens.value = corpo.itens ?? [];
@@ -152,7 +153,7 @@ async function saberConta() {
   }
   entrou.value = true;
   try {
-    const resposta = await fetch("/api/conta/eu", { headers: cabecalhos() });
+    const resposta = await requisitar("/api/conta/eu", { headers: cabecalhos() });
     if (!resposta.ok) return;
     const corpo = (await resposta.json()) as { papeis?: string[]; nomeCompleto?: string | null; email?: string | null };
     administrador.value = (corpo.papeis ?? []).includes("Administrador");

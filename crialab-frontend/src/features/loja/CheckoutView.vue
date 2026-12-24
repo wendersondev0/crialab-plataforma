@@ -53,6 +53,13 @@
             <ul v-if="erros.length" class="erros">
               <li v-for="erro in erros" :key="erro">{{ erro }}</li>
             </ul>
+            <label v-if="enderecos.length">
+              Endereço salvo
+              <select v-model="enderecoSalvo" @change="usarEndereco">
+                <option value="">Digitar outro endereço</option>
+                <option v-for="item in enderecos" :key="item.id" :value="item.id">{{ item.rotulo }} · {{ item.linha }}</option>
+              </select>
+            </label>
             <label>
               Endereço completo
               <textarea v-model="endereco" rows="3" placeholder="Rua, número, bairro, cidade"></textarea>
@@ -105,6 +112,7 @@ import Message from "primevue/message";
 import { moeda } from "./home";
 import { useCarrinho } from "./carrinho";
 import { lerToken } from "./favoritos";
+import { requisitar } from "../../shared/http";
 
 interface ItemCotacao {
   produtoId: string;
@@ -121,6 +129,13 @@ interface OpcaoCotacao {
   preco: number;
   dias: number;
   descricao: string | null;
+}
+
+interface EnderecoSalvo {
+  id: string;
+  rotulo: string;
+  linha: string;
+  cep: string;
 }
 
 interface Cotacao {
@@ -150,6 +165,8 @@ const erros = ref<string[]>([]);
 const dados = ref<Cotacao | null>(null);
 const endereco = ref("");
 const cep = ref("");
+const enderecos = ref<EnderecoSalvo[]>([]);
+const enderecoSalvo = ref("");
 const cupom = ref("");
 const forma = ref("pix");
 const freteId = ref("pac");
@@ -174,6 +191,24 @@ function textoPrazoFrete(dias: number) {
   return dias === 1 ? "1 dia útil" : `${dias} dias úteis`;
 }
 
+function usarEndereco() {
+  const escolhido = enderecos.value.find((item) => item.id === enderecoSalvo.value);
+  if (!escolhido) return;
+  endereco.value = escolhido.linha;
+  cep.value = escolhido.cep;
+  void cotar("cotar");
+}
+
+async function carregarEnderecos() {
+  const resposta = await requisitar("/api/conta/enderecos", { headers: { Authorization: `Bearer ${lerToken()}` } }).catch(() => null);
+  if (!resposta?.ok) return;
+  const corpo = (await resposta.json()) as { itens?: EnderecoSalvo[] };
+  enderecos.value = corpo.itens ?? [];
+  if (!enderecos.value.length || endereco.value) return;
+  enderecoSalvo.value = enderecos.value[0].id;
+  usarEndereco();
+}
+
 async function cotar(acao: "cotar" | "finalizar") {
   erroRede.value = "";
   falhaConfirmacao.value = false;
@@ -182,7 +217,7 @@ async function cotar(acao: "cotar" | "finalizar") {
   if (!token.value || !carrinho.itens.length) return;
   carregando.value = true;
   try {
-    const resposta = await fetch("/api/loja/checkout/cotacao", {
+    const resposta = await requisitar("/api/loja/checkout/cotacao", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -227,7 +262,7 @@ async function confirmar() {
   if (!token.value || !carrinho.itens.length) return;
   enviando.value = true;
   try {
-    const resposta = await fetch("/api/loja/checkout/pedidos", {
+    const resposta = await requisitar("/api/loja/checkout/pedidos", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -269,7 +304,10 @@ async function confirmar() {
   }
 }
 
-if (token.value && carrinho.itens.length) void cotar("cotar");
+if (token.value && carrinho.itens.length) {
+  void cotar("cotar");
+  void carregarEnderecos();
+}
 </script>
 
 <style scoped>

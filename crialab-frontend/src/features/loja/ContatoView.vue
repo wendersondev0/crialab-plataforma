@@ -85,6 +85,7 @@ import { RouterLink } from "vue-router";
 import Button from "primevue/button";
 import Message from "primevue/message";
 import { lerToken } from "./favoritos";
+import { requisitar } from "../../shared/http";
 
 interface Contato {
   email: string | null;
@@ -114,7 +115,7 @@ const erroEmail = computed(() => erros.value.find((item) => item.startsWith("Inf
 const erroTipo = computed(() => erros.value.find((item) => item.startsWith("Escolha o tipo")));
 const erroTexto = computed(() => erros.value.find((item) => item.startsWith("Escreva a mensagem") || item.startsWith("A mensagem passou")));
 
-function cabecalhos() {
+function cabecalhos(): Record<string, string> {
   const token = lerToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
@@ -123,7 +124,7 @@ async function carregar() {
   erroRede.value = "";
   carregando.value = true;
   try {
-    const resposta = await fetch("/api/loja/contato", { headers: cabecalhos() });
+    const resposta = await requisitar("/api/loja/contato", { headers: cabecalhos() });
     if (!resposta.ok) throw new Error("contato");
     const corpo = (await resposta.json()) as Contato;
     contato.value = corpo;
@@ -142,7 +143,7 @@ async function enviar() {
   erros.value = [];
   enviando.value = true;
   try {
-    const resposta = await fetch("/api/loja/contato", {
+    const resposta = await requisitar("/api/loja/contato", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...cabecalhos() },
       body: JSON.stringify({

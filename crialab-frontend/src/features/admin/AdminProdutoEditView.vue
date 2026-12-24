@@ -131,6 +131,7 @@ import { computed, onMounted, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { caminhoMidia } from "../loja/home";
 import { lerToken } from "../loja/sessao";
+import { requisitar } from "../../shared/http";
 
 interface Opcao { id: string; nome: string }
 interface Foto { id: number; arquivo: string; legenda: string; ordem: number }
@@ -212,7 +213,7 @@ async function carregar() {
   carregando.value = true;
   try {
     const caminho = novo.value ? "/api/admin/produtos/rascunho" : `/api/admin/produtos/${rota.params.id}`;
-    const resposta = await fetch(caminho, { headers: { Authorization: `Bearer ${lerToken()}` } });
+    const resposta = await requisitar(caminho, { headers: { Authorization: `Bearer ${lerToken()}` } });
     if (resposta.status === 401) {
       await router.replace({ path: "/conta/entrar", query: { returnUrl: rota.fullPath } });
       return;
@@ -238,10 +239,10 @@ async function escolherFotos(evento: Event) {
   const campo = evento.target;
   if (!(campo instanceof HTMLInputElement)) return;
   erros.value = [];
-  for (const arquivo of [...(campo.files ?? [])]) {
+  for (const arquivo of Array.from(campo.files ?? [])) {
     const corpo = new FormData();
     corpo.append("arquivo", arquivo);
-    const resposta = await fetch("/api/admin/uploads/foto", {
+    const resposta = await requisitar("/api/admin/uploads/foto", {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}` },
       body: corpo,
@@ -260,7 +261,7 @@ async function escolherFotos(evento: Event) {
 async function removerFoto(id: number) {
   if (!formulario.value) return;
   erros.value = [];
-  const resposta = await fetch(`/api/admin/produtos/${formulario.value.id}/fotos/${id}`, {
+  const resposta = await requisitar(`/api/admin/produtos/${formulario.value.id}/fotos/${id}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${lerToken()}` },
   });
@@ -278,7 +279,7 @@ async function salvar() {
   salvando.value = true;
   const atual = formulario.value;
   try {
-    const resposta = await fetch(`/api/admin/produtos/${atual.id}`, {
+    const resposta = await requisitar(`/api/admin/produtos/${atual.id}`, {
       method: "PUT",
       headers: { Authorization: `Bearer ${lerToken()}`, "Content-Type": "application/json" },
       body: JSON.stringify({

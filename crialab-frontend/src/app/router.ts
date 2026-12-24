@@ -10,6 +10,7 @@ import ReciboView from "../features/loja/ReciboView.vue";
 import ContatoView from "../features/loja/ContatoView.vue";
 import SobreView from "../features/loja/SobreView.vue";
 import PrivacidadeView from "../features/loja/PrivacidadeView.vue";
+import TrocasView from "../features/loja/TrocasView.vue";
 import EntrarView from "../features/loja/EntrarView.vue";
 import CadastrarView from "../features/loja/CadastrarView.vue";
 import SairView from "../features/loja/SairView.vue";
@@ -28,6 +29,7 @@ import AdminOsView from "../features/admin/AdminOsView.vue";
 import AdminOrcamentosView from "../features/admin/AdminOrcamentosView.vue";
 import AdminOrcamentoEditView from "../features/admin/AdminOrcamentoEditView.vue";
 import { lerToken } from "../features/loja/sessao";
+import { NOME_DA_LOJA, TITULOS } from "./titulos";
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -46,6 +48,7 @@ export const router = createRouter({
         { path: "contato", name: "contato", component: ContatoView },
         { path: "sobre", name: "sobre", component: SobreView },
         { path: "privacidade", name: "privacidade", component: PrivacidadeView },
+        { path: "trocas", name: "trocas", component: TrocasView },
         { path: "conta/entrar", name: "entrar", component: EntrarView },
         { path: "conta/cadastrar", name: "cadastrar", component: CadastrarView },
         { path: "conta/sair", name: "sair", component: SairView },
@@ -85,4 +88,9 @@ export const router = createRouter({
 router.beforeEach((para) => {
   if (!para.meta.exigeSessao || lerToken()) return;
   return { path: "/conta/entrar", query: { returnUrl: para.fullPath } };
+});
+
+router.afterEach((para) => {
+  const nome = typeof para.name === "string" ? TITULOS[para.name] : undefined;
+  document.title = nome ? `${nome} | ${NOME_DA_LOJA}` : NOME_DA_LOJA;
 });

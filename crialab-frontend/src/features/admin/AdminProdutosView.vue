@@ -99,6 +99,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { caminhoMidia } from "../loja/home";
 import { lerToken } from "../loja/sessao";
+import { requisitar } from "../../shared/http";
 
 interface Peca {
   id: string;
@@ -173,7 +174,7 @@ async function carregar() {
   semAcesso.value = false;
   carregando.value = true;
   try {
-    const resposta = await fetch(`/api/admin/produtos?${consulta()}`, {
+    const resposta = await requisitar(`/api/admin/produtos?${consulta()}`, {
       headers: { Authorization: `Bearer ${lerToken()}` },
     });
     if (resposta.status === 401) {
@@ -222,7 +223,7 @@ async function situacaoDe(id: string, acao: "pausar" | "publicar") {
   erro.value = "";
   agindo.value = id;
   try {
-    const resposta = await fetch(`/api/admin/produtos/${id}/${acao}`, {
+    const resposta = await requisitar(`/api/admin/produtos/${id}/${acao}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}` },
     });
@@ -241,7 +242,7 @@ async function duplicar(id: string) {
   erro.value = "";
   agindo.value = id;
   try {
-    const resposta = await fetch(`/api/admin/produtos/${id}/duplicar`, {
+    const resposta = await requisitar(`/api/admin/produtos/${id}/duplicar`, {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}` },
     });
@@ -260,7 +261,7 @@ async function excluir(id: string) {
   erro.value = "";
   agindo.value = id;
   try {
-    const resposta = await fetch(`/api/admin/produtos/${id}`, {
+    const resposta = await requisitar(`/api/admin/produtos/${id}`, {
       method: "DELETE",
       headers: { Authorization: `Bearer ${lerToken()}` },
     });

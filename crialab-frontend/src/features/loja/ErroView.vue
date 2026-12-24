@@ -28,6 +28,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { RouterLink } from "vue-router";
+import { requisitar } from "../../shared/http";
 
 const id = ref("");
 const falha = ref(false);
@@ -36,7 +37,7 @@ async function carregar() {
   falha.value = false;
   id.value = "";
   try {
-    const resposta = await fetch("/api/loja/erro");
+    const resposta = await requisitar("/api/loja/erro");
     if (!resposta.ok) throw new Error("erro");
     const corpo = (await resposta.json()) as { id?: string | null };
     id.value = corpo.id ?? "";

@@ -53,6 +53,7 @@ import Button from "primevue/button";
 import Message from "primevue/message";
 import { moeda } from "./home";
 import { useCarrinho, type ItemCarrinho } from "./carrinho";
+import { requisitar } from "../../shared/http";
 
 interface LinhaVista extends ItemCarrinho {
   totalLinha: number;
@@ -82,7 +83,7 @@ async function atualizar() {
   if (!carrinho.itens.length) return;
   carregando.value = true;
   try {
-    const resposta = await fetch("/api/loja/carrinho/resumo", {
+    const resposta = await requisitar("/api/loja/carrinho/resumo", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ itens: carrinho.itens, total: 0 }),

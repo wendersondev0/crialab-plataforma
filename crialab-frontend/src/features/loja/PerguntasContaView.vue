@@ -49,6 +49,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "./sessao";
+import { requisitar } from "../../shared/http";
 
 interface Pergunta {
   id: string;
@@ -91,7 +92,7 @@ async function carregar() {
   erro.value = "";
   carregando.value = true;
   try {
-    const resposta = await fetch(`/api/conta/perguntas?filtro=${filtro.value}`, {
+    const resposta = await requisitar(`/api/conta/perguntas?filtro=${filtro.value}`, {
       headers: { Authorization: `Bearer ${lerToken()}` },
     });
     if (resposta.status === 401) {

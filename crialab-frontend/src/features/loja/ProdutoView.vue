@@ -225,6 +225,7 @@ import Message from "primevue/message";
 import { caminhoMidia, moeda, textoPrazo, type DestaqueHome } from "./home";
 import { useCarrinho, type ItemCarrinho } from "./carrinho";
 import { lerToken, useFavoritos } from "./favoritos";
+import { requisitar } from "../../shared/http";
 
 interface Foto {
   id: number;
@@ -437,7 +438,7 @@ async function adicionar(destino: "checkout" | "toast") {
   erroCompra.value = "";
   const escolhas = coletar();
   try {
-    const resposta = await fetch("/api/loja/carrinho/itens", {
+    const resposta = await requisitar("/api/loja/carrinho/itens", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -485,7 +486,7 @@ async function cotarFrete() {
   erroFrete.value = "";
   opcoesFrete.value = [];
   try {
-    const resposta = await fetch(
+    const resposta = await requisitar(
       `/api/loja/produtos/${encodeURIComponent(dados.value.id)}/frete?cep=${encodeURIComponent(cep.value)}`,
       { signal: AbortSignal.timeout(8000) },
     );
@@ -512,7 +513,7 @@ async function enviarPergunta() {
   const token = lerToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   try {
-    const resposta = await fetch(`/api/loja/produtos/${encodeURIComponent(produtoId)}/perguntas`, {
+    const resposta = await requisitar(`/api/loja/produtos/${encodeURIComponent(produtoId)}/perguntas`, {
       method: "POST",
       headers,
       body: JSON.stringify({ texto: textoPergunta.value }),
@@ -545,7 +546,7 @@ async function pedirOrcamento() {
   erroOrcamento.value = "";
   const escolhas = coletar();
   try {
-    const resposta = await fetch(`/api/loja/produtos/${encodeURIComponent(produtoId)}/orcamentos`, {
+    const resposta = await requisitar(`/api/loja/produtos/${encodeURIComponent(produtoId)}/orcamentos`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ detalhes: escolhas.detalhes, arquivoNome: escolhas.arquivoNome }),
@@ -578,7 +579,7 @@ async function sincronizarFavorito(produtoId: string) {
     return;
   }
   try {
-    const resposta = await fetch(`/api/loja/favoritos/${encodeURIComponent(produtoId)}`, {
+    const resposta = await requisitar(`/api/loja/favoritos/${encodeURIComponent(produtoId)}`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(8000),
     });
@@ -602,7 +603,7 @@ async function alternarFavorito() {
   enviandoFavorito.value = true;
   erroFavorito.value = "";
   try {
-    const resposta = await fetch(`/api/loja/favoritos/${encodeURIComponent(produtoId)}`, {
+    const resposta = await requisitar(`/api/loja/favoritos/${encodeURIComponent(produtoId)}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(8000),
@@ -631,7 +632,7 @@ async function carregar() {
   opcoesFrete.value = [];
   const id = String(route.params.id ?? "");
   try {
-    const resposta = await fetch(`/api/loja/produtos/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(8000) });
+    const resposta = await requisitar(`/api/loja/produtos/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(8000) });
     if (resposta.status === 404) {
       naoEncontrado.value = true;
       return;

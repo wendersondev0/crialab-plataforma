@@ -13,6 +13,10 @@ export function gravarToken(token: string, lembrar: boolean) {
   destino.setItem(CHAVE_TOKEN, token);
 }
 
+export function atualizarToken(token: string) {
+  gravarToken(token, localStorage.getItem(CHAVE_TOKEN) !== null);
+}
+
 export function limparToken() {
   localStorage.removeItem(CHAVE_TOKEN);
   sessionStorage.removeItem(CHAVE_TOKEN);

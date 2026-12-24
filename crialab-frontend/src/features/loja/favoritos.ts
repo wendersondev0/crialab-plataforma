@@ -1,6 +1,7 @@
 import { ref } from "vue";
 import { defineStore } from "pinia";
 import { lerToken } from "./sessao";
+import { requisitar } from "../../shared/http";
 
 const CHAVE = "crialab-favoritos";
 
@@ -48,7 +49,7 @@ export const useFavoritos = defineStore("favoritos", () => {
     const lista = ler();
     const token = lerToken();
     if (!lista.length || !token) return;
-    const resposta = await fetch("/api/conta/favoritos/mesclar", {
+    const resposta = await requisitar("/api/conta/favoritos/mesclar", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,

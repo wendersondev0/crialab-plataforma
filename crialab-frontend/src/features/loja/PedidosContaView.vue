@@ -50,7 +50,8 @@
           <p v-if="pedido.freteCobrado > 0 || pedido.freteNome" class="intro">{{ pedido.freteNome || "Frete" }} · {{ moeda(pedido.freteCobrado) }}</p>
           <p class="total"><span>Total</span><strong>{{ moeda(pedido.total) }}</strong></p>
           <div class="acoes">
-            <button v-if="aberto(pedido.status)" type="button" class="botao" :disabled="agindo === pedido.id" @click="agir(pedido.id, 'pagar')">Simular pagamento</button>
+            <button v-if="simulaPagamento && aberto(pedido.status)" type="button" class="botao" :disabled="agindo === pedido.id" @click="agir(pedido.id, 'pagar')">Simular pagamento</button>
+            <p v-if="!simulaPagamento && aberto(pedido.status)" class="intro">Combinamos o pagamento pelo contato da loja.</p>
             <button v-if="aberto(pedido.status)" type="button" class="linha" :disabled="agindo === pedido.id" @click="agir(pedido.id, 'cancelar')">Cancelar</button>
             <button v-if="pedido.status === 'entregue'" type="button" class="linha" :disabled="agindo === pedido.id" @click="agir(pedido.id, 'devolver')">Pedir devolução</button>
             <RouterLink v-if="recibo(pedido.status)" class="linha" :to="`/recibo/${pedido.id}`">Recibo</RouterLink>
@@ -65,6 +66,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "./sessao";
+import { requisitar } from "../../shared/http";
 
 interface ItemPedido {
   id: string;
@@ -93,6 +95,7 @@ const carregando = ref(false);
 const erro = ref("");
 const ok = ref("");
 const agindo = ref("");
+const simulaPagamento = ref(false);
 const total = ref(0);
 const abertos = ref(0);
 const andamento = ref(0);
@@ -133,7 +136,7 @@ async function carregar() {
   erro.value = "";
   carregando.value = true;
   try {
-    const resposta = await fetch(`/api/conta/pedidos?filtro=${filtro.value}`, {
+    const resposta = await requisitar(`/api/conta/pedidos?filtro=${filtro.value}`, {
       headers: { Authorization: `Bearer ${lerToken()}` },
     });
     if (resposta.status === 401) {
@@ -162,12 +165,19 @@ async function carregar() {
   }
 }
 
+async function carregarOpcoes() {
+  const resposta = await requisitar("/api/conta/pedidos/opcoes", { headers: { Authorization: `Bearer ${lerToken()}` } }).catch(() => null);
+  if (!resposta?.ok) return;
+  const corpo = (await resposta.json()) as { simularPagamento?: boolean };
+  simulaPagamento.value = corpo.simularPagamento === true;
+}
+
 async function agir(id: string, acao: "pagar" | "cancelar" | "devolver") {
   ok.value = "";
   erro.value = "";
   agindo.value = id;
   try {
-    const resposta = await fetch(`/api/conta/pedidos/${id}/${acao}`, {
+    const resposta = await requisitar(`/api/conta/pedidos/${id}/${acao}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}` },
     });
@@ -196,6 +206,7 @@ onMounted(() => {
   }
   if (rota.query.aviso === "aceito") ok.value = "Orçamento aceito. Pedido criado.";
   void carregar();
+  void carregarOpcoes();
 });
 
 watch(filtro, () => {

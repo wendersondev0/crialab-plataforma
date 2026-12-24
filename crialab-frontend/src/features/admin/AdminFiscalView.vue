@@ -106,6 +106,7 @@
 import { onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { lerToken } from "../loja/sessao";
+import { requisitar } from "../../shared/http";
 
 interface Linha { titulo: string; quantidade: number }
 interface Item {
@@ -202,7 +203,7 @@ async function carregar() {
   carregando.value = true;
   lerRota();
   try {
-    const resposta = await fetch(`/api/admin/fiscal${consulta()}`, { headers: { Authorization: `Bearer ${lerToken()}` } });
+    const resposta = await requisitar(`/api/admin/fiscal${consulta()}`, { headers: { Authorization: `Bearer ${lerToken()}` } });
     if (resposta.status === 401) {
       await router.replace({ path: "/conta/entrar", query: { returnUrl: rota.fullPath } });
       return;
@@ -249,7 +250,7 @@ async function marcar(id: string, proxima: string) {
   erro.value = "";
   ok.value = "";
   try {
-    const resposta = await fetch(`/api/admin/fiscal/${id}/nota`, {
+    const resposta = await requisitar(`/api/admin/fiscal/${id}/nota`, {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}`, "Content-Type": "application/json" },
       body: JSON.stringify({ nota: proxima }),
@@ -277,7 +278,7 @@ async function csv() {
   baixando.value = true;
   erro.value = "";
   try {
-    const resposta = await fetch(`/api/admin/fiscal/csv${consulta()}`, { headers: { Authorization: `Bearer ${lerToken()}` } });
+    const resposta = await requisitar(`/api/admin/fiscal/csv${consulta()}`, { headers: { Authorization: `Bearer ${lerToken()}` } });
     if (!resposta.ok) throw new Error("csv");
     const blob = await resposta.blob();
     const url = URL.createObjectURL(blob);
