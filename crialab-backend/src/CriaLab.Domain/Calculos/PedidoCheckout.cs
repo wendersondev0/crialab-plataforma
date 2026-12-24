@@ -13,7 +13,8 @@ public static class PedidoCheckout
         bool Fisico,
         string Tipo,
         string? CorEscolhida,
-        string? TamanhoEscolhido);
+        string? TamanhoEscolhido,
+        string Detalhes);
 
     public sealed record OsGravada(string Status, bool InsumoBaixado);
 
@@ -64,7 +65,8 @@ public static class PedidoCheckout
                 true,
                 "pronto",
                 item.Cor,
-                item.Tamanho));
+                item.Tamanho,
+                (item.Detalhes ?? "").Trim()));
         }
 
         return new Gravado(

@@ -1,6 +1,7 @@
 using Carter;
 using CriaLab.Api.Arquivos;
 using CriaLab.Api.Erros;
+using CriaLab.Api.Limites;
 using CriaLab.Application;
 using CriaLab.Domain.Identidade;
 using CriaLab.Infrastructure;
@@ -14,6 +15,7 @@ builder.Services.AddCarter();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<TratadorExcecaoPortugues>();
 builder.Services.AddOpenApi();
+builder.Services.AddLimiteDeTentativas(builder.Configuration);
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("AdminOnly", policy => policy.RequireRole(Papeis.Administrador));
@@ -25,6 +27,7 @@ app.UseExceptionHandler();
 ArmazenamentoEstatico.Usar(app);
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Configuration.GetValue<bool>("ExporFalhaDeTeste"))
 {

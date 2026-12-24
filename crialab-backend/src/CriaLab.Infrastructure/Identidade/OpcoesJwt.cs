@@ -9,4 +9,12 @@ public sealed class OpcoesJwt
     public int AccessTokenMinutos { get; set; } = 15;
     public int RefreshTokenDias { get; set; } = 14;
     public string CookieRefresh { get; set; } = "crialab_refresh";
+
+    private const int TamanhoMinimoDaChave = 32;
+
+    public void ExigirChaveSegura()
+    {
+        if (Chave.Length < TamanhoMinimoDaChave)
+            throw new InvalidOperationException($"Configure Jwt:Chave com pelo menos {TamanhoMinimoDaChave} caracteres.");
+    }
 }

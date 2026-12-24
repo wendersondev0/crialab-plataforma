@@ -32,6 +32,7 @@ public sealed class Recibos(ContextoAplicacao db) : IRecibos
                 item.Titulo,
                 item.CorEscolhida,
                 item.TamanhoEscolhido,
+                item.Detalhes,
                 item.Quantidade,
                 item.PrecoUnitario)).ToList());
     }

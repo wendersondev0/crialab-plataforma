@@ -6,6 +6,7 @@ public sealed record ObterReciboItem(
     string Titulo,
     string? CorEscolhida,
     string? TamanhoEscolhido,
+    string Detalhes,
     int Quantidade,
     decimal PrecoUnitario,
     decimal TotalLinha);
@@ -59,6 +60,7 @@ public sealed class ObterReciboHandler(IRecibos recibos)
                 item.Titulo,
                 item.CorEscolhida,
                 item.TamanhoEscolhido,
+                item.Detalhes,
                 item.Quantidade,
                 item.PrecoUnitario,
                 item.PrecoUnitario * item.Quantidade)).ToList());

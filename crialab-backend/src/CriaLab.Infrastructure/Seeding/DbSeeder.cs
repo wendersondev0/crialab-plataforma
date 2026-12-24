@@ -4,6 +4,7 @@ using CriaLab.Domain.Entidades;
 using CriaLab.Domain.Identidade;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -11,6 +12,9 @@ namespace CriaLab.Infrastructure.Seeding;
 
 public static class DbSeeder
 {
+    private const string BancoDaApi = "crialab_api";
+    private const string PrefixoDosBancosDeTeste = "crialab_api_teste";
+
     private static DateTime Utc(string valor) =>
         DateTime.SpecifyKind(DateTime.Parse(valor, CultureInfo.InvariantCulture), DateTimeKind.Utc);
 
@@ -45,7 +49,7 @@ public static class DbSeeder
         var conexao = context.Database.GetConnectionString()
             ?? throw new InvalidOperationException("A connection string DefaultConnection não está configurada.");
         var nome = new Npgsql.NpgsqlConnectionStringBuilder(conexao).Database;
-        if (!string.Equals(nome, "crialab_api", StringComparison.OrdinalIgnoreCase))
+        if (nome is null || !(nome.Equals(BancoDaApi, StringComparison.OrdinalIgnoreCase) || nome.StartsWith(PrefixoDosBancosDeTeste, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException("A restauração só apaga o banco crialab_api.");
     }
 
@@ -54,15 +58,28 @@ public static class DbSeeder
         var context = services.GetRequiredService<ContextoAplicacao>();
         var userManager = services.GetRequiredService<UserManager<UsuarioAplicacao>>();
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-        GarantirBancoDaApi(context);
+        var desenvolvimento = services.GetRequiredService<IHostEnvironment>().IsDevelopment();
+        if (desenvolvimento)
+            GarantirBancoDaApi(context);
 
         await context.Database.MigrateAsync();
 
         await SeedRolesAsync(roleManager);
+        var configuracao = services.GetRequiredService<IConfiguration>();
+        var semAdministrador = (await userManager.GetUsersInRoleAsync(Papeis.Administrador)).Count == 0;
+        if (semAdministrador)
+        {
+            await SeedAdministradorAsync(
+                userManager,
+                configuracao["Seed:AdministradorEmail"] ?? "crialab.dm@gmail.com",
+                configuracao["Seed:AdministradorSenha"]
+                    ?? throw new InvalidOperationException("Configure Seed:AdministradorSenha para criar o primeiro administrador."));
+        }
 
         if (!forcar && await context.LojaIdentidades.AnyAsync())
         {
-            await SeedUsersAsync(userManager);
+            if (desenvolvimento)
+                await SeedClientesDemoAsync(userManager);
             await EnsureInsumosPlanilhaAsync(context);
             await EnsureMaquinasPlanilhaAsync(context);
             await EnsureImpressoesPlanilhaAsync(context);
@@ -71,7 +88,6 @@ public static class DbSeeder
             return;
         }
 
-        var clientes = await SeedUsersAsync(userManager);
         SeedCatalogo(context);
         SeedConfiguracao(context);
         SeedMarketing(context);
@@ -79,7 +95,8 @@ public static class DbSeeder
         SeedOperacoes(context);
         SeedFinanceiro(context);
         SeedOrcamentoInterno(context);
-        SeedAtendimento(context, clientes);
+        if (desenvolvimento)
+            SeedAtendimento(context, await SeedClientesDemoAsync(userManager));
         await context.SaveChangesAsync();
     }
 
@@ -92,36 +109,35 @@ public static class DbSeeder
         }
     }
 
-    private static async Task<List<UsuarioAplicacao>> SeedUsersAsync(UserManager<UsuarioAplicacao> userManager)
+    private static async Task SeedAdministradorAsync(UserManager<UsuarioAplicacao> userManager, string email, string senha)
     {
-        const string senhaAdmin = "@123Mudar";
-        const string senhaTeste = "Teste@123!";
-        var admin = await userManager.FindByEmailAsync("crialab.dm@gmail.com");
+        var admin = await userManager.FindByEmailAsync(email);
         if (admin == null)
         {
             admin = new UsuarioAplicacao
             {
-                UserName = "crialab.dm@gmail.com",
-                Email = "crialab.dm@gmail.com",
+                UserName = email,
+                Email = email,
                 EmailConfirmed = true,
                 NomeCompleto = "Administrador Cria Lab",
                 TelefoneContato = "(27) 99653-0954",
                 CriadoEm = DateTime.UtcNow
             };
-            await userManager.CreateAsync(admin, senhaAdmin);
-            await userManager.AddToRoleAsync(admin, Papeis.Administrador);
-            await userManager.AddToRoleAsync(admin, Papeis.Usuario);
-        }
-        else
-        {
-            await userManager.RemovePasswordAsync(admin);
-            await userManager.AddPasswordAsync(admin, senhaAdmin);
-            if (!await userManager.IsInRoleAsync(admin, Papeis.Administrador))
-                await userManager.AddToRoleAsync(admin, Papeis.Administrador);
-            if (!await userManager.IsInRoleAsync(admin, Papeis.Usuario))
-                await userManager.AddToRoleAsync(admin, Papeis.Usuario);
+            var criado = await userManager.CreateAsync(admin, senha);
+            if (!criado.Succeeded)
+                throw new InvalidOperationException("O administrador inicial não foi criado: " + string.Join(" ", criado.Errors.Select(x => x.Description)));
         }
 
+        foreach (var papel in new[] { Papeis.Administrador, Papeis.Usuario })
+        {
+            if (!await userManager.IsInRoleAsync(admin, papel))
+                await userManager.AddToRoleAsync(admin, papel);
+        }
+    }
+
+    private static async Task<List<UsuarioAplicacao>> SeedClientesDemoAsync(UserManager<UsuarioAplicacao> userManager)
+    {
+        const string senhaTeste = "Teste@123!";
         var clientesDef = new (string Email, string Nome, string Tel)[]
         {
             ("cliente@crialab.local", "Cliente exemplo", "(27) 99999-0000"),

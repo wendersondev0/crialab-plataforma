@@ -32,6 +32,7 @@ public sealed class ConfirmarCheckoutHandler(CotarCheckoutHandler cotar, IChecko
             return null;
 
         string? pedidoId = null;
+        var erros = cotacao.Erros;
         if (!string.IsNullOrWhiteSpace(usuarioId))
         {
             var ids = cotacao.Itens.Select(_ => Guid.NewGuid().ToString("N")).ToList();
@@ -47,8 +48,8 @@ public sealed class ConfirmarCheckoutHandler(CotarCheckoutHandler cotar, IChecko
                 enviado.Endereco);
             if (montado is not null)
             {
-                await loja.GravarPedidoAsync(montado, cancelamento);
-                pedidoId = montado.Id;
+                erros = await loja.GravarPedidoAsync(montado, cancelamento);
+                pedidoId = erros.Count == 0 ? montado.Id : null;
             }
         }
 
@@ -62,7 +63,7 @@ public sealed class ConfirmarCheckoutHandler(CotarCheckoutHandler cotar, IChecko
             cotacao.FreteGratisAPartir,
             cotacao.Total,
             cotacao.ErroFrete,
-            cotacao.Erros,
+            erros,
             cotacao.Itens,
             cotacao.Opcoes,
             pedidoId);

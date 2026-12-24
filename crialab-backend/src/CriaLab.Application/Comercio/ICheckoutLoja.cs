@@ -3,7 +3,7 @@ using CriaLab.Domain.Entidades;
 
 namespace CriaLab.Application.Comercio;
 
-public sealed record PecaCheckout(string Id, string Titulo, decimal Preco);
+public sealed record PecaCheckout(string Id, string Titulo, decimal Preco, string Situacao, string ModalidadeId, int Estoque);
 
 public sealed record LojaCheckout(
     decimal FreteGratisAPartir,
@@ -17,5 +17,5 @@ public interface ICheckoutLoja
 
     Task<LojaCheckout> ContextoAsync(CancellationToken cancelamento = default);
 
-    Task GravarPedidoAsync(PedidoCheckout.Gravado pedido, CancellationToken cancelamento = default);
+    Task<IReadOnlyList<string>> GravarPedidoAsync(PedidoCheckout.Gravado pedido, CancellationToken cancelamento = default);
 }

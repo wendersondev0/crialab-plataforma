@@ -54,6 +54,8 @@ public class PedidoItem
     public decimal PrecoUnitario { get; set; }
     public string? CorEscolhida { get; set; }
     public string? TamanhoEscolhido { get; set; }
+    public string Detalhes { get; set; } = string.Empty;
+    public bool EstoqueBaixado { get; set; }
 }
 
 public class PedidoOs

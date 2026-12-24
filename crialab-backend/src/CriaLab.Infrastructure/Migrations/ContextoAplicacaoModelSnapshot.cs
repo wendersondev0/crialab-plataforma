@@ -1433,6 +1433,15 @@ namespace CriaLab.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("cor_escolhida");
 
+                    b.Property<string>("Detalhes")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("detalhes");
+
+                    b.Property<bool>("EstoqueBaixado")
+                        .HasColumnType("boolean")
+                        .HasColumnName("estoque_baixado");
+
                     b.Property<bool>("Fisico")
                         .HasColumnType("boolean")
                         .HasColumnName("fisico");

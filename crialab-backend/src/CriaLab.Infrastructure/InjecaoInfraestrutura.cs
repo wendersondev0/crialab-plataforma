@@ -22,6 +22,9 @@ namespace CriaLab.Infrastructure;
 
 public static class InjecaoInfraestrutura
 {
+    private const int TentativasAntesDoBloqueio = 5;
+    private static readonly TimeSpan DuracaoDoBloqueio = TimeSpan.FromMinutes(15);
+
     public static IServiceCollection AddInfraestrutura(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDataProtection();
@@ -39,6 +42,8 @@ public static class InjecaoInfraestrutura
                 options.Password.RequireUppercase = true;
                 options.Password.RequireNonAlphanumeric = true;
                 options.Password.RequiredLength = 8;
+                options.Lockout.MaxFailedAccessAttempts = TentativasAntesDoBloqueio;
+                options.Lockout.DefaultLockoutTimeSpan = DuracaoDoBloqueio;
             })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ContextoAplicacao>()
@@ -46,6 +51,7 @@ public static class InjecaoInfraestrutura
             .AddDefaultTokenProviders();
 
         var jwt = configuration.GetSection(OpcoesJwt.Secao).Get<OpcoesJwt>() ?? new OpcoesJwt();
+        jwt.ExigirChaveSegura();
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {

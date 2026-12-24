@@ -79,7 +79,7 @@ dotnet run
 
 Na subida a API aplica a migration e, com `Seed:Executar` ligado, carrega a demo. Confira `GET /api/saude` e o OpenAPI em `/openapi/v1.json`.
 
-Auth de desenvolvimento: cadastrar, entrar, sair, renovar e `eu` em `/api/auth`. Rotas `/api/admin/*` exigem o papel `Administrador`.
+Auth de desenvolvimento: cadastrar, entrar, sair, renovar e `eu` em `/api/conta`. Rotas `/api/admin/*` exigem o papel `Administrador`.
 
 ## Build e testes
 

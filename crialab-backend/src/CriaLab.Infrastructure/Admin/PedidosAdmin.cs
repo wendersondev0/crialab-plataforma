@@ -1,5 +1,6 @@
 using CriaLab.Application.Admin;
 using CriaLab.Domain.Status;
+using CriaLab.Infrastructure.Comercio;
 using Microsoft.EntityFrameworkCore;
 
 namespace CriaLab.Infrastructure.Admin;
@@ -29,7 +30,7 @@ public sealed class PedidosAdmin(ContextoAplicacao db) : IPedidosAdmin
             pedido.Nota,
             pedido.Os != null,
             pedido.Itens.Any(item => string.Equals(item.Tipo, "personalizado", StringComparison.OrdinalIgnoreCase)),
-            pedido.Itens.Select(item => new PedidoAdminLinha(item.Titulo, item.Quantidade)).ToList())).ToList();
+            pedido.Itens.Select(item => new PedidoAdminLinha(item.Titulo, item.Quantidade, item.CorEscolhida, item.TamanhoEscolhido, item.Detalhes)).ToList())).ToList();
         var orcamentos = await db.OrcamentosCliente.AsNoTracking()
             .Where(x => x.Status == StatusOrcamento.Aguardando || x.Status == StatusOrcamento.Respondido)
             .OrderByDescending(x => x.CriadoEm)
@@ -49,17 +50,15 @@ public sealed class PedidosAdmin(ContextoAplicacao db) : IPedidosAdmin
         return true;
     }
 
-    public async Task<bool?> DefinirStatusAsync(string id, string? status, CancellationToken cancelamento = default)
+    public async Task<AlteracaoStatusAdmin> DefinirStatusAsync(string id, string? status, CancellationToken cancelamento = default)
     {
         var texto = status?.Trim() ?? "";
         if (!StatusPedido.Todos.Contains(texto))
-            return false;
-        var pedido = await db.Pedidos.FirstOrDefaultAsync(x => x.Id == id, cancelamento);
+            return new AlteracaoStatusAdmin(true, ["Status inválido."]);
+        var pedido = await db.Pedidos.Include(x => x.Itens).FirstOrDefaultAsync(x => x.Id == id, cancelamento);
         if (pedido is null)
-            return null;
-        pedido.Status = texto;
-        await db.SaveChangesAsync(cancelamento);
-        return true;
+            return new AlteracaoStatusAdmin(false, []);
+        return new AlteracaoStatusAdmin(true, await EstoquePedido.MudarStatusAsync(db, pedido, texto, cancelamento));
     }
 
     public async Task<bool> GravarNotaAsync(string id, string? nota, CancellationToken cancelamento = default)

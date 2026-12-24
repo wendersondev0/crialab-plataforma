@@ -1,5 +1,6 @@
 using CriaLab.Application.Conta;
 using CriaLab.Domain.Calculos;
+using CriaLab.Infrastructure.Comercio;
 using Microsoft.EntityFrameworkCore;
 
 namespace CriaLab.Infrastructure.Conta;
@@ -28,7 +29,7 @@ public sealed class PedidosContaLoja(ContextoAplicacao db) : IPedidosConta
 
     public async Task<AlteracaoPedidoConta> AlterarAsync(string usuarioId, string id, string acao, CancellationToken cancelamento = default)
     {
-        var pedido = await db.Pedidos.FirstOrDefaultAsync(x => x.Id == id && x.UsuarioId == usuarioId, cancelamento);
+        var pedido = await db.Pedidos.Include(x => x.Itens).FirstOrDefaultAsync(x => x.Id == id && x.UsuarioId == usuarioId, cancelamento);
         if (pedido is null)
             return new AlteracaoPedidoConta(false, null);
 
@@ -36,8 +37,7 @@ public sealed class PedidosContaLoja(ContextoAplicacao db) : IPedidosConta
         if (proximo is null)
             return new AlteracaoPedidoConta(true, null);
 
-        pedido.Status = proximo;
-        await db.SaveChangesAsync(cancelamento);
+        await EstoquePedido.MudarStatusAsync(db, pedido, proximo, cancelamento);
         return new AlteracaoPedidoConta(true, proximo);
     }
 

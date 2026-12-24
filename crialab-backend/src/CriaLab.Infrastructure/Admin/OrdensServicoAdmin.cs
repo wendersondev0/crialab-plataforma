@@ -51,6 +51,7 @@ public sealed class OrdensServicoAdmin(ContextoAplicacao db) : IOrdensServicoAdm
         if (pedido is null)
             return false;
 
+        var jaBaixado = pedido.Os?.InsumoBaixado == true;
         pedido.Status = StatusPedido.Entregue;
         if (pedido.Os is null)
         {
@@ -67,7 +68,7 @@ public sealed class OrdensServicoAdmin(ContextoAplicacao db) : IOrdensServicoAdm
             pedido.Os.InsumoBaixado = true;
         }
 
-        var insumo = await db.EstoqueInsumos.OrderBy(x => x.Id).FirstOrDefaultAsync(cancelamento);
+        var insumo = jaBaixado ? null : await db.EstoqueInsumos.OrderBy(x => x.Id).FirstOrDefaultAsync(cancelamento);
         if (insumo != null)
             insumo.Saldo = Math.Max(0, insumo.Saldo - 0.05m);
 

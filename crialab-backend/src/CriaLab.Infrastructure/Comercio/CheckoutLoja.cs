@@ -14,7 +14,7 @@ public sealed class CheckoutLoja(ContextoAplicacao db) : ICheckoutLoja
 
         return await db.Produtos.AsNoTracking()
             .Where(produto => ids.Contains(produto.Id))
-            .Select(produto => new PecaCheckout(produto.Id, produto.Titulo, produto.Preco))
+            .Select(produto => new PecaCheckout(produto.Id, produto.Titulo, produto.Preco, produto.Situacao, produto.ModalidadeId, produto.Estoque))
             .ToListAsync(cancelamento);
     }
 
@@ -30,7 +30,7 @@ public sealed class CheckoutLoja(ContextoAplicacao db) : ICheckoutLoja
             cupons);
     }
 
-    public async Task GravarPedidoAsync(PedidoCheckout.Gravado pedido, CancellationToken cancelamento = default)
+    public async Task<IReadOnlyList<string>> GravarPedidoAsync(PedidoCheckout.Gravado pedido, CancellationToken cancelamento = default)
     {
         var entidade = new Pedido
         {
@@ -65,8 +65,17 @@ public sealed class CheckoutLoja(ContextoAplicacao db) : ICheckoutLoja
                 Quantidade = item.Quantidade,
                 PrecoUnitario = item.PrecoUnitario,
                 CorEscolhida = item.CorEscolhida,
-                TamanhoEscolhido = item.TamanhoEscolhido
+                TamanhoEscolhido = item.TamanhoEscolhido,
+                Detalhes = item.Detalhes
             });
+        }
+
+        await using var transacao = await db.Database.BeginTransactionAsync(cancelamento);
+        var erros = await EstoquePedido.BaixarAsync(db, entidade.Itens, cancelamento);
+        if (erros.Count > 0)
+        {
+            await transacao.RollbackAsync(cancelamento);
+            return erros;
         }
 
         db.Pedidos.Add(entidade);
@@ -77,5 +86,7 @@ public sealed class CheckoutLoja(ContextoAplicacao db) : ICheckoutLoja
             InsumoBaixado = pedido.Os.InsumoBaixado
         });
         await db.SaveChangesAsync(cancelamento);
+        await transacao.CommitAsync(cancelamento);
+        return [];
     }
 }

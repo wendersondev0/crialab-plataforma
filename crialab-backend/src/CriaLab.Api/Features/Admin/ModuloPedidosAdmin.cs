@@ -19,11 +19,11 @@ public sealed class ModuloPedidosAdmin : ICarterModule
     private static async Task<IResult> StatusAsync(string id, StatusPedidoAdmin pedido, IPedidosAdmin pedidos, CancellationToken cancelamento)
     {
         var resultado = await pedidos.DefinirStatusAsync(id, pedido.Status, cancelamento);
-        if (resultado is null)
+        if (!resultado.Encontrado)
             return Results.NotFound();
-        return resultado.Value
+        return resultado.Erros.Count == 0
             ? Results.NoContent()
-            : Results.Json(new { erros = new[] { "Status inválido." } }, statusCode: StatusCodes.Status400BadRequest);
+            : Results.Json(new { erros = resultado.Erros }, statusCode: StatusCodes.Status400BadRequest);
     }
 
     private static async Task<IResult> NotaAsync(string id, NotaPedidoAdmin pedido, IPedidosAdmin pedidos, CancellationToken cancelamento)

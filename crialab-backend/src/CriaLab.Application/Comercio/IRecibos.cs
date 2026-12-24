@@ -4,6 +4,7 @@ public sealed record ReciboItem(
     string Titulo,
     string? CorEscolhida,
     string? TamanhoEscolhido,
+    string Detalhes,
     int Quantidade,
     decimal PrecoUnitario);
 

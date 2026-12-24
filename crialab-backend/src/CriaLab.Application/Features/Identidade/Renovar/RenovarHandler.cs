@@ -17,7 +17,7 @@ public sealed class RenovarHandler(
         }
 
         var usuario = await sessoes.BuscarPorRefreshAsync(refreshToken);
-        if (usuario is null)
+        if (usuario is null || await usuarios.IsLockedOutAsync(usuario))
         {
             return ResultadoIdentidade<SessaoResposta>.Falha(401, "Sessão expirada. Entre novamente.");
         }

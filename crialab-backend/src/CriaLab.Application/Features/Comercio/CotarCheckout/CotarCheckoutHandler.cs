@@ -63,8 +63,10 @@ public sealed class CotarCheckoutHandler(ICheckoutLoja loja)
         if (ids.Any(id => !porId.ContainsKey(id)))
             return null;
 
-        var itens = enviados
-            .Where(item => !string.IsNullOrWhiteSpace(item.ProdutoId))
+        var preenchidos = enviados.Where(item => !string.IsNullOrWhiteSpace(item.ProdutoId)).ToList();
+        var indisponiveis = DisponibilidadeCheckout.Conferir(preenchidos.Select(item => (Disponivel(porId[item.ProdutoId!.Trim()]), item.Quantidade)));
+        var itens = preenchidos
+            .Where(item => DisponibilidadeCheckout.QuantidadeValida(item.Quantidade))
             .Select(item =>
             {
                 var peca = porId[item.ProdutoId!.Trim()];
@@ -96,7 +98,7 @@ public sealed class CotarCheckoutHandler(ICheckoutLoja loja)
             resultado.FreteGratisAPartir,
             resultado.Total,
             resultado.ErroFrete,
-            resultado.Erros,
+            [.. indisponiveis, .. resultado.Erros],
             resultado.Itens.Select(item => new CotarCheckoutItem(
                 item.ProdutoId,
                 item.Titulo,
@@ -108,4 +110,7 @@ public sealed class CotarCheckoutHandler(ICheckoutLoja loja)
                 item.PrecoUnitario * item.Quantidade)).ToList(),
             resultado.Opcoes.Select(opcao => new CotarCheckoutOpcao(opcao.Id, opcao.Nome, opcao.Preco, opcao.Dias, opcao.Descricao)).ToList());
     }
+
+    private static DisponibilidadeCheckout.Peca Disponivel(PecaCheckout peca) =>
+        new(peca.Id, peca.Titulo, peca.Situacao, peca.ModalidadeId, peca.Estoque);
 }

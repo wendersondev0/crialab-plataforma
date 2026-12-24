@@ -6,12 +6,17 @@ namespace CriaLab.Api.Features;
 
 public sealed class ModuloPedidosConta : ICarterModule
 {
+    private const string ChaveSimulacao = "Pagamento:PermitirSimulacao";
+
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         var grupo = app.MapGroup("/api/conta/pedidos").RequireAuthorization();
         grupo.MapGet("", ListarAsync);
-        grupo.MapPost("/{id}/pagar", (string id, IPedidosConta pedidos, ClaimsPrincipal usuario, CancellationToken cancelamento) =>
-            AlterarAsync(id, "pagar", "Esse pedido não pode ser pago.", pedidos, usuario, cancelamento));
+        var simulacao = app.ServiceProvider.GetRequiredService<IConfiguration>().GetValue<bool>(ChaveSimulacao);
+        grupo.MapGet("/opcoes", () => Results.Ok(new { simularPagamento = simulacao }));
+        if (simulacao)
+            grupo.MapPost("/{id}/pagar", (string id, IPedidosConta pedidos, ClaimsPrincipal usuario, CancellationToken cancelamento) =>
+                AlterarAsync(id, "pagar", "Esse pedido não pode ser pago.", pedidos, usuario, cancelamento));
         grupo.MapPost("/{id}/cancelar", (string id, IPedidosConta pedidos, ClaimsPrincipal usuario, CancellationToken cancelamento) =>
             AlterarAsync(id, "cancelar", "Esse pedido não pode ser cancelado.", pedidos, usuario, cancelamento));
         grupo.MapPost("/{id}/devolver", (string id, IPedidosConta pedidos, ClaimsPrincipal usuario, CancellationToken cancelamento) =>

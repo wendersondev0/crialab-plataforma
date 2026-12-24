@@ -1,4 +1,5 @@
 using Carter;
+using CriaLab.Api.Limites;
 using CriaLab.Application.Features.Identidade.AtualizarDados;
 using CriaLab.Application.Features.Identidade.Cadastrar;
 using CriaLab.Application.Features.Identidade.Entrar;
@@ -16,8 +17,8 @@ public sealed class ModuloContaAuth : ICarterModule
     public void AddRoutes(IEndpointRouteBuilder app)
     {
         var grupo = app.MapGroup("/api/conta");
-        grupo.MapPost("/cadastrar", CadastrarAsync);
-        grupo.MapPost("/entrar", EntrarAsync);
+        grupo.MapPost("/cadastrar", CadastrarAsync).RequireRateLimiting(LimiteDeTentativas.Politica);
+        grupo.MapPost("/entrar", EntrarAsync).RequireRateLimiting(LimiteDeTentativas.Politica);
         grupo.MapPost("/renovar", RenovarAsync);
         grupo.MapPost("/sair", SairAsync);
         grupo.MapGet("/eu", EuAsync).RequireAuthorization();
