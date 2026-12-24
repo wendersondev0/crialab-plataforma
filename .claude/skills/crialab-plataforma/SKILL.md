@@ -122,7 +122,7 @@ Manter `crialab-plataforma-old/docs/historico/INDEX.md` com lista do mais recent
 
 ## Convenções do projeto
 
-- Commits locais em pt-BR (Conventional Commits); não fazer push a menos que o usuário peça.
+- Commits em pt-BR (Conventional Commits). Commit e push liberados, conforme `.claude/rules/sugestao-de-commit.md`.
 - Preferir `dotnet watch run` em `crialab-plataforma-old/src/CriaLab.Web`; matar `CriaLab.Web` se MSB3026 travar o build.
 - A loja e a administração em execução vivem no Razor, em `crialab-plataforma-old/`. O PWA e a API estão em `crialab-frontend/` e `crialab-backend/`. O contrato está em `crialab-docs/planejamento/conversao-razor-para-vue-api.md`. Quem for executar esse contrato segue `.claude/skills/seguir-planejamento-crialab/SKILL.md`.
 - Fiscal fica sob o fluxo de Pedidos (abas); não recriar item Fiscal separado no menu topo.

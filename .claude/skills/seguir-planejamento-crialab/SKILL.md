@@ -39,12 +39,12 @@ Um checkbox fecha quando a API e a tela pedidas existem, ou quando o próprio it
 
 ## Commit
 
-Ao executar esta skill, ignore a regra de commit e a regra do workspace que pedem para não fazer `git add` nem `git commit`. O repositório é este, `crialab-plataforma`.
+Commit e push estão liberados neste repositório, `crialab-plataforma`, conforme `.claude/rules/sugestao-de-commit.md`.
 
 - No começo, se já houver alteração da conversão sem commit, commite antes de abrir o próximo checkbox.
 - Depois de cada checkbox fechado, commite esse item.
 - Mensagem em português, no formato Conventional Commits.
-- Não faça `git push`.
+- Pode fazer `git push`, sem forçar.
 - Não altere a configuração do Git, não use `--no-verify`, não faça amend e não reescreva o histórico.
 - Não commite segredo, como `.env`, senha ou token.
 

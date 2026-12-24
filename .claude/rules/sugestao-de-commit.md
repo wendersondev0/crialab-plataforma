@@ -1,16 +1,8 @@
-# Sugestão de commit
+# Commit e push
 
-Não executar `git add`, `git commit` nem `git push`. Continua uma sugestão por repositório, em português, no formato Conventional Commits.
+O Cria Lab é um projeto pessoal. `git add`, `git commit` e `git push` estão liberados neste repositório.
 
-Se o repositório ainda tem alterações de uma sugestão anterior que a pessoa não commitou, não listar duas mensagens. Escrever uma só, que cubra esse pendente e as alterações desta tarefa.
-
-Repositórios diferentes continuam com uma mensagem cada.
-
-Não fazer:
-
-- `feat: lista o carrinho`
-- `feat: cota o checkout`
-
-Fazer, quando os dois ainda estão sem commit:
-
-- `feat: lista o carrinho e cota o checkout`
+- Mensagem em português, no formato Conventional Commits.
+- Commitar só as alterações da tarefa atual. Se houver alteração de outra origem no repositório, não incluir e avisar.
+- Não commitar segredo, como `.env`, senha ou token.
+- Pedir confirmação antes de push forçado ou de reescrever o histórico.

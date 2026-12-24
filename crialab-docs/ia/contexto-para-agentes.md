@@ -35,4 +35,4 @@ O Git está na raiz `crialab-plataforma/`. `crialab-plataforma-old/` e `arquivos
 - Não apagar `crialab-plataforma-old`.
 - Não apontar a API para o banco `crialab` antes do corte descrito no plano.
 - Não colocar o frontend de volta na pasta do Razor. Frontend, backend e docs ficam no repositório `crialab-plataforma`.
-- Não commitar nem dar push sem pedido explícito.
+- Não forçar push nem reescrever o histórico sem pedido explícito. Commit e push comuns estão liberados.
