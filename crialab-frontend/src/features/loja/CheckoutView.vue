@@ -1,10 +1,5 @@
 <template>
   <div class="loja">
-    <header class="topo">
-      <RouterLink class="marca" to="/">Cria Lab DM</RouterLink>
-      <p class="atalho">Checkout</p>
-    </header>
-
     <main class="miolo">
       <h1>Checkout</h1>
 
@@ -19,6 +14,7 @@
       </div>
 
       <template v-else>
+        <p v-if="!conectado" class="erro" role="status">Sem conexão com a loja. O checkout precisa de rede para calcular o frete e gravar o pedido. Seu carrinho continua salvo.</p>
         <p v-if="carregando || enviando" class="aviso">{{ enviando ? "Gravando o pedido..." : "Carregando o checkout..." }}</p>
         <Message v-if="erroRede" severity="error" :closable="false">
           {{ erroRede }}
@@ -94,8 +90,8 @@
             <p v-else-if="dados?.erroFrete" class="erro">{{ dados.erroFrete }}</p>
 
             <div class="acoes">
-              <button class="botao-linha" type="button" :disabled="carregando || enviando" @click="cotar('cotar')">Atualizar frete / cupom</button>
-              <button class="botao" type="button" :disabled="carregando || enviando" @click="confirmar">Confirmar pedido</button>
+              <button class="botao-linha" type="button" :disabled="carregando || enviando || !conectado" @click="cotar('cotar')">Atualizar frete / cupom</button>
+              <button class="botao" type="button" :disabled="carregando || enviando || !conectado" @click="confirmar">Confirmar pedido</button>
             </div>
           </form>
         </div>
@@ -105,7 +101,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import Button from "primevue/button";
 import Message from "primevue/message";
@@ -113,6 +109,7 @@ import { moeda } from "./home";
 import { useCarrinho } from "./carrinho";
 import { lerToken } from "./favoritos";
 import { requisitar } from "../../shared/http";
+import { conectado } from "../../shared/rede";
 
 interface ItemCotacao {
   produtoId: string;
@@ -304,10 +301,16 @@ async function confirmar() {
   }
 }
 
-if (token.value && carrinho.itens.length) {
+function iniciar() {
+  if (!token.value || !carrinho.itens.length) return;
   void cotar("cotar");
   void carregarEnderecos();
 }
+
+iniciar();
+watch(conectado, (voltou) => {
+  if (voltou) iniciar();
+});
 </script>
 
 <style scoped>
@@ -318,25 +321,7 @@ if (token.value && carrinho.itens.length) {
   font-family: "Segoe UI", sans-serif;
 }
 
-.topo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 1rem;
-  background: #e8772a;
-  color: #fff;
-}
-
 .marca,
-.atalho {
-  margin: 0;
-  color: #fff;
-  font-weight: 800;
-  text-decoration: none;
-}
-
 .miolo {
   width: min(1120px, calc(100% - 2rem));
   margin: 0 auto;

@@ -3,6 +3,15 @@
     <button class="hamburguer" type="button" aria-label="Abrir menu" :aria-expanded="gaveta" aria-controls="menu-gaveta" @click="gaveta = true">
       Menu
     </button>
+    <RouterLink class="logo" to="/"><img :src="LOGO" alt="Cria Lab DM" width="104" height="44" /></RouterLink>
+    <nav class="categorias" aria-label="Produtos">
+      <RouterLink v-for="item in MODALIDADES" :key="item.id" :to="{ path: '/produtos', query: { ModalidadeFiltro: item.id } }" :aria-current="rota.query.ModalidadeFiltro === item.id ? 'page' : undefined">{{ item.nome }}</RouterLink>
+    </nav>
+    <form class="busca" role="search" @submit.prevent="buscar">
+      <input v-model="texto" type="search" aria-label="Buscar peças" placeholder="Buscar peças" />
+      <button>Buscar</button>
+    </form>
+    <RouterLink class="carrinho" to="/carrinho">Carrinho<span v-if="quantidadeCarrinho" class="selo">{{ quantidadeCarrinho }}</span></RouterLink>
     <div class="notificacoes">
       <button type="button" aria-label="Notificações" :aria-expanded="aberto" aria-haspopup="true" @click="alternar">
         Notificações
@@ -41,6 +50,7 @@
       </div>
     </div>
   </div>
+  <p v-if="!conectado" class="sem-rede" role="status">Sem conexão com a loja. Os menus e o carrinho continuam, mas preços e pedidos precisam de rede.</p>
 
   <div v-if="gaveta" id="menu-gaveta" class="gaveta">
     <button class="fundo" type="button" aria-label="Fechar menu" @click="gaveta = false"></button>
@@ -51,15 +61,7 @@
       </div>
       <nav>
         <RouterLink to="/" @click="gaveta = false">Início</RouterLink>
-        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'pronta-entrega' } }" custom v-slot="{ href, navigate }">
-          <a :href="href" @click="(evento) => { navigate(evento); gaveta = false; }">Pronta Entrega</a>
-        </RouterLink>
-        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'sob-demanda' } }" custom v-slot="{ href, navigate }">
-          <a :href="href" @click="(evento) => { navigate(evento); gaveta = false; }">Sob Demanda</a>
-        </RouterLink>
-        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: 'personalizado' } }" custom v-slot="{ href, navigate }">
-          <a :href="href" @click="(evento) => { navigate(evento); gaveta = false; }">Personalizados</a>
-        </RouterLink>
+        <RouterLink v-for="item in MODALIDADES" :key="item.id" :to="{ path: '/produtos', query: { ModalidadeFiltro: item.id } }" @click="gaveta = false">{{ item.nome }}</RouterLink>
         <RouterLink to="/sobre" @click="gaveta = false">Sobre a Cria Lab</RouterLink>
         <RouterLink to="/contato" @click="gaveta = false">Ajuda / Contato</RouterLink>
         <RouterLink to="/conta" @click="gaveta = false">Minha conta</RouterLink>
@@ -79,17 +81,26 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
-import { RouterLink, useRoute } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useCarrinho } from "./carrinho";
 import { lerToken } from "./favoritos";
 import { requisitar } from "../../shared/http";
+import { conectado } from "../../shared/rede";
 
 interface Aviso {
   texto: string;
   href: string;
 }
 
+const LOGO = "/marca/logo-colorida.png";
+const MODALIDADES = [
+  { id: "pronta-entrega", nome: "Pronta Entrega" },
+  { id: "sob-demanda", nome: "Sob Demanda" },
+  { id: "personalizado", nome: "Personalizados" },
+];
 const rota = useRoute();
+const router = useRouter();
+const texto = ref("");
 const carrinho = useCarrinho();
 const aberto = ref(false);
 const contaAberta = ref(false);
@@ -109,6 +120,10 @@ const nomeConta = computed(() => {
 });
 
 const quantidadeCarrinho = computed(() => carrinho.itens.reduce((soma, item) => soma + item.quantidade, 0));
+
+async function buscar() {
+  await router.push({ path: "/busca", query: texto.value.trim() ? { q: texto.value.trim() } : {} });
+}
 
 function cabecalhos(): Record<string, string> {
   const token = lerToken();
@@ -198,11 +213,11 @@ watch(() => rota.fullPath, () => {
 <style scoped>
 .faixa {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
-  justify-content: flex-end;
   padding: 0.45rem 1rem;
-  background: #c65a12;
+  background: #b8500e;
   color: #fff;
 }
 
@@ -211,7 +226,7 @@ watch(() => rota.fullPath, () => {
 .conta > button,
 .aviso button,
 .cabeca button,
-nav a {
+.painel nav a {
   min-height: 44px;
 }
 
@@ -231,7 +246,6 @@ nav a {
 
 .hamburguer {
   display: none;
-  margin-right: auto;
   padding: 0.4rem 0.9rem;
 }
 
@@ -342,13 +356,13 @@ nav a {
   background: #e8772a;
 }
 
-nav {
+.painel nav {
   display: grid;
   align-content: start;
   overflow: auto;
 }
 
-nav a {
+.painel nav a {
   display: flex;
   align-items: center;
   padding: 0.35rem 0.2rem;
@@ -357,10 +371,90 @@ nav a {
   text-decoration: none;
 }
 
-@media (max-width: 720px) {
+.logo img {
+  display: block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.categorias {
+  display: flex;
+}
+
+.categorias a,
+.carrinho {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.categorias a:hover,
+.categorias a[aria-current],
+.carrinho:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.busca {
+  display: flex;
+  flex: 1 1 180px;
+  gap: 0.35rem;
+}
+
+.busca input {
+  box-sizing: border-box;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+}
+
+.busca button {
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: #1b2430;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sem-rede {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  background: #1b2430;
+  color: #fff;
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
   .hamburguer {
     display: inline-flex;
     align-items: center;
+  }
+
+  .categorias {
+    display: none;
+  }
+
+  .logo {
+    margin-right: auto;
+  }
+
+  .busca {
+    order: 1;
+    flex-basis: 100%;
   }
 }
 </style>

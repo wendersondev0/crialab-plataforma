@@ -62,7 +62,7 @@ watch(() => rota.fullPath, () => {
 .faixa { display: flex; align-items: center; gap: 0.75rem; min-height: 64px; }
 .marca img { display: block; height: 44px; padding: 4px; border-radius: 12px; background: #fff; box-sizing: border-box; }
 .selo { padding: 0.2rem 0.7rem; border-radius: 999px; background: #fff; color: #8a3a08; font-weight: 800; }
-.ver-loja { margin-left: auto; }
+.ver-loja { margin-left: auto; white-space: nowrap; }
 .topo a, .hamburguer { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font: inherit; font-weight: 700; text-decoration: none; }
 .menu { display: flex; flex-wrap: wrap; gap: 0.25rem; padding-bottom: 0.5rem; }
 .menu a { flex: none; padding: 0 0.8rem; border-radius: 999px; }
@@ -79,5 +79,6 @@ watch(() => rota.fullPath, () => {
 @media (max-width: 760px) {
   .menu { display: none; }
   .hamburguer { display: inline-flex; }
+  .faixa { flex-wrap: wrap; gap: 0.4rem 0.6rem; padding: 0.4rem 0; }
 }
 </style>

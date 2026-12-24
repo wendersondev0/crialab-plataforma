@@ -246,7 +246,11 @@ async function escolherFotos(evento: Event) {
       method: "POST",
       headers: { Authorization: `Bearer ${lerToken()}` },
       body: corpo,
-    });
+    }).catch(() => null);
+    if (!resposta) {
+      erros.value.push("Não foi possível enviar a foto. Confira a conexão e tente de novo.");
+      continue;
+    }
     if (!resposta.ok) {
       const json = (await resposta.json().catch(() => null)) as { erros?: string[] } | null;
       erros.value.push(json?.erros?.find((item) => item.trim()) || "Não foi possível enviar a foto.");
@@ -333,16 +337,16 @@ onMounted(() => {
 .miolo { width: min(1100px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: "Segoe UI", sans-serif; }
 .grade { display: grid; grid-template-columns: 1fr 280px; gap: 1rem; align-items: start; }
 .cartao { display: grid; gap: 0.8rem; padding: 1rem; border-radius: 18px; background: #fff; }
-.campos, .fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.7rem; }
+.campos, .fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 0.7rem; }
 .olho { margin: 0; color: #c65a12; font-weight: 800; }
 h1, h2 { margin: 0.15rem 0 0; }
 .intro { color: #5c6b7a; }
-label { display: grid; gap: 0.3rem; font-weight: 700; }
-input, select, textarea { min-height: 44px; padding: 0.45rem 0.7rem; border: 1px solid #eadfce; border-radius: 12px; font: inherit; }
+label { display: grid; min-width: 0; gap: 0.3rem; font-weight: 700; }
+input, select, textarea { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 0.45rem 0.7rem; border: 1px solid #eadfce; border-radius: 12px; font: inherit; }
 textarea { min-height: 120px; }
 .checks, .acoes, .selos, .topo { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 .checks label { display: flex; align-items: center; gap: 0.4rem; }
-.checks input { min-height: auto; }
+.checks input { width: auto; min-height: auto; }
 .bloco { display: grid; gap: 0.5rem; margin: 0.5rem 0; padding: 0.7rem; border-radius: 12px; background: #f7f4ee; }
 img, .sem-foto { width: 100%; height: 140px; object-fit: cover; border-radius: 12px; background: #f7f4ee; }
 .sem-foto { display: grid; place-items: center; color: #5c6b7a; }
@@ -352,5 +356,5 @@ img, .sem-foto { width: 100%; height: 140px; object-fit: cover; border-radius: 1
 .aviso, .erros { color: #9b2c2c; }
 .ok { color: #0f6e6e; font-weight: 800; }
 button:disabled { opacity: 0.7; }
-@media (max-width: 800px) { .grade { grid-template-columns: 1fr; } }
+@media (max-width: 800px) { .grade { grid-template-columns: minmax(0, 1fr); } }
 </style>

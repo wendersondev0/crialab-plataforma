@@ -36,7 +36,7 @@
 .adm-aviso { padding: 0.7rem 1rem; border-radius: 12px; background: #fbe9e7; color: #8f2a1c; list-style: none; }
 .adm-ok { padding: 0.7rem 1rem; border-radius: 12px; background: #e7f4ee; color: #14573a; }
 .adm-vazio { padding: 1.5rem; border: 1px dashed #cbbda6; border-radius: 14px; text-align: center; color: #566473; }
-.adm-tabela { overflow-x: auto; }
+.adm-tabela { position: relative; overflow-x: auto; }
 .adm-tabela table { width: 100%; border-collapse: collapse; background: #fff; }
 .adm-tabela th, .adm-tabela td { padding: 0.55rem 0.6rem; border-bottom: 1px solid #eadfce; text-align: left; }
 .adm-tabela .valor { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -47,3 +47,4 @@
 .adm-saldo button { min-width: 44px; padding: 0; }
 .adm summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 800; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.adm-kpis strong { white-space: nowrap; }

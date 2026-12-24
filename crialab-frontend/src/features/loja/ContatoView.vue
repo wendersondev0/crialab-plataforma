@@ -1,10 +1,5 @@
 <template>
   <div class="loja">
-    <header class="topo">
-      <RouterLink class="marca" to="/">Cria Lab DM</RouterLink>
-      <p class="atalho">Contato</p>
-    </header>
-
     <main class="miolo">
       <h1>Contato</h1>
       <p class="intro">Manda uma mensagem para a oficina. Se for mais rápido, chama no WhatsApp.</p>
@@ -81,7 +76,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { RouterLink } from "vue-router";
 import Button from "primevue/button";
 import Message from "primevue/message";
 import { lerToken } from "./favoritos";
@@ -182,25 +176,7 @@ void carregar();
   font-family: "Segoe UI", sans-serif;
 }
 
-.topo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 1rem;
-  background: #e8772a;
-  color: #fff;
-}
-
 .marca,
-.atalho {
-  margin: 0;
-  color: #fff;
-  font-weight: 800;
-  text-decoration: none;
-}
-
 .miolo {
   width: min(1120px, calc(100% - 2rem));
   margin: 0 auto;

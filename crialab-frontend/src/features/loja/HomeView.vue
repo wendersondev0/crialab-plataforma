@@ -1,17 +1,5 @@
 <template>
   <div class="loja">
-    <header class="topo">
-      <p class="marca">{{ home?.identidade.nome ?? "Cria Lab DM" }}</p>
-      <RouterLink class="atalho" to="/busca">Busca</RouterLink>
-      <nav v-if="home" class="redes" aria-label="Redes">
-        <a v-if="home.identidade.whatsapp" :href="home.identidade.whatsapp" target="_blank" rel="noopener">WhatsApp</a>
-        <a v-if="home.identidade.instagram" :href="home.identidade.instagram" target="_blank" rel="noopener">Instagram</a>
-        <a v-if="home.identidade.tiktok" :href="home.identidade.tiktok" target="_blank" rel="noopener">TikTok</a>
-        <a v-if="home.identidade.youtube" :href="home.identidade.youtube" target="_blank" rel="noopener">YouTube</a>
-        <a v-if="home.identidade.shopee" :href="home.identidade.shopee" target="_blank" rel="noopener">Shopee</a>
-      </nav>
-    </header>
-
     <main class="miolo">
       <p v-if="carregando" class="aviso">Carregando a loja...</p>
       <Message v-else-if="erro" severity="error" :closable="false">
@@ -183,39 +171,6 @@ onMounted(carregar);
   color: #1b2430;
   background: #f7f4ee;
   font-family: "Segoe UI", sans-serif;
-}
-
-.topo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 1rem;
-  background: #e8772a;
-  color: #fff;
-}
-
-.marca {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 800;
-}
-
-.atalho {
-  color: #fff;
-  font-weight: 800;
-}
-
-.redes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.redes a {
-  color: #fff;
-  font-weight: 700;
 }
 
 .miolo {

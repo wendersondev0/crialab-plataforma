@@ -1,9 +1,5 @@
 <template>
   <div class="loja">
-    <header class="topo">
-      <RouterLink class="marca" to="/">Cria Lab DM</RouterLink>
-      <p class="atalho">Privacidade</p>
-    </header>
     <main class="miolo">
       <h1>Política de privacidade</h1>
       <p>A Cria Lab DM, CNPJ 68.914.190/0001-96, usa seus dados para vender, produzir e entregar suas peças. Esta página explica o que guardamos e o que você pode pedir.</p>
@@ -34,25 +30,7 @@ import { RouterLink } from "vue-router";
   font-family: "Segoe UI", sans-serif;
 }
 
-.topo {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 1rem;
-  background: #e8772a;
-  color: #fff;
-}
-
 .marca,
-.atalho {
-  margin: 0;
-  color: #fff;
-  font-weight: 800;
-  text-decoration: none;
-}
-
 .miolo {
   width: min(1120px, calc(100% - 2rem));
   margin: 0 auto;
