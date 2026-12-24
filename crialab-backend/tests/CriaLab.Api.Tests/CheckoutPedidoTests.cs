@@ -20,7 +20,7 @@ public class CheckoutPedidoTests : IClassFixture<WebApplicationFactory<Program>>
             builder.UseSetting("Seed:Executar", "true");
             builder.UseSetting(
                 "ConnectionStrings:DefaultConnection",
-                "Host=localhost;Port=5432;Database=crialab_api;Username=postgres;Password=@123Mudar");
+                BancoDeTeste.Conexao);
         });
     }
 
@@ -220,6 +220,8 @@ public class CheckoutPedidoTests : IClassFixture<WebApplicationFactory<Program>>
         var pedido = await db.Pedidos.Include(x => x.Itens).Include(x => x.Os).FirstOrDefaultAsync(x => x.Id == id);
         if (pedido is null)
             return;
+        foreach (var item in pedido.Itens.Where(x => x.EstoqueBaixado))
+            await db.Produtos.Where(x => x.Id == item.ProdutoId).ExecuteUpdateAsync(x => x.SetProperty(p => p.Estoque, p => p.Estoque + item.Quantidade));
         db.Pedidos.Remove(pedido);
         await db.SaveChangesAsync();
     }

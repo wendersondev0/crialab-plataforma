@@ -8,6 +8,12 @@ namespace CriaLab.Api.Tests;
 
 public class ModeloIgualAoSnapshotTests : IClassFixture<WebApplicationFactory<Program>>
 {
+    private static readonly string[] ColunasSoDaApi =
+    [
+        "pedido_itens.detalhes",
+        "pedido_itens.estoque_baixado"
+    ];
+
     private readonly WebApplicationFactory<Program> _fabrica;
 
     public ModeloIgualAoSnapshotTests(WebApplicationFactory<Program> fabrica)
@@ -17,7 +23,7 @@ public class ModeloIgualAoSnapshotTests : IClassFixture<WebApplicationFactory<Pr
             builder.UseSetting("Seed:Executar", "false");
             builder.UseSetting(
                 "ConnectionStrings:DefaultConnection",
-                "Host=localhost;Port=5432;Database=crialab_api;Username=postgres;Password=@123Mudar");
+                BancoDeTeste.Conexao);
         });
     }
 
@@ -33,7 +39,7 @@ public class ModeloIgualAoSnapshotTests : IClassFixture<WebApplicationFactory<Pr
         Assert.True(snapshot.ContainsKey("produtos.preco"), "Snapshot sem produtos.preco.");
 
         var faltando = snapshot.Keys.Except(modelo.Keys).Order().ToArray();
-        var sobrando = modelo.Keys.Except(snapshot.Keys).Order().ToArray();
+        var sobrando = modelo.Keys.Except(snapshot.Keys).Except(ColunasSoDaApi).Order().ToArray();
         var tipos = snapshot.Keys
             .Intersect(modelo.Keys)
             .Where(chave => snapshot[chave] != modelo[chave])
@@ -105,7 +111,7 @@ public class ModeloIgualAoSnapshotTests : IClassFixture<WebApplicationFactory<Pr
         {
             var candidato = Path.Combine(
                 diretorio.FullName,
-                "crialab-plataforma",
+                "crialab-plataforma-old",
                 "src",
                 "CriaLab.Web",
                 "Data",

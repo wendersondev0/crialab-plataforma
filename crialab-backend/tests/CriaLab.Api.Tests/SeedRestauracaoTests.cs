@@ -18,7 +18,8 @@ public class SeedRestauracaoTests
             builder.UseSetting("Seed:Executar", "false");
             builder.UseSetting(
                 "ConnectionStrings:DefaultConnection",
-                "Host=localhost;Port=5432;Database=crialab_api;Username=postgres;Password=@123Mudar");
+                BancoDeTeste.Conexao);
+            builder.UseSetting("Jwt:Chave", new string('x', 32));
             builder.UseEnvironment(Environments.Production);
         });
 
@@ -52,7 +53,7 @@ public class SeedRestauracaoTests
             builder.UseSetting("Seed:Executar", "false");
             builder.UseSetting(
                 "ConnectionStrings:DefaultConnection",
-                "Host=localhost;Port=5432;Database=crialab_api;Username=postgres;Password=@123Mudar");
+                BancoDeTeste.Conexao);
             builder.UseEnvironment(Environments.Development);
         });
 

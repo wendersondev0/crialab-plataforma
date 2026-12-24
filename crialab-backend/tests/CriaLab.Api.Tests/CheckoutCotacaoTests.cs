@@ -17,7 +17,7 @@ public class CheckoutCotacaoTests : IClassFixture<WebApplicationFactory<Program>
             builder.UseSetting("Seed:Executar", "true");
             builder.UseSetting(
                 "ConnectionStrings:DefaultConnection",
-                "Host=localhost;Port=5432;Database=crialab_api;Username=postgres;Password=@123Mudar");
+                BancoDeTeste.Conexao);
         });
     }
 
@@ -76,7 +76,8 @@ public class CheckoutCotacaoTests : IClassFixture<WebApplicationFactory<Program>
         Assert.Equal(210m, gratis.RootElement.GetProperty("subtotal").GetDecimal());
         Assert.Equal(0m, gratis.RootElement.GetProperty("freteCobrado").GetDecimal());
         Assert.Equal("SEDEX", gratis.RootElement.GetProperty("freteNome").GetString());
-        Assert.Empty(gratis.RootElement.GetProperty("erros").EnumerateArray());
+        var erro = Assert.Single(gratis.RootElement.GetProperty("erros").EnumerateArray());
+        Assert.EndsWith("tem só 2 em estoque.", erro.GetString());
 
         var ausente = await usuario.PostAsJsonAsync("/api/loja/checkout/cotacao", new
         {

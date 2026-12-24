@@ -20,10 +20,10 @@ public class ResponderOrcamentoAdminTests
     {
         await using var fabrica = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
-            builder.UseSetting("Seed:Executar", "false");
+            builder.UseSetting("Seed:Executar", "true");
             builder.UseSetting(
                 "ConnectionStrings:DefaultConnection",
-                "Host=localhost;Port=5432;Database=crialab_api;Username=postgres;Password=@123Mudar");
+                BancoDeTeste.Conexao);
             builder.UseEnvironment(Environments.Development);
         });
         var admin = fabrica.CreateClient();

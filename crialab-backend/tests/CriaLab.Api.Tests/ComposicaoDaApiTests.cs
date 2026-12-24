@@ -24,7 +24,7 @@ public class ComposicaoDaApiTests : IClassFixture<WebApplicationFactory<Program>
             builder.UseSetting("Seed:Executar", "false");
             builder.UseSetting(
                 "ConnectionStrings:DefaultConnection",
-                "Host=localhost;Port=5432;Database=crialab_api;Username=postgres;Password=@123Mudar");
+                BancoDeTeste.Conexao);
         });
     }
 
