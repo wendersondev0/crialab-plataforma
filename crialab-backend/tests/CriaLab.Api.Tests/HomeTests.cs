@@ -44,7 +44,7 @@ public class HomeTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.All(destaques, d => Assert.False(string.IsNullOrWhiteSpace(d.GetProperty("titulo").GetString())));
 
         var autores = raiz.GetProperty("depoimentos").EnumerateArray().Select(x => x.GetProperty("autor").GetString()).ToList();
-        Assert.Contains("Mileni", autores);
+        Assert.Contains("Ana (exemplo)", autores);
         Assert.DoesNotContain("Oficina vizinha", autores);
 
         var parceiros = raiz.GetProperty("parceiros").EnumerateArray().Select(x => x.GetProperty("nome").GetString()).ToList();

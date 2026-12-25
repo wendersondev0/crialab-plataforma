@@ -278,7 +278,9 @@ public static class DbSeeder
     private static void SeedMarketing(ContextoAplicacao context)
     {
         context.Depoimentos.AddRange(
-            new Depoimento { Id = "dep-1", Autor = "Mileni", Texto = "Os moldes chegaram no tamanho que a gente combinou.", PodeAparecer = true },
+            new Depoimento { Id = "dep-1", Autor = "Ana (exemplo)", Texto = "A peça chegou bem embalada e no tamanho que a gente combinou.", PodeAparecer = true },
+            new Depoimento { Id = "dep-3", Autor = "Carlos (exemplo)", Texto = "Mandei a ideia por mensagem e recebi a peça pronta para usar. O acabamento ficou ótimo.", PodeAparecer = true },
+            new Depoimento { Id = "dep-4", Autor = "Júlia (exemplo)", Texto = "Pedi com o nome do meu filho e ficou igual ao que eu imaginei. Já quero outra.", PodeAparecer = true },
             new Depoimento { Id = "dep-2", Autor = "Oficina vizinha", Texto = "Texto guardado, ainda sem publicação.", PodeAparecer = false });
 
         context.Parceiros.AddRange(
