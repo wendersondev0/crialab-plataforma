@@ -980,7 +980,7 @@ public static class DbSeeder
     {
         context.ContasFinanceiras.AddRange(
             new ContaFinanceira { Id = "conta-1", Tipo = "pagar", Descricao = "Energia / mensalidade máquinas (out/2026)", Valor = 90, Vencimento = DateOnly.Parse("2026-10-28") },
-            new ContaFinanceira { Id = "conta-2", Tipo = "receber", Descricao = "Mileni — saldo moldes", Valor = 150, Vencimento = DateOnly.Parse("2026-10-22") },
+            new ContaFinanceira { Id = "conta-2", Tipo = "receber", Descricao = "Cliente — saldo moldes", Valor = 150, Vencimento = DateOnly.Parse("2026-10-22") },
             new ContaFinanceira { Id = "conta-3", Tipo = "receber", Descricao = "Edu — caminhão (parcial)", Valor = 120, Vencimento = DateOnly.Parse("2026-10-30"), Baixada = false },
             new ContaFinanceira { Id = "conta-4", Tipo = "pagar", Descricao = "Filamento PETG pedido aberto", Valor = 198.91m, Vencimento = DateOnly.Parse("2026-10-18"), Baixada = true });
 
@@ -991,7 +991,7 @@ public static class DbSeeder
         {
             context.LancamentosFinanceiros.AddRange(
                 new LancamentoFinanceiro { Id = "lan-0001", Data = DateOnly.Parse("2026-09-02"), Competencia = "2026-09", Descricao = "Magno Carimbo de Biscoito com cortador", Categoria = "receita", Quantidade = 1, Valor = 15, Origem = "planilha" },
-                new LancamentoFinanceiro { Id = "lan-0002", Data = DateOnly.Parse("2026-09-10"), Competencia = "2026-09", Descricao = "Mileni Parte dos Moldes", Categoria = "receita", Quantidade = 1, Valor = 150, Origem = "planilha" });
+                new LancamentoFinanceiro { Id = "lan-0002", Data = DateOnly.Parse("2026-09-10"), Competencia = "2026-09", Descricao = "Cliente Parte dos Moldes", Categoria = "receita", Quantidade = 1, Valor = 150, Origem = "planilha" });
         }
 
         var energia = PlanilhaSeedLoader.CarregarEnergia();
