@@ -5,7 +5,7 @@ export const TITULOS: Record<string, string> = {
   produtos: "Produtos",
   produto: "Produto",
   carrinho: "Carrinho",
-  checkout: "Checkout",
+  checkout: "Finalizar pedido",
   recibo: "Recibo",
   contato: "Contato",
   sobre: "Sobre",

@@ -29,7 +29,7 @@ import { RouterLink, RouterView, useRoute } from "vue-router";
 
 interface ItemMenu { nome: string; para: string; tambem?: string[] }
 
-const LOGO = "/marca/logo-colorida.png";
+const LOGO = "/loja/logo.webp";
 const MENU: ItemMenu[] = [
   { nome: "Painel", para: "/admin" },
   { nome: "Produtos", para: "/admin/produtos" },
@@ -57,7 +57,7 @@ watch(() => rota.fullPath, () => {
 </script>
 
 <style scoped>
-.topo { position: sticky; top: 0; z-index: 20; background: #b8500e; color: #fff; font-family: "Segoe UI", sans-serif; }
+.topo { position: sticky; top: 0; z-index: 20; background: #b8500e; color: #fff; font-family: var(--fonte); }
 .faixa, .menu { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
 .faixa { display: flex; align-items: center; gap: 0.75rem; min-height: 64px; }
 .marca img { display: block; height: 44px; padding: 4px; border-radius: 12px; background: #fff; box-sizing: border-box; }
@@ -68,7 +68,7 @@ watch(() => rota.fullPath, () => {
 .menu a { flex: none; padding: 0 0.8rem; border-radius: 999px; }
 .menu a.ativo { background: #fff; color: #8a3a08; }
 .hamburguer { display: none; padding: 0 0.8rem; border: 1px solid #fff; border-radius: 999px; background: transparent; cursor: pointer; }
-.gaveta { position: fixed; inset: 0; z-index: 30; font-family: "Segoe UI", sans-serif; }
+.gaveta { position: fixed; inset: 0; z-index: 30; font-family: var(--fonte); }
 .fundo { position: absolute; inset: 0; width: 100%; border: 0; background: rgb(0 0 0 / 45%); }
 .gaveta aside { position: relative; width: min(300px, 85vw); height: 100%; padding: 1rem; overflow-y: auto; background: #fff; box-sizing: border-box; }
 .gaveta aside a { display: flex; align-items: center; min-height: 44px; padding: 0 0.8rem; border-radius: 12px; color: #1b2430; font-weight: 700; text-decoration: none; }

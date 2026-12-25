@@ -1,87 +1,92 @@
 <template>
-  <div class="faixa">
-    <button class="hamburguer" type="button" aria-label="Abrir menu" :aria-expanded="gaveta" aria-controls="menu-gaveta" @click="gaveta = true">
-      Menu
-    </button>
-    <RouterLink class="logo" to="/"><img :src="LOGO" alt="Cria Lab DM" width="104" height="44" /></RouterLink>
-    <nav class="categorias" aria-label="Produtos">
-      <RouterLink v-for="item in MODALIDADES" :key="item.id" :to="{ path: '/produtos', query: { ModalidadeFiltro: item.id } }" :aria-current="rota.query.ModalidadeFiltro === item.id ? 'page' : undefined">{{ item.nome }}</RouterLink>
-    </nav>
-    <form class="busca" role="search" @submit.prevent="buscar">
-      <input v-model="texto" type="search" aria-label="Buscar peças" placeholder="Buscar peças" />
-      <button>Buscar</button>
-    </form>
-    <RouterLink class="carrinho" to="/carrinho">Carrinho<span v-if="quantidadeCarrinho" class="selo">{{ quantidadeCarrinho }}</span></RouterLink>
-    <div class="notificacoes">
-      <button type="button" aria-label="Notificações" :aria-expanded="aberto" aria-haspopup="true" @click="alternar">
-        Notificações
-        <span v-if="itens.length" class="selo">{{ itens.length }}</span>
+  <header class="topo">
+    <div class="faixa">
+      <button class="acao hamburguer" type="button" aria-label="Abrir menu" :aria-expanded="gaveta" aria-controls="menu-gaveta" @click="gaveta = true">
+        <MenuIcone :size="24" aria-hidden="true" />
       </button>
-      <div v-if="aberto" class="popup" role="menu">
-        <p v-if="carregando">Carregando as notificações...</p>
-        <p v-else-if="erro" class="aviso" role="alert">
-          {{ erro }}
-          <button type="button" @click="carregar">Tentar de novo</button>
-        </p>
-        <p v-else-if="!itens.length" class="vazio">Nenhuma notificação.</p>
-        <template v-else>
-          <RouterLink v-for="(item, indice) in itens" :key="indice" :to="item.href" @click="aberto = false">{{ item.texto }}</RouterLink>
-        </template>
-      </div>
-    </div>
-    <div class="conta">
-      <button type="button" :aria-label="nomeConta" :aria-expanded="contaAberta" aria-haspopup="true" @click="alternarConta">
-        {{ nomeConta }}
-      </button>
-      <div v-if="contaAberta" class="popup" role="menu">
-        <template v-if="entrou">
-          <RouterLink to="/conta" @click="contaAberta = false">Minha conta</RouterLink>
-          <RouterLink to="/conta/pedidos" @click="contaAberta = false">Meus pedidos</RouterLink>
-          <RouterLink to="/conta/favoritos" @click="contaAberta = false">Favoritos</RouterLink>
-          <RouterLink to="/conta/orcamentos" @click="contaAberta = false">Orçamentos</RouterLink>
-          <RouterLink to="/conta/perguntas" @click="contaAberta = false">Perguntas</RouterLink>
-          <RouterLink v-if="administrador" to="/admin" @click="contaAberta = false">Administração</RouterLink>
-          <RouterLink to="/conta/sair" @click="contaAberta = false">Sair</RouterLink>
-        </template>
-        <template v-else>
-          <RouterLink to="/conta/entrar" @click="contaAberta = false">Entrar</RouterLink>
-          <RouterLink to="/conta/cadastrar" @click="contaAberta = false">Criar conta</RouterLink>
-        </template>
-      </div>
-    </div>
-  </div>
-  <p v-if="!conectado" class="sem-rede" role="status">Sem conexão com a loja. Os menus e o carrinho continuam, mas preços e pedidos precisam de rede.</p>
-
-  <div v-if="gaveta" id="menu-gaveta" class="gaveta">
-    <button class="fundo" type="button" aria-label="Fechar menu" @click="gaveta = false"></button>
-    <aside class="painel" role="dialog" aria-modal="true" aria-label="Menu da loja">
-      <div class="cabeca">
-        <strong>Menu</strong>
-        <button type="button" aria-label="Fechar menu" @click="gaveta = false">Fechar</button>
-      </div>
-      <nav>
-        <RouterLink to="/" @click="gaveta = false">Início</RouterLink>
-        <RouterLink v-for="item in MODALIDADES" :key="item.id" :to="{ path: '/produtos', query: { ModalidadeFiltro: item.id } }" @click="gaveta = false">{{ item.nome }}</RouterLink>
-        <RouterLink to="/sobre" @click="gaveta = false">Sobre a Cria Lab</RouterLink>
-        <RouterLink to="/contato" @click="gaveta = false">Ajuda / Contato</RouterLink>
-        <RouterLink to="/conta" @click="gaveta = false">Minha conta</RouterLink>
-        <RouterLink to="/conta/pedidos" @click="gaveta = false">Meus pedidos</RouterLink>
-        <RouterLink to="/conta/favoritos" @click="gaveta = false">Favoritos</RouterLink>
-        <RouterLink to="/conta/orcamentos" @click="gaveta = false">Orçamentos</RouterLink>
-        <RouterLink to="/conta/perguntas" @click="gaveta = false">Perguntas</RouterLink>
-        <RouterLink to="/carrinho" @click="gaveta = false">
-          Carrinho
-          <span v-if="quantidadeCarrinho" class="selo">{{ quantidadeCarrinho }}</span>
-        </RouterLink>
-        <RouterLink v-if="administrador" to="/admin" @click="gaveta = false">Administração</RouterLink>
+      <RouterLink class="logo" to="/"><img src="/loja/logo.webp" alt="Cria Lab DM, página inicial" width="121" height="40" /></RouterLink>
+      <nav class="categorias" aria-label="Produtos">
+        <RouterLink v-for="item in MODALIDADES" :key="item.id" :to="{ path: '/produtos', query: { ModalidadeFiltro: item.id } }" :aria-current="rota.query.ModalidadeFiltro === item.id ? 'page' : undefined">{{ item.nome }}</RouterLink>
       </nav>
-    </aside>
-  </div>
+      <form class="busca" role="search" @submit.prevent="buscar">
+        <input v-model="texto" type="search" aria-label="Buscar peças" placeholder="O que você procura?" />
+        <button aria-label="Buscar"><Search :size="20" aria-hidden="true" /></button>
+      </form>
+      <div ref="menus" class="acoes">
+        <div v-if="entrou" class="menu notificacoes">
+          <button class="acao" type="button" aria-label="Notificações" :aria-expanded="aberto" @click="alternar">
+            <Bell :size="22" aria-hidden="true" />
+            <span v-if="itens.length" class="selo">{{ itens.length }}</span>
+          </button>
+          <div v-if="aberto" class="popup">
+            <strong>Notificações</strong>
+            <p v-if="carregando" class="discreto">Carregando as notificações...</p>
+            <AvisoErro v-else-if="erro" :texto="erro" @tentar="carregar" />
+            <p v-else-if="!itens.length" class="discreto">Tudo em dia por aqui.</p>
+            <template v-else>
+              <RouterLink v-for="(item, indice) in itens" :key="indice" :to="item.href" @click="aberto = false">{{ item.texto }}</RouterLink>
+            </template>
+          </div>
+        </div>
+        <div class="menu conta">
+          <button class="acao" type="button" :aria-label="entrou ? `Conta de ${nomeConta}` : 'Entrar ou criar conta'" :aria-expanded="contaAberta" @click="alternarConta">
+            <UserRound :size="22" aria-hidden="true" />
+            <span class="nome">{{ entrou ? nomeConta : "Entrar" }}</span>
+          </button>
+          <div v-if="contaAberta" class="popup">
+            <template v-if="entrou">
+              <RouterLink v-for="item in CONTA" :key="item.para" :to="item.para" @click="contaAberta = false">{{ item.nome }}</RouterLink>
+              <RouterLink v-if="administrador" to="/admin" @click="contaAberta = false">Administração</RouterLink>
+              <RouterLink class="separado" to="/conta/sair" @click="contaAberta = false">Sair</RouterLink>
+            </template>
+            <template v-else>
+              <RouterLink class="botao" to="/conta/entrar" @click="contaAberta = false">Entrar</RouterLink>
+              <RouterLink class="botao-linha" to="/conta/cadastrar" @click="contaAberta = false">Criar conta</RouterLink>
+            </template>
+          </div>
+        </div>
+        <RouterLink class="acao" to="/carrinho" :aria-label="rotuloCarrinho">
+          <ShoppingCart :size="22" aria-hidden="true" />
+          <span v-if="quantidadeCarrinho" class="selo">{{ quantidadeCarrinho }}</span>
+          <span class="nome">Carrinho</span>
+        </RouterLink>
+      </div>
+    </div>
+    <p v-if="!conectado" class="sem-rede" role="status">Sem conexão com a loja. Os menus e o carrinho continuam, mas preços e pedidos precisam de rede.</p>
+  </header>
+
+  <dialog id="menu-gaveta" ref="dialogo" class="gaveta" aria-label="Menu da loja" @close="gaveta = false" @click.self="gaveta = false">
+    <div class="painel">
+      <div class="cabeca">
+        <img src="/loja/logo.webp" alt="" width="121" height="40" />
+        <button class="acao" type="button" aria-label="Fechar menu" @click="gaveta = false"><X :size="24" aria-hidden="true" /></button>
+      </div>
+      <nav aria-label="Loja">
+        <RouterLink to="/">Início</RouterLink>
+        <RouterLink v-for="item in MODALIDADES" :key="item.id" :to="{ path: '/produtos', query: { ModalidadeFiltro: item.id } }">{{ item.nome }}</RouterLink>
+        <RouterLink to="/sobre">Sobre a Cria Lab</RouterLink>
+        <RouterLink to="/contato">Ajuda e contato</RouterLink>
+      </nav>
+      <nav aria-label="Minha conta">
+        <template v-if="entrou">
+          <RouterLink v-for="item in CONTA" :key="item.para" :to="item.para">{{ item.nome }}</RouterLink>
+          <RouterLink v-if="administrador" to="/admin">Administração</RouterLink>
+          <RouterLink to="/conta/sair">Sair</RouterLink>
+        </template>
+        <template v-else>
+          <RouterLink to="/conta/entrar">Entrar</RouterLink>
+          <RouterLink to="/conta/cadastrar">Criar conta</RouterLink>
+        </template>
+      </nav>
+    </div>
+  </dialog>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
+import { Bell, Menu as MenuIcone, Search, ShoppingCart, UserRound, X } from "@lucide/vue";
+import AvisoErro from "./AvisoErro.vue";
 import { useCarrinho } from "./carrinho";
 import { lerToken } from "./favoritos";
 import { requisitar } from "../../shared/http";
@@ -92,11 +97,17 @@ interface Aviso {
   href: string;
 }
 
-const LOGO = "/marca/logo-colorida.png";
 const MODALIDADES = [
   { id: "pronta-entrega", nome: "Pronta Entrega" },
   { id: "sob-demanda", nome: "Sob Demanda" },
   { id: "personalizado", nome: "Personalizados" },
+];
+const CONTA = [
+  { nome: "Meus pedidos", para: "/conta/pedidos" },
+  { nome: "Orçamentos", para: "/conta/orcamentos" },
+  { nome: "Favoritos", para: "/conta/favoritos" },
+  { nome: "Perguntas", para: "/conta/perguntas" },
+  { nome: "Meus dados", para: "/conta" },
 ];
 const rota = useRoute();
 const router = useRouter();
@@ -105,6 +116,8 @@ const carrinho = useCarrinho();
 const aberto = ref(false);
 const contaAberta = ref(false);
 const gaveta = ref(false);
+const dialogo = ref<HTMLDialogElement | null>(null);
+const menus = ref<HTMLElement | null>(null);
 const carregando = ref(false);
 const erro = ref("");
 const itens = ref<Aviso[]>([]);
@@ -120,6 +133,10 @@ const nomeConta = computed(() => {
 });
 
 const quantidadeCarrinho = computed(() => carrinho.itens.reduce((soma, item) => soma + item.quantidade, 0));
+const rotuloCarrinho = computed(() => {
+  if (!quantidadeCarrinho.value) return "Carrinho vazio";
+  return `Carrinho com ${quantidadeCarrinho.value} ${quantidadeCarrinho.value === 1 ? "item" : "itens"}`;
+});
 
 async function buscar() {
   await router.push({ path: "/busca", query: texto.value.trim() ? { q: texto.value.trim() } : {} });
@@ -183,23 +200,40 @@ function tecla(evento: KeyboardEvent) {
   if (evento.key !== "Escape") return;
   aberto.value = false;
   contaAberta.value = false;
-  gaveta.value = false;
+}
+
+function cliqueFora(evento: MouseEvent) {
+  if (evento.target instanceof Node && menus.value?.contains(evento.target)) return;
+  aberto.value = false;
+  contaAberta.value = false;
 }
 
 function contaAtualizada() {
   void saberConta();
+  if (lerToken()) void carregar();
 }
 
 onMounted(() => {
   window.addEventListener("keydown", tecla);
+  document.addEventListener("click", cliqueFora);
   window.addEventListener("crialab-conta-atualizada", contaAtualizada);
-  void carregar();
-  void saberConta();
+  contaAtualizada();
 });
 
 onUnmounted(() => {
   window.removeEventListener("keydown", tecla);
+  document.removeEventListener("click", cliqueFora);
   window.removeEventListener("crialab-conta-atualizada", contaAtualizada);
+});
+
+watch(gaveta, (abrir) => {
+  if (abrir) dialogo.value?.showModal();
+  else dialogo.value?.close();
+});
+
+watch(entrou, (dentro) => {
+  if (dentro) void carregar();
+  else itens.value = [];
 });
 
 watch(() => rota.fullPath, () => {
@@ -211,250 +245,282 @@ watch(() => rota.fullPath, () => {
 </script>
 
 <style scoped>
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--linha);
+  background: #fff;
+}
+
 .faixa {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.5rem 0.25rem;
   align-items: center;
-  padding: 0.45rem 1rem;
-  background: #b8500e;
-  color: #fff;
+  width: min(1200px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 0.6rem 0;
 }
 
-.hamburguer,
-.notificacoes > button,
-.conta > button,
-.aviso button,
-.cabeca button,
-.painel nav a {
+.logo {
+  display: block;
+  margin-right: auto;
+}
+
+.logo img,
+.cabeca img {
+  display: block;
+  width: 121px;
+  height: 40px;
+}
+
+.acao {
+  position: relative;
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
-}
-
-.hamburguer,
-.notificacoes > button,
-.conta > button,
-.aviso button,
-.cabeca button {
+  padding: 0 0.6rem;
   border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  border-radius: var(--raio-campo);
+  background: transparent;
+  color: var(--tinta);
   font: inherit;
-  font-weight: 800;
+  font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.hamburguer {
+.acao:hover,
+.categorias a:hover {
+  background: var(--fundo-suave);
+}
+
+.acoes {
+  display: flex;
+}
+
+.nome,
+.categorias {
   display: none;
-  padding: 0.4rem 0.9rem;
 }
 
-.notificacoes,
-.conta {
-  position: relative;
-}
-
-.notificacoes > button,
-.conta > button,
-.cabeca button {
-  padding: 0.4rem 0.9rem;
+.selo + .nome {
+  margin-left: 0.45rem;
 }
 
 .selo {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  display: grid;
+  place-items: center;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--acao);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.categorias a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 1.4rem;
-  margin-left: 0.35rem;
-  padding: 0 0.35rem;
-  border-radius: 999px;
-  background: #fff;
-  color: #c65a12;
-  font-size: 0.85rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: var(--raio-campo);
+  color: var(--tinta);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.categorias a[aria-current] {
+  background: var(--laranja-claro);
+  color: #8a3606;
+}
+
+.busca {
+  position: relative;
+  flex: 1 0 100%;
+  order: 1;
+}
+
+.busca input {
+  min-height: 46px;
+  padding: 0 3.2rem 0 1rem;
+  border-color: transparent;
+  background: #eef1f4;
+}
+
+.busca button {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--raio-campo);
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.menu {
+  position: relative;
 }
 
 .popup {
   position: absolute;
-  top: calc(100% + 0.4rem);
+  top: calc(100% + 0.5rem);
   right: 0;
   z-index: 30;
   display: grid;
-  gap: 0.35rem;
-  width: min(320px, calc(100vw - 2rem));
+  gap: 0.25rem;
+  width: 260px;
   padding: 0.75rem;
-  border-radius: 16px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
   background: #fff;
-  color: #1b2430;
-  box-shadow: 0 12px 32px rgba(27, 36, 48, 0.18);
+  box-shadow: var(--sombra);
 }
 
-.popup a,
-.vazio,
-.aviso {
-  margin: 0;
+.notificacoes .popup {
+  right: -56px;
+  width: min(320px, calc(100vw - 2rem));
 }
 
-.popup a {
-  display: block;
-  padding: 0.55rem 0.4rem;
-  border-radius: 10px;
-  color: inherit;
-  font-weight: 700;
+.popup > strong {
+  padding: 0.25rem 0.6rem;
+}
+
+.popup p {
+  padding: 0.25rem 0.6rem 0.5rem;
+}
+
+.popup a:not(.botao, .botao-linha),
+.painel nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  color: var(--tinta);
+  font-weight: 550;
+  line-height: 1.35;
   text-decoration: none;
 }
 
-.popup a:hover {
-  background: #f7f4ee;
+.popup a:not(.botao, .botao-linha):hover,
+.painel nav a:hover {
+  background: var(--fundo-suave);
 }
 
-.aviso {
-  color: #9b2c2c;
+.popup .separado {
+  margin-top: 0.25rem;
+  color: var(--tinta-suave) !important;
 }
 
-.aviso button {
-  margin-top: 0.4rem;
-  background: #e8772a;
+.sem-rede {
+  padding: 0.6rem 1rem;
+  background: var(--tinta);
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
 }
 
 .gaveta {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
+  width: min(320px, 88vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: var(--tinta);
 }
 
-.fundo {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  background: rgba(27, 36, 48, 0.48);
-  cursor: pointer;
+.gaveta[open] {
+  animation: entrar 0.32s var(--saida);
+}
+
+.gaveta::backdrop {
+  background: rgb(27 36 48 / 50%);
 }
 
 .painel {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  width: min(320px, 88vw);
-  height: 100%;
-  padding: 0.75rem 0.9rem 1.5rem;
-  background: #fff;
-  color: #1b2430;
+  min-height: 100%;
+  padding: 0.75rem 1rem 2rem;
 }
 
 .cabeca {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #eadfce;
-}
-
-.cabeca button {
-  background: #e8772a;
 }
 
 .painel nav {
   display: grid;
-  align-content: start;
-  overflow: auto;
+  padding: 0.75rem 0;
 }
 
-.painel nav a {
-  display: flex;
-  align-items: center;
-  padding: 0.35rem 0.2rem;
-  color: inherit;
-  font-weight: 700;
-  text-decoration: none;
+.painel nav + nav {
+  border-top: 1px solid var(--linha);
 }
 
-.logo img {
-  display: block;
-  padding: 0.2rem 0.5rem;
-  border-radius: 12px;
-  background: #fff;
-  object-fit: contain;
+.painel nav a.router-link-exact-active {
+  color: var(--acao);
 }
 
-.categorias {
-  display: flex;
-}
-
-.categorias a,
-.carrinho {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 0.7rem;
-  border-radius: 999px;
-  color: #fff;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.categorias a:hover,
-.categorias a[aria-current],
-.carrinho:hover {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.busca {
-  display: flex;
-  flex: 1 1 180px;
-  gap: 0.35rem;
-}
-
-.busca input {
-  box-sizing: border-box;
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 0.9rem;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-}
-
-.busca button {
-  min-height: 44px;
-  padding: 0 0.9rem;
-  border: 0;
-  border-radius: 999px;
-  background: #1b2430;
-  color: #fff;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.sem-rede {
-  margin: 0;
-  padding: 0.6rem 1rem;
-  background: #1b2430;
-  color: #fff;
-  font-weight: 700;
-}
-
-@media (max-width: 960px) {
-  .hamburguer {
-    display: inline-flex;
-    align-items: center;
+@keyframes entrar {
+  from {
+    transform: translateX(-100%);
   }
+}
 
-  .categorias {
-    display: none;
+@media (min-width: 720px) {
+  .busca {
+    flex: 1 1 200px;
+    order: 0;
   }
 
   .logo {
-    margin-right: auto;
+    margin-right: 0.5rem;
   }
 
-  .busca {
-    order: 1;
-    flex-basis: 100%;
+  .faixa {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (min-width: 1040px) {
+  .hamburguer {
+    display: none;
+  }
+
+  .nome {
+    display: inline;
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .categorias {
+    display: flex;
+  }
+
+  .faixa {
+    padding: 0.85rem 0;
   }
 }
 </style>

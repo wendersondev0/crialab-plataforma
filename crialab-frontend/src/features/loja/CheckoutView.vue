@@ -1,113 +1,115 @@
 <template>
-  <div class="loja">
-    <main class="miolo">
-      <h1>Checkout</h1>
+  <div class="miolo">
+    <header class="cabeca-pagina"><h1>Finalizar pedido</h1></header>
 
-      <div v-if="!token" class="vazio">
-        <p>Entre na sua conta para finalizar o pedido.</p>
-        <RouterLink class="botao" :to="{ path: '/conta/entrar', query: { returnUrl: '/checkout' } }">Entrar</RouterLink>
-      </div>
+    <EstadoVazio v-if="!token" titulo="Entre para finalizar" texto="Sua conta guarda o endereço e mostra o andamento do pedido. O carrinho continua salvo.">
+      <RouterLink class="botao" :to="{ path: '/conta/entrar', query: { returnUrl: '/checkout' } }">Entrar</RouterLink>
+      <RouterLink class="botao-linha" :to="{ path: '/conta/cadastrar', query: { returnUrl: '/checkout' } }">Criar conta</RouterLink>
+    </EstadoVazio>
 
-      <div v-else-if="!carrinho.itens.length" class="vazio">
-        <p>Adicione itens ao carrinho primeiro.</p>
-        <RouterLink class="botao" to="/produtos">Ver produtos</RouterLink>
-      </div>
+    <EstadoVazio v-else-if="!carrinho.itens.length" titulo="Seu carrinho está vazio" texto="Escolha uma peça para continuar.">
+      <RouterLink class="botao" to="/produtos">Ver as peças</RouterLink>
+    </EstadoVazio>
 
-      <template v-else>
-        <p v-if="!conectado" class="erro" role="status">Sem conexão com a loja. O checkout precisa de rede para calcular o frete e gravar o pedido. Seu carrinho continua salvo.</p>
-        <p v-if="carregando || enviando" class="aviso">{{ enviando ? "Gravando o pedido..." : "Carregando o checkout..." }}</p>
-        <Message v-if="erroRede" severity="error" :closable="false">
-          {{ erroRede }}
-          <Button class="tentar" label="Tentar de novo" @click="falhaConfirmacao ? confirmar() : cotar('cotar')" />
-        </Message>
+    <template v-else>
+      <p v-if="!conectado" class="aviso-erro" role="status">Sem conexão com a loja. O pedido precisa de rede para calcular o frete e ser gravado. Seu carrinho continua salvo.</p>
+      <AvisoErro v-if="erroRede" :texto="erroRede" @tentar="falhaConfirmacao ? confirmar() : cotar('cotar')" />
 
-        <div class="grade">
-          <section class="cartao">
-            <h2>Seu pedido</h2>
-            <article v-for="(item, indice) in linhas" :key="`${item.produtoId}-${indice}`" class="linha">
-              <div>
-                <strong class="titulo">{{ item.titulo }}</strong>
-                <span v-if="item.detalhes" class="discreto">{{ item.detalhes }}</span>
-                <span v-if="item.precoUnitario !== null" class="discreto">{{ item.quantidade }} × {{ moeda(item.precoUnitario) }}</span>
-              </div>
-              <strong v-if="item.totalLinha !== null">{{ moeda(item.totalLinha) }}</strong>
-            </article>
-
-            <dl v-if="dados">
-              <div><dt>Subtotal</dt><dd>{{ moeda(dados.subtotal) }}</dd></div>
-              <div><dt>Cupom</dt><dd>− {{ moeda(dados.descontoCupom) }}</dd></div>
-              <div><dt>Desconto à vista</dt><dd>− {{ moeda(dados.descontoAVista) }}</dd></div>
-              <div><dt>Frete{{ dados.freteNome ? ` (${dados.freteNome})` : "" }}</dt><dd>{{ moeda(dados.freteCobrado) }}</dd></div>
-              <div class="total"><dt>Total</dt><dd>{{ moeda(dados.total) }}</dd></div>
-            </dl>
-            <p v-if="dados && dados.subtotal < dados.freteGratisAPartir" class="discreto">
-              Frete grátis a partir de {{ moeda(dados.freteGratisAPartir) }}.
-            </p>
-          </section>
-
-          <form class="cartao formulario" @submit.prevent>
-            <ul v-if="erros.length" class="erros">
-              <li v-for="erro in erros" :key="erro">{{ erro }}</li>
-            </ul>
-            <label v-if="enderecos.length">
+      <form class="colunas" @submit.prevent="confirmar">
+        <div class="etapas">
+          <section>
+            <h2>Entrega</h2>
+            <label v-if="enderecos.length" class="campo">
               Endereço salvo
               <select v-model="enderecoSalvo" @change="usarEndereco">
                 <option value="">Digitar outro endereço</option>
                 <option v-for="item in enderecos" :key="item.id" :value="item.id">{{ item.rotulo }} · {{ item.linha }}</option>
               </select>
             </label>
-            <label>
-              Endereço completo
-              <textarea v-model="endereco" rows="3" placeholder="Rua, número, bairro, cidade"></textarea>
-            </label>
-            <label>
+            <label class="campo cep">
               CEP
-              <input v-model="cep" type="text" maxlength="9" placeholder="00000-000" />
+              <input :value="cep" type="text" inputmode="numeric" maxlength="9" autocomplete="postal-code" placeholder="00000-000" @input="digitarCep" />
             </label>
-            <label>
-              Cupom
-              <input v-model="cupom" type="text" placeholder="OFICINA10" />
+            <label class="campo">
+              Endereço completo
+              <textarea v-model="endereco" rows="2" autocomplete="street-address" placeholder="Rua, número, complemento, bairro e cidade"></textarea>
             </label>
-            <label>
-              Forma de pagamento
-              <select v-model="forma">
-                <option value="pix">PIX (à vista)</option>
-                <option value="boleto">Boleto (à vista)</option>
-                <option value="cartao">Cartão</option>
-              </select>
-            </label>
-
-            <fieldset v-if="dados && dados.opcoes.length">
-              <legend>Frete</legend>
-              <label v-for="opcao in dados.opcoes" :key="opcao.id" class="opcao">
-                <span>
-                  <input v-model="freteId" type="radio" name="frete" :value="opcao.id" />
-                  {{ opcao.nome }} · {{ textoPrecoFrete(opcao.preco) }} · {{ textoPrazoFrete(opcao.dias) }}
-                </span>
-                <span v-if="opcao.descricao" class="discreto">{{ opcao.descricao }}</span>
+            <fieldset v-if="dados?.opcoes.length">
+              <legend>Como você quer receber?</legend>
+              <label v-for="opcao in dados.opcoes" :key="opcao.id" class="escolha">
+                <input v-model="freteId" type="radio" name="frete" :value="opcao.id" @change="cotar('cotar')" />
+                <span><strong>{{ opcao.nome }}</strong><small>Chega em {{ diasUteis(opcao.dias) }}<template v-if="opcao.descricao">. {{ opcao.descricao }}</template></small></span>
+                <strong>{{ textoPrecoFrete(opcao.preco) }}</strong>
               </label>
             </fieldset>
-            <p v-else-if="dados?.erroFrete" class="erro">{{ dados.erroFrete }}</p>
+            <p v-else-if="dados?.erroFrete && cepCompleto(cep)" class="erro-campo" role="alert">{{ dados.erroFrete }}</p>
+            <p v-else class="discreto">Digite o CEP para ver as opções de entrega.</p>
+          </section>
 
-            <div class="acoes">
-              <button class="botao-linha" type="button" :disabled="carregando || enviando || !conectado" @click="cotar('cotar')">Atualizar frete / cupom</button>
-              <button class="botao" type="button" :disabled="carregando || enviando || !conectado" @click="confirmar">Confirmar pedido</button>
-            </div>
-          </form>
+          <section>
+            <h2>Pagamento</h2>
+            <fieldset>
+              <legend class="so-leitor">Forma de pagamento</legend>
+              <label v-for="opcao in FORMAS" :key="opcao.id" class="escolha">
+                <input v-model="forma" type="radio" name="forma" :value="opcao.id" @change="cotar('cotar')" />
+                <span><strong>{{ opcao.nome }}</strong><small>{{ opcao.texto }}</small></span>
+                <component :is="opcao.icone" :size="24" aria-hidden="true" />
+              </label>
+            </fieldset>
+          </section>
         </div>
-      </template>
-    </main>
+
+        <aside class="cartao resumo">
+          <h2>Seu pedido</h2>
+          <ul class="itens">
+            <li v-for="(item, indice) in linhas" :key="`${item.produtoId}-${indice}`">
+              <span>
+                <strong>{{ item.quantidade }}x {{ item.titulo }}</strong>
+                <small v-if="item.detalhes">{{ item.detalhes }}</small>
+              </span>
+              <span v-if="item.totalLinha !== null">{{ moeda(item.totalLinha) }}</span>
+            </li>
+          </ul>
+
+          <div class="cupom">
+            <label for="cupom">Cupom de desconto</label>
+            <input id="cupom" v-model="cupom" type="text" autocomplete="off" :aria-invalid="cupomRecusado" @input="cupomConferido = false" @keydown.enter.prevent="aplicarCupom" />
+            <button class="botao-linha" type="button" :disabled="ocupado" @click="aplicarCupom">Aplicar</button>
+            <p v-if="cupomRecusado" class="erro-campo" role="alert">Esse cupom não vale para este pedido. Confira o código e a validade.</p>
+          </div>
+
+          <dl v-if="dados" :class="{ atualizando: carregando }" aria-live="polite">
+            <div><dt>Subtotal</dt><dd>{{ moeda(dados.subtotal) }}</dd></div>
+            <div v-if="dados.descontoCupom > 0" class="ganho"><dt>Cupom</dt><dd>− {{ moeda(dados.descontoCupom) }}</dd></div>
+            <div v-if="dados.descontoAVista > 0" class="ganho"><dt>Desconto à vista</dt><dd>− {{ moeda(dados.descontoAVista) }}</dd></div>
+            <div><dt>Frete{{ dados.freteNome ? ` (${dados.freteNome})` : "" }}</dt><dd>{{ dados.opcoes.length ? textoPrecoFrete(dados.freteCobrado) : "Informe o CEP" }}</dd></div>
+            <div class="total"><dt>Total</dt><dd>{{ moeda(dados.total) }}</dd></div>
+          </dl>
+          <p v-if="dados && dados.subtotal < dados.freteGratisAPartir" class="incentivo">
+            Faltam {{ moeda(dados.freteGratisAPartir - dados.subtotal) }} em peças para o frete grátis.
+          </p>
+
+          <ul v-if="erros.length" class="aviso-erro" role="alert">
+            <li v-for="erro in erros" :key="erro">{{ erro }}</li>
+          </ul>
+          <button class="botao" type="submit" :disabled="ocupado">{{ enviando ? "Gravando o pedido..." : "Confirmar pedido" }}</button>
+          <p class="discreto seguro"><ShieldCheck :size="18" aria-hidden="true" />Não guardamos dados de cartão.</p>
+        </aside>
+      </form>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { RouterLink, useRouter } from "vue-router";
-import Button from "primevue/button";
-import Message from "primevue/message";
+import { Barcode, CreditCard, QrCode, ShieldCheck } from "@lucide/vue";
+import AvisoErro from "./AvisoErro.vue";
+import EstadoVazio from "./EstadoVazio.vue";
 import { moeda } from "./home";
 import { useCarrinho } from "./carrinho";
 import { lerToken } from "./favoritos";
+import { cepCompleto, diasUteis, mascaraCep } from "../../shared/formato";
 import { requisitar } from "../../shared/http";
 import { conectado } from "../../shared/rede";
 
@@ -151,6 +153,11 @@ interface Cotacao {
   pedidoId?: string | null;
 }
 
+const FORMAS = [
+  { id: "pix", nome: "Pix", texto: "Com desconto à vista", icone: QrCode },
+  { id: "boleto", nome: "Boleto", texto: "Com desconto à vista", icone: Barcode },
+  { id: "cartao", nome: "Cartão", texto: "Sem o desconto à vista", icone: CreditCard },
+];
 const carrinho = useCarrinho();
 const router = useRouter();
 const token = ref(lerToken());
@@ -167,6 +174,10 @@ const enderecoSalvo = ref("");
 const cupom = ref("");
 const forma = ref("pix");
 const freteId = ref("pac");
+const cupomConferido = ref(false);
+const cupomRecusado = computed(() => cupomConferido.value && !!cupom.value.trim() && dados.value?.descontoCupom === 0);
+const ocupado = computed(() => carregando.value || enviando.value || !conectado.value);
+let consulta = 0;
 
 const linhas = computed(() => {
   if (dados.value) return dados.value.itens.map((item) => ({ ...item, precoUnitario: item.precoUnitario as number | null, totalLinha: item.totalLinha as number | null }));
@@ -181,18 +192,22 @@ const linhas = computed(() => {
 });
 
 function textoPrecoFrete(preco: number) {
-  return preco === 0 ? "grátis" : moeda(preco);
+  return preco === 0 ? "Grátis" : moeda(preco);
 }
 
-function textoPrazoFrete(dias: number) {
-  return dias === 1 ? "1 dia útil" : `${dias} dias úteis`;
+function digitarCep(evento: Event) {
+  if (!(evento.target instanceof HTMLInputElement)) return;
+  enderecoSalvo.value = "";
+  cep.value = mascaraCep(evento.target.value);
+  evento.target.value = cep.value;
+  if (cepCompleto(cep.value)) void cotar("cotar");
 }
 
 function usarEndereco() {
   const escolhido = enderecos.value.find((item) => item.id === enderecoSalvo.value);
   if (!escolhido) return;
   endereco.value = escolhido.linha;
-  cep.value = escolhido.cep;
+  cep.value = mascaraCep(escolhido.cep);
   void cotar("cotar");
 }
 
@@ -201,9 +216,14 @@ async function carregarEnderecos() {
   if (!resposta?.ok) return;
   const corpo = (await resposta.json()) as { itens?: EnderecoSalvo[] };
   enderecos.value = corpo.itens ?? [];
-  if (!enderecos.value.length || endereco.value) return;
+  if (!enderecos.value.length || endereco.value || cep.value) return;
   enderecoSalvo.value = enderecos.value[0].id;
   usarEndereco();
+}
+
+async function aplicarCupom() {
+  await cotar("cotar");
+  cupomConferido.value = !erroRede.value;
 }
 
 async function cotar(acao: "cotar" | "finalizar") {
@@ -212,6 +232,7 @@ async function cotar(acao: "cotar" | "finalizar") {
   erros.value = [];
   token.value = lerToken();
   if (!token.value || !carrinho.itens.length) return;
+  const atual = ++consulta;
   carregando.value = true;
   try {
     const resposta = await requisitar("/api/loja/checkout/cotacao", {
@@ -241,13 +262,14 @@ async function cotar(acao: "cotar" | "finalizar") {
     }
     if (!resposta.ok) throw new Error("cotacao");
     const corpo = (await resposta.json()) as Cotacao;
+    if (atual !== consulta) return;
     dados.value = corpo;
     freteId.value = corpo.freteId || freteId.value;
     if (acao === "finalizar") erros.value = corpo.erros ?? [];
   } catch {
-    erroRede.value = "Não foi possível carregar o checkout.";
+    if (atual === consulta) erroRede.value = "Não foi possível calcular o pedido.";
   } finally {
-    carregando.value = false;
+    if (atual === consulta) carregando.value = false;
   }
 }
 
@@ -291,7 +313,7 @@ async function confirmar() {
     erros.value = corpo.erros ?? [];
     if (corpo.pedidoId && erros.value.length === 0) {
       carrinho.limpar();
-      await router.push(`/recibo/${corpo.pedidoId}`);
+      await router.push({ path: `/recibo/${corpo.pedidoId}`, query: { novo: "1" } });
     }
   } catch {
     falhaConfirmacao.value = true;
@@ -314,171 +336,182 @@ watch(conectado, (voltou) => {
 </script>
 
 <style scoped>
-.loja {
-  min-height: 100vh;
-  color: #1b2430;
-  background: #f7f4ee;
-  font-family: "Segoe UI", sans-serif;
-}
-
-.marca,
-.miolo {
-  width: min(1120px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.25rem 0 2.5rem;
-}
-
-h1,
-h2 {
-  margin-top: 0;
-}
-
-.grade {
+.colunas,
+.etapas,
+.etapas section,
+.resumo {
   display: grid;
-  gap: 1rem;
+  gap: 1.1rem;
+  align-content: start;
 }
 
-.vazio,
-.cartao {
-  padding: 1rem;
-  background: #fff;
-  border: 2px solid #eadfce;
-  border-radius: 16px;
+.colunas {
+  gap: 2rem;
 }
 
-.linha,
-dl div,
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: space-between;
+.etapas {
+  gap: 2.5rem;
+  min-width: 0;
 }
 
-.linha {
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #eadfce;
+.aviso-erro {
+  margin-bottom: 1.25rem;
 }
 
-.titulo,
-.discreto,
-.opcao {
-  display: block;
-}
-
-.discreto {
-  color: #5c6b7a;
-  font-weight: 400;
-}
-
-dl {
-  display: grid;
-  gap: 0.5rem;
-  margin: 1rem 0 0;
-}
-
-dd {
-  margin: 0;
-}
-
-.total {
-  font-size: 1.25rem;
-  font-weight: 800;
-}
-
-.formulario,
-.opcao {
-  display: grid;
-  gap: 0.35rem;
-}
-
-label {
-  display: grid;
-  gap: 0.35rem;
-  font-weight: 700;
-}
-
-textarea,
-input,
-select {
-  min-height: 44px;
-  width: 100%;
-  padding: 0.4rem 0.6rem;
-  border: 2px solid #eadfce;
-  border-radius: 12px;
-  font: inherit;
-  font-weight: 400;
-}
-
-textarea {
-  min-height: 6rem;
-  resize: vertical;
+.cep {
+  max-width: 12rem;
 }
 
 fieldset {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.opcao input {
-  width: auto;
-  min-height: auto;
+legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-weight: 600;
 }
 
-.erros,
-.erro {
-  margin: 0;
-  color: #9b2c2c;
-  font-weight: 700;
-}
-
-.botao,
-.botao-linha {
-  display: inline-flex;
+.escolha {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.9rem;
   align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  text-decoration: none;
+  min-height: 64px;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--linha-campo);
+  border-radius: var(--raio);
   cursor: pointer;
 }
 
-.botao {
-  border: 0;
-  background: #e8772a;
-  color: #fff;
+.escolha:hover {
+  background: var(--fundo-suave);
 }
 
-.botao-linha {
-  border: 2px solid #eadfce;
-  background: #fff;
-  color: #1b2430;
+.escolha:has(input:checked) {
+  border-color: var(--acao);
+  background: var(--laranja-claro);
+  box-shadow: inset 0 0 0 1px var(--acao);
 }
 
-.botao:disabled,
-.botao-linha:disabled {
-  opacity: 0.55;
+.escolha:has(input:focus-visible) {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
 }
 
-.aviso {
+.escolha strong {
+  font-weight: 650;
+}
+
+small {
+  display: block;
+  color: var(--tinta-suave);
+  font-size: 0.9rem;
+}
+
+.itens {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itens li,
+dl div {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.itens strong {
+  font-weight: 600;
+}
+
+.cupom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 0.5rem;
+  padding: 1rem 0;
+  border-block: 1px solid var(--linha);
+}
+
+.cupom label,
+.cupom p {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  transition: opacity 0.2s;
+}
+
+.atualizando {
+  opacity: 0.5;
+}
+
+dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ganho {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.total {
+  align-items: baseline;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--linha);
+  font-family: var(--fonte-titulo);
+  font-size: 1.15rem;
   font-weight: 700;
 }
 
-.tentar {
-  margin-left: 0.75rem;
+.total dd {
+  font-size: 1.7rem;
+}
+
+.incentivo {
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--raio-campo);
+  background: var(--verde-claro);
+  color: var(--verde-escuro);
+  font-weight: 550;
+}
+
+.resumo .aviso-erro {
+  margin: 0;
+}
+
+.seguro {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
 }
 
 @media (min-width: 900px) {
-  .grade {
-    grid-template-columns: 1fr 1fr;
+  .colunas {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 3.5rem;
     align-items: start;
+  }
+
+  .resumo {
+    position: sticky;
+    top: 100px;
   }
 }
 </style>

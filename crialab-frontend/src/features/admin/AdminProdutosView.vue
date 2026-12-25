@@ -303,7 +303,7 @@ watch(() => rota.fullPath, () => {
   margin: 0 auto;
   padding: 1.5rem 0 2.5rem;
   color: #1b2430;
-  font-family: "Segoe UI", sans-serif;
+  font-family: var(--fonte);
 }
 
 .cabeca {

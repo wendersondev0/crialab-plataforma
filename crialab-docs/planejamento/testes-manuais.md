@@ -15,7 +15,7 @@ Repita os itens marcados com 📱 também no celular ou com a janela estreita.
 ## Loja
 
 - [ ] **01. Página inicial** 📱 — `/`
-  - Passe o carrossel, clique em modalidade, tema e peça. **Esperado:** cada clique abre a lista ou a ficha certa.
+  - Clique em Ver as peças, em modalidade, tema e peça. **Esperado:** cada clique abre a lista ou a ficha certa.
 - [ ] **02. Busca e filtros** 📱 — barra do topo e `/busca`
   - Busque um nome, depois algo que não existe. Use categoria, preço, ordem e as marcações. Aperte F5. **Esperado:** os filtros continuam após o F5 e a busca sem resultado oferece limpar.
 - [ ] **03. Ficha e frete** 📱 — abra uma peça

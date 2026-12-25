@@ -1,45 +1,36 @@
 <template>
-  <main class="miolo">
-    <section class="cartao">
-      <h1>Criar conta</h1>
-      <p class="intro">Cadastro rápido para comprar e acompanhar pedidos.</p>
-      <p v-if="erroRede" class="aviso" role="alert">
-        {{ erroRede }}
-        <button type="button" @click="enviar">Tentar de novo</button>
-      </p>
-      <ul v-if="erros.length" class="erros" role="alert">
+  <PortaConta titulo="Crie a sua conta" texto="Leva um minuto e serve para comprar e acompanhar pedidos.">
+    <form class="formulario" @submit.prevent="enviar">
+      <AvisoErro v-if="erroRede" :texto="erroRede" @tentar="enviar" />
+      <ul v-if="erros.length" class="aviso-erro" role="alert">
         <li v-for="erro in erros" :key="erro">{{ erro }}</li>
       </ul>
-      <form @submit.prevent="enviar">
-        <label>
-          Nome completo
-          <input v-model="nomeCompleto" type="text" required autocomplete="name" />
-        </label>
-        <label>
-          E-mail
-          <input v-model="email" type="email" required autocomplete="username" />
-        </label>
-        <label>
-          Senha
-          <input v-model="senha" type="password" required autocomplete="new-password" />
-        </label>
-        <label>
-          Confirmar senha
-          <input v-model="confirmarSenha" type="password" required autocomplete="new-password" />
-        </label>
-        <button class="botao" type="submit" :disabled="enviando">{{ enviando ? "Criando..." : "Criar conta" }}</button>
-      </form>
-      <p class="troca">Já tem conta? <RouterLink to="/conta/entrar">Entrar</RouterLink></p>
-    </section>
-  </main>
+      <label class="campo">
+        Nome completo
+        <input v-model="nomeCompleto" type="text" required autocomplete="name" />
+      </label>
+      <label class="campo">
+        E-mail
+        <input v-model="email" type="email" required autocomplete="username" />
+      </label>
+      <CampoSenha v-model="senha" rotulo="Senha" autocomplete="new-password" />
+      <CampoSenha v-model="confirmarSenha" rotulo="Repita a senha" autocomplete="new-password" />
+      <button class="botao" type="submit" :disabled="enviando">{{ enviando ? "Criando..." : "Criar conta" }}</button>
+    </form>
+    <p>Já tem conta? <RouterLink :to="{ path: '/conta/entrar', query: rota.query }">Entrar</RouterLink></p>
+  </PortaConta>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
-import { RouterLink, useRouter } from "vue-router";
+import { RouterLink, useRoute, useRouter } from "vue-router";
+import AvisoErro from "./AvisoErro.vue";
+import CampoSenha from "./CampoSenha.vue";
+import PortaConta from "./PortaConta.vue";
 import { useFavoritos } from "./favoritos";
-import { gravarToken } from "./sessao";
+import { destinoLocal, gravarToken } from "./sessao";
 
+const rota = useRoute();
 const router = useRouter();
 const favoritos = useFavoritos();
 const nomeCompleto = ref("");
@@ -79,7 +70,7 @@ async function enviar() {
     }
     gravarToken(corpo.accessToken, false);
     await favoritos.mesclarAnonimos();
-    await router.push("/conta");
+    await router.push(destinoLocal(rota.query.returnUrl, "/conta"));
   } catch {
     erroRede.value = "Não foi possível criar a conta.";
   } finally {
@@ -96,85 +87,3 @@ async function lerErros(resposta: Response) {
   }
 }
 </script>
-
-<style scoped>
-.miolo {
-  width: min(420px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.5rem 0 2.5rem;
-  color: #1b2430;
-  font-family: "Segoe UI", sans-serif;
-}
-
-.cartao {
-  padding: 1.25rem;
-  border-radius: 18px;
-  background: #fff;
-}
-
-h1 {
-  margin: 0;
-  font-size: 1.8rem;
-}
-
-.intro,
-.troca {
-  color: #5c6b7a;
-}
-
-form {
-  display: grid;
-  gap: 0.85rem;
-}
-
-label {
-  display: grid;
-  gap: 0.35rem;
-  font-weight: 700;
-}
-
-input {
-  min-height: 44px;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid #eadfce;
-  border-radius: 12px;
-  font: inherit;
-}
-
-.botao,
-.aviso button {
-  min-height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: #e8772a;
-  color: #fff;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.botao:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-.aviso,
-.erros {
-  color: #9b2c2c;
-}
-
-.erros {
-  margin: 0;
-  padding-left: 1.1rem;
-}
-
-.aviso button {
-  display: block;
-  margin-top: 0.5rem;
-}
-
-.troca a {
-  color: #0f6e6e;
-  font-weight: 800;
-}
-</style>

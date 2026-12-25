@@ -1,60 +1,45 @@
 <template>
-  <main class="miolo">
-    <p v-if="!token">Redirecionando para o login...</p>
-    <template v-else>
-      <header class="cabeca">
-        <div>
-          <p class="olho">Conta</p>
-          <h1>Orçamentos</h1>
-          <p class="intro">Acompanhe propostas da oficina, aceite ou recuse o valor.</p>
+  <MolduraConta v-if="token" titulo="Orçamentos" texto="Veja o valor proposto pela oficina e decida com calma.">
+    <FiltrosConta caminho="/conta/orcamentos" :atual="filtro" :itens="filtros" />
+
+    <p v-if="ok" class="aviso-ok" role="status"><Check :size="20" aria-hidden="true" />{{ ok }}</p>
+    <p v-if="carregando && !orcamentos.length" role="status">Carregando os orçamentos...</p>
+    <AvisoErro v-else-if="erro" :texto="erro" @tentar="carregar" />
+    <EstadoVazio v-else-if="!orcamentos.length" :titulo="total === 0 ? 'Você ainda não pediu orçamento' : 'Nenhum orçamento nesse filtro'" texto="Escolha uma peça personalizada e conte como você quer.">
+      <RouterLink class="botao" :to="{ path: '/produtos', query: { ModalidadeFiltro: 'personalizado' } }">Ver personalizados</RouterLink>
+    </EstadoVazio>
+    <div v-else class="lista">
+      <article v-for="item in orcamentos" :key="item.id" class="cartao">
+        <header>
+          <div>
+            <h2><RouterLink :to="`/produto/${item.produtoId}`">{{ item.titulo }}</RouterLink></h2>
+            <p class="discreto">Pedido em {{ quando(item.criadoEm) }}</p>
+          </div>
+          <span class="selo-status" :data-tom="tomDoStatus(item.status)">{{ item.status }}</span>
+        </header>
+        <p v-if="item.detalhes">{{ item.detalhes }}</p>
+        <p v-if="item.valor == null" class="discreto">A oficina está calculando o valor.</p>
+        <p v-else class="valor"><span>Valor proposto</span><strong>{{ moeda(item.valor) }}</strong></p>
+        <div v-if="pode(item)" class="acoes">
+          <button type="button" class="botao" :disabled="agindo === item.id" @click="agir(item.id, 'aceitar')">Aceitar e criar pedido</button>
+          <button type="button" class="botao-texto" :disabled="agindo === item.id" @click="agir(item.id, 'recusar')">Recusar</button>
         </div>
-        <RouterLink class="linha" to="/conta">Minha conta</RouterLink>
-      </header>
-      <nav class="kpis" aria-label="Filtros">
-        <RouterLink v-for="item in filtros" :key="item.id" :to="{ path: '/conta/orcamentos', query: { filtro: item.id } }" custom v-slot="{ href, navigate }">
-          <a :href="href" :aria-current="filtro === item.id ? 'page' : undefined" @click="navigate">
-            <strong>{{ item.total }}</strong>
-            <span>{{ item.nome }}</span>
-          </a>
-        </RouterLink>
-      </nav>
-      <p v-if="carregando">Carregando os orçamentos...</p>
-      <p v-else-if="erro" class="aviso" role="alert">
-        {{ erro }}
-        <button type="button" @click="carregar">Tentar de novo</button>
-      </p>
-      <template v-else>
-        <p v-if="ok" class="ok" role="status">{{ ok }}</p>
-        <p v-if="!orcamentos.length" class="vazio">
-          {{ total === 0 ? "Nenhum orçamento." : "Nenhum orçamento nesse filtro." }}
-          <RouterLink class="botao" :to="{ path: '/produtos', query: { ModalidadeFiltro: 'personalizado' } }">Ver personalizados</RouterLink>
-        </p>
-        <article v-for="item in orcamentos" :key="item.id" class="cartao">
-          <div class="topo">
-            <div>
-              <strong>{{ item.titulo }}</strong>
-              <p class="intro">{{ quando(item.criadoEm) }}</p>
-            </div>
-            <span class="selo">{{ item.status }}</span>
-          </div>
-          <p>{{ item.detalhes }}</p>
-          <p v-if="item.valor == null" class="intro">Aguardando o valor da oficina.</p>
-          <p v-else class="total"><span>Valor proposto</span><strong>{{ moeda(item.valor) }}</strong></p>
-          <div class="acoes">
-            <RouterLink class="linha" :to="`/produto/${item.produtoId}`">Ver produto</RouterLink>
-            <button v-if="pode(item)" type="button" class="botao" :disabled="agindo === item.id" @click="agir(item.id, 'aceitar')">Aceitar {{ moeda(item.valor || 0) }}</button>
-            <button v-if="pode(item)" type="button" class="linha" :disabled="agindo === item.id" @click="agir(item.id, 'recusar')">Recusar</button>
-          </div>
-        </article>
-      </template>
-    </template>
-  </main>
+      </article>
+    </div>
+  </MolduraConta>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
+import { Check } from "@lucide/vue";
+import AvisoErro from "./AvisoErro.vue";
+import EstadoVazio from "./EstadoVazio.vue";
+import FiltrosConta from "./FiltrosConta.vue";
+import MolduraConta from "./MolduraConta.vue";
+import { tomDoStatus } from "./pedidos";
 import { lerToken } from "./sessao";
+import { moeda } from "../../shared/formato";
 import { requisitar } from "../../shared/http";
 
 interface Orcamento {
@@ -92,10 +77,6 @@ const filtros = computed(() => [
 
 function pode(item: Orcamento) {
   return item.status === "respondido" && item.valor != null;
-}
-
-function moeda(valor: number) {
-  return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 function quando(iso: string) {
@@ -177,101 +158,49 @@ watch(filtro, () => {
 </script>
 
 <style scoped>
-.miolo {
-  width: min(720px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.5rem 0 2.5rem;
-  color: #1b2430;
-  font-family: "Segoe UI", sans-serif;
+.aviso-ok {
+  margin-bottom: 1.25rem;
 }
 
-.cabeca,
-.topo,
-.acoes,
-.total {
+.lista,
+.cartao {
+  display: grid;
+  gap: 1rem;
+}
+
+header {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
+  gap: 0.5rem 1rem;
+  align-items: start;
   justify-content: space-between;
 }
 
-.olho { margin: 0; color: #c65a12; font-weight: 800; }
-h1 { margin: 0.15rem 0 0; }
-.intro { color: #5c6b7a; }
+h2 {
+  font-size: 1.2rem !important;
+}
 
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+h2 a {
+  color: var(--tinta) !important;
+}
+
+.valor {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--linha);
+}
+
+.valor strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 1rem 0;
 }
-
-.kpis a,
-.cartao,
-.vazio {
-  border-radius: 18px;
-  background: #fff;
-}
-
-.kpis a {
-  display: grid;
-  min-height: 64px;
-  padding: 0.55rem 0.75rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.kpis a[aria-current="page"] { outline: 2px solid #e8772a; }
-
-.cartao,
-.vazio {
-  display: grid;
-  gap: 0.55rem;
-  margin-bottom: 0.85rem;
-  padding: 1rem;
-}
-
-.selo {
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: #f7f4ee;
-  font-weight: 800;
-}
-
-.botao,
-.linha,
-.aviso button {
-  min-height: 44px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.botao,
-.aviso button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 1rem;
-  background: #e8772a;
-  color: #fff;
-  text-decoration: none;
-}
-
-.linha {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 1rem;
-  background: transparent;
-  color: #0f6e6e;
-  text-decoration: none;
-}
-
-.aviso { color: #9b2c2c; }
-.ok { color: #0f6e6e; font-weight: 800; }
-.botao:disabled,
-.linha:disabled { opacity: 0.7; cursor: wait; }
 </style>

@@ -1,102 +1,83 @@
 <template>
-  <main class="miolo">
-    <p v-if="!token">Redirecionando para o login...</p>
-    <template v-else>
-      <header class="cabeca">
+  <MolduraConta v-if="token" :titulo="aba === 'dados' ? 'Meus dados' : 'Endereços'" :texto="aba === 'dados' ? `Olá, ${nomeExibido}. Aqui ficam o seu nome, contato e documento.` : 'Endereços guardados aparecem prontos na hora de finalizar a compra.'">
+    <nav class="abas" aria-label="Dados da conta">
+      <RouterLink v-for="item in ABAS" :key="item.id" :to="{ path: '/conta', query: { aba: item.id } }" custom v-slot="{ href, navigate }">
+        <a :href="href" :aria-current="aba === item.id ? 'page' : undefined" @click="navigate">{{ item.nome }}</a>
+      </RouterLink>
+    </nav>
+
+    <p v-if="ok" class="aviso-ok" role="status"><Check :size="20" aria-hidden="true" />{{ ok }}</p>
+
+    <p v-if="carregando" role="status">Carregando os dados...</p>
+    <AvisoErro v-else-if="erroRede && !dados && aba === 'dados'" :texto="erroRede" @tentar="carregar" />
+    <form v-else-if="aba === 'dados'" class="formulario" @submit.prevent="salvar">
+      <AvisoErro v-if="erroRede" :texto="erroRede" @tentar="salvar" />
+      <ul v-if="erros.length" class="aviso-erro" role="alert">
+        <li v-for="erro in erros" :key="erro">{{ erro }}</li>
+      </ul>
+      <label class="campo">
+        Nome
+        <input v-model="nomeCompleto" type="text" autocomplete="name" />
+      </label>
+      <label class="campo">
+        E-mail
+        <input :value="email" type="email" disabled />
+        <small>O e-mail é o seu login e não muda por aqui.</small>
+      </label>
+      <label class="campo">
+        Telefone
+        <input v-model="telefone" type="tel" autocomplete="tel" />
+      </label>
+      <label class="campo">
+        CPF ou CNPJ
+        <input v-model="documento" type="text" />
+      </label>
+      <button class="botao" type="submit" :disabled="salvando">{{ salvando ? "Salvando..." : "Salvar dados" }}</button>
+    </form>
+
+    <section v-else class="enderecos">
+      <AvisoErro v-if="erroEnderecos" :texto="erroEnderecos" @tentar="carregarEnderecos" />
+      <p v-if="!enderecos.length" class="discreto">Nenhum endereço guardado. Inclua o primeiro abaixo.</p>
+      <article v-for="item in enderecos" :key="item.id" class="cartao endereco">
+        <MapPin :size="22" aria-hidden="true" />
         <div>
-          <p class="olho">Minha conta</p>
-          <h1>{{ nomeExibido }}</h1>
-          <p class="intro">Nome, contato e endereços usados nas compras.</p>
+          <strong>{{ item.rotulo }}</strong>
+          <p>{{ item.linha }}</p>
+          <p class="discreto">CEP {{ item.cep }}</p>
         </div>
-        <RouterLink class="linha" to="/conta/sair">Sair</RouterLink>
-      </header>
-
-      <nav class="abas" aria-label="Conta">
-        <RouterLink :to="{ path: '/conta', query: { aba: 'dados' } }" custom v-slot="{ href, navigate }">
-          <a :href="href" :aria-current="aba === 'dados' ? 'page' : undefined" @click="navigate">Meus dados</a>
-        </RouterLink>
-        <RouterLink :to="{ path: '/conta', query: { aba: 'enderecos' } }" custom v-slot="{ href, navigate }">
-          <a :href="href" :aria-current="aba === 'enderecos' ? 'page' : undefined" @click="navigate">Endereços</a>
-        </RouterLink>
-      </nav>
-
-      <p v-if="carregando">Carregando os dados...</p>
-      <p v-else-if="erroRede && !dados && aba === 'dados'" class="aviso" role="alert">
-        {{ erroRede }}
-        <button type="button" @click="carregar">Tentar de novo</button>
-      </p>
-      <form v-else-if="aba === 'dados'" class="cartao" @submit.prevent="salvar">
-        <h2>Dados pessoais</h2>
-        <p class="intro">Atualize nome, telefone e documento da conta.</p>
-        <p v-if="ok" class="ok" role="status">{{ ok }}</p>
-        <p v-if="erroRede" class="aviso" role="alert">
-          {{ erroRede }}
-          <button type="button" @click="salvar">Tentar de novo</button>
-        </p>
-        <ul v-if="erros.length" class="erros" role="alert">
+        <button type="button" class="botao-texto" :aria-label="`Remover ${item.rotulo}`" :disabled="removendo === item.id" @click="remover(item.id)">Remover</button>
+      </article>
+      <form class="formulario" @submit.prevent="guardar">
+        <h2>Novo endereço</h2>
+        <ul v-if="erros.length" class="aviso-erro" role="alert">
           <li v-for="erro in erros" :key="erro">{{ erro }}</li>
         </ul>
-        <label>
-          Nome
-          <input v-model="nomeCompleto" type="text" autocomplete="name" />
+        <label class="campo">
+          Apelido
+          <input v-model="rotulo" type="text" placeholder="Casa, trabalho..." />
         </label>
-        <label>
-          E-mail
-          <input :value="email" type="email" disabled />
+        <label class="campo cep">
+          CEP
+          <input :value="cep" type="text" required inputmode="numeric" maxlength="9" autocomplete="postal-code" placeholder="00000-000" @input="digitarCep" />
         </label>
-        <label>
-          Telefone
-          <input v-model="telefone" type="tel" autocomplete="tel" />
+        <label class="campo">
+          Endereço completo
+          <input v-model="linha" type="text" required autocomplete="street-address" placeholder="Rua, número, bairro, cidade e estado" />
         </label>
-        <label>
-          Documento
-          <input v-model="documento" type="text" />
-        </label>
-        <button class="botao" type="submit" :disabled="salvando">{{ salvando ? "Salvando..." : "Salvar dados" }}</button>
+        <button class="botao" type="submit" :disabled="guardando">{{ guardando ? "Guardando..." : "Guardar endereço" }}</button>
       </form>
-      <section v-else class="enderecos">
-        <p v-if="erroEnderecos" class="aviso" role="alert">
-          {{ erroEnderecos }}
-          <button type="button" @click="carregarEnderecos">Tentar de novo</button>
-        </p>
-        <p v-if="ok" class="ok" role="status">{{ ok }}</p>
-        <p v-if="!enderecos.length" class="vazio">Nenhum endereço guardado.</p>
-        <article v-for="item in enderecos" :key="item.id" class="cartao">
-          <div class="topo-card">
-            <strong>{{ item.rotulo }}</strong>
-            <button type="button" class="linha" :disabled="removendo === item.id" @click="remover(item.id)">Remover</button>
-          </div>
-          <p>{{ item.linha }}</p>
-          <p class="intro">CEP {{ item.cep }}</p>
-        </article>
-        <form class="cartao" @submit.prevent="guardar">
-          <h2>Novo endereço</h2>
-          <ul v-if="erros.length" class="erros" role="alert">
-            <li v-for="erro in erros" :key="erro">{{ erro }}</li>
-          </ul>
-          <label>
-            Apelido
-            <input v-model="rotulo" type="text" placeholder="Casa, Trabalho…" />
-          </label>
-          <label>
-            Endereço completo
-            <input v-model="linha" type="text" required placeholder="Rua, número, bairro, cidade/UF" />
-          </label>
-          <label>
-            CEP
-            <input v-model="cep" type="text" required inputmode="numeric" placeholder="29000-000" />
-          </label>
-          <button class="botao" type="submit" :disabled="guardando">{{ guardando ? "Guardando..." : "Guardar endereço" }}</button>
-        </form>
-      </section>
-    </template>
-  </main>
+    </section>
+  </MolduraConta>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
+import { Check, MapPin } from "@lucide/vue";
+import AvisoErro from "./AvisoErro.vue";
+import MolduraConta from "./MolduraConta.vue";
 import { lerToken } from "./sessao";
+import { mascaraCep } from "../../shared/formato";
 import { requisitar } from "../../shared/http";
 
 interface Endereco {
@@ -106,6 +87,10 @@ interface Endereco {
   linha: string;
 }
 
+const ABAS = [
+  { id: "dados", nome: "Dados pessoais" },
+  { id: "enderecos", nome: "Endereços" },
+];
 const router = useRouter();
 const rota = useRoute();
 const token = ref(lerToken());
@@ -197,6 +182,12 @@ async function salvar() {
   }
 }
 
+function digitarCep(evento: Event) {
+  if (!(evento.target instanceof HTMLInputElement)) return;
+  cep.value = mascaraCep(evento.target.value);
+  evento.target.value = cep.value;
+}
+
 async function lerErros(resposta: Response) {
   try {
     const corpo = (await resposta.json()) as { erros?: string[] };
@@ -284,154 +275,61 @@ watch(aba, () => {
 </script>
 
 <style scoped>
-.miolo {
-  width: min(720px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.5rem 0 2.5rem;
-  color: #1b2430;
-  font-family: "Segoe UI", sans-serif;
-}
-
-.cabeca {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: start;
-  justify-content: space-between;
-}
-
-.olho {
-  margin: 0;
-  color: #c65a12;
-  font-weight: 800;
-}
-
-h1 {
-  margin: 0.15rem 0 0;
-}
-
-.intro {
-  color: #5c6b7a;
-}
-
-.cartao {
-  display: grid;
-  gap: 0.85rem;
-  padding: 1.25rem;
-  border-radius: 18px;
-  background: #fff;
-}
-
-h2 {
-  margin: 0;
-}
-
-label {
-  display: grid;
-  gap: 0.35rem;
-  font-weight: 700;
-}
-
-input {
-  min-height: 44px;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid #eadfce;
-  border-radius: 12px;
-  font: inherit;
-}
-
-input:disabled {
-  background: #f7f4ee;
-  color: #5c6b7a;
-}
-
-.botao,
-.aviso button,
-.linha {
-  min-height: 44px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.botao,
-.aviso button {
-  background: #e8772a;
-  color: #fff;
-}
-
-.linha {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 1rem;
-  background: transparent;
-  color: #0f6e6e;
-  text-decoration: none;
-}
-
-.botao:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-.aviso,
-.erros {
-  color: #9b2c2c;
-}
-
-.erros {
-  margin: 0;
-  padding-left: 1.1rem;
-}
-
-.ok {
-  color: #0f6e6e;
-  font-weight: 800;
-}
-
-.aviso button {
-  display: block;
-  margin-top: 0.5rem;
-}
-
 .abas {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--linha);
 }
 
 .abas a {
-  min-height: 44px;
   display: inline-flex;
   align-items: center;
-  padding: 0 0.9rem;
-  border-radius: 999px;
-  color: inherit;
-  font-weight: 800;
+  min-height: 46px;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--tinta-suave);
+  font-weight: 600;
   text-decoration: none;
 }
 
 .abas a[aria-current="page"] {
-  background: #e8772a;
-  color: #fff;
+  border-color: var(--acao);
+  color: var(--tinta);
+}
+
+.aviso-ok {
+  margin-bottom: 1.25rem;
+}
+
+.formulario {
+  max-width: 520px;
+}
+
+.formulario .botao {
+  justify-self: start;
+}
+
+.cep {
+  max-width: 12rem;
 }
 
 .enderecos {
   display: grid;
-  gap: 0.85rem;
+  gap: 1rem;
 }
 
-.topo-card {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  align-items: center;
+.enderecos .formulario {
+  margin-top: 1.5rem;
 }
 
-.vazio {
-  margin: 0;
+.endereco {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.9rem;
+}
+
+.endereco svg {
+  color: var(--verde);
 }
 </style>

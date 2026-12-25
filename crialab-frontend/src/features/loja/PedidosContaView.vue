@@ -1,71 +1,67 @@
 <template>
-  <main class="miolo">
-    <p v-if="!token">Redirecionando para o login...</p>
-    <template v-else>
-      <header class="cabeca">
-        <div>
-          <p class="olho">Compras</p>
-          <h1>Meus pedidos</h1>
-          <p class="intro">Acompanhe o status, pague, cancele, peça devolução ou abra o recibo.</p>
+  <MolduraConta v-if="token" titulo="Meus pedidos" texto="Acompanhe a produção e a entrega das suas peças.">
+    <FiltrosConta caminho="/conta/pedidos" :atual="filtro" :itens="filtros" />
+
+    <p v-if="ok" class="aviso-ok" role="status"><Check :size="20" aria-hidden="true" />{{ ok }}</p>
+    <p v-if="carregando && !pedidos.length" role="status">Carregando os pedidos...</p>
+    <AvisoErro v-else-if="erro" :texto="erro" @tentar="carregar" />
+    <EstadoVazio v-else-if="!pedidos.length" :titulo="total === 0 ? 'Você ainda não fez pedidos' : 'Nenhum pedido nesse filtro'">
+      <RouterLink class="botao" to="/produtos">Ver as peças</RouterLink>
+    </EstadoVazio>
+    <div v-else class="lista">
+      <article v-for="pedido in pedidos" :key="pedido.id" class="cartao">
+        <header>
+          <div>
+            <h2>Pedido de {{ quando(pedido.criadoEm) }}</h2>
+            <p class="discreto">{{ pedido.id }}</p>
+          </div>
+          <span class="selo-status" :data-tom="tomDoStatus(pedido.status)">{{ pedido.status }}</span>
+        </header>
+
+        <ol v-if="posicaoDoPedido(pedido.status) !== null" class="andamento" :aria-label="`Situação: ${pedido.status}`">
+          <li v-for="(etapa, indice) in ETAPAS_DO_PEDIDO" :key="etapa" :class="{ feita: indice <= (posicaoDoPedido(pedido.status) ?? 0) }">{{ etapa }}</li>
+        </ol>
+
+        <ul>
+          <li v-if="!pedido.itens.length">Sem itens</li>
+          <li v-for="item in pedido.itens" :key="item.id">
+            <span>{{ item.quantidade }}x {{ item.titulo }}</span>
+            <span>{{ moeda(item.totalLinha) }}</span>
+          </li>
+          <li v-if="pedido.freteCobrado > 0 || pedido.freteNome" class="discreto"><span>{{ pedido.freteNome || "Frete" }}</span><span>{{ pedido.freteCobrado === 0 ? "Grátis" : moeda(pedido.freteCobrado) }}</span></li>
+          <li class="total"><span>Total{{ pedido.forma ? ` (${formaPagamento(pedido.forma)})` : "" }}</span><strong>{{ moeda(pedido.total) }}</strong></li>
+        </ul>
+        <p v-if="pedido.endereco" class="discreto">Entrega em {{ pedido.endereco }}{{ pedido.cep ? `, CEP ${pedido.cep}` : "" }}</p>
+        <p v-if="!simulaPagamento && aberto(pedido.status)" class="combinar">Vamos combinar o pagamento com você pelo contato da loja.</p>
+        <div class="acoes">
+          <button v-if="simulaPagamento && aberto(pedido.status)" type="button" class="botao" :disabled="agindo === pedido.id" @click="agir(pedido.id, 'pagar')">Simular pagamento</button>
+          <RouterLink v-if="recibo(pedido.status)" class="botao-linha" :to="`/recibo/${pedido.id}`">Ver recibo</RouterLink>
+          <button v-if="pedido.status === 'entregue'" type="button" class="botao-texto" :disabled="agindo === pedido.id" @click="agir(pedido.id, 'devolver')">Pedir devolução</button>
+          <template v-if="aberto(pedido.status)">
+            <button v-if="confirmando !== pedido.id" type="button" class="botao-texto" @click="confirmando = pedido.id">Cancelar pedido</button>
+            <span v-else class="confirmar">
+              Cancelar mesmo?
+              <button type="button" class="botao-linha" :disabled="agindo === pedido.id" @click="agir(pedido.id, 'cancelar')">Sim, cancelar</button>
+              <button type="button" class="botao-texto" @click="confirmando = ''">Não</button>
+            </span>
+          </template>
         </div>
-        <RouterLink class="linha" to="/conta">Minha conta</RouterLink>
-      </header>
-
-      <nav class="kpis" aria-label="Filtros">
-        <RouterLink v-for="item in filtros" :key="item.id" :to="{ path: '/conta/pedidos', query: { filtro: item.id } }" custom v-slot="{ href, navigate }">
-          <a :href="href" :aria-current="filtro === item.id ? 'page' : undefined" @click="navigate">
-            <strong>{{ item.total }}</strong>
-            <span>{{ item.nome }}</span>
-          </a>
-        </RouterLink>
-      </nav>
-
-      <p v-if="carregando">Carregando os pedidos...</p>
-      <p v-else-if="erro" class="aviso" role="alert">
-        {{ erro }}
-        <button type="button" @click="carregar">Tentar de novo</button>
-      </p>
-      <template v-else>
-        <p v-if="ok" class="ok" role="status">{{ ok }}</p>
-        <p v-if="!pedidos.length" class="vazio">
-          {{ total === 0 ? "Nenhum pedido por aqui." : "Nenhum pedido nesse filtro." }}
-          <RouterLink class="botao" to="/produtos">Ver produtos</RouterLink>
-        </p>
-        <article v-for="pedido in pedidos" :key="pedido.id" class="cartao">
-          <div class="topo">
-            <div>
-              <strong>{{ pedido.id }}</strong>
-              <p class="intro">{{ quando(pedido.criadoEm) }}{{ pedido.forma ? ` · ${pedido.forma}` : "" }}</p>
-            </div>
-            <span class="selo">{{ pedido.status }}</span>
-          </div>
-          <p v-if="!pedido.itens.length">Sem itens</p>
-          <ul v-else>
-            <li v-for="item in pedido.itens" :key="item.id">
-              <span>{{ item.titulo }} × {{ item.quantidade }}</span>
-              <strong>{{ moeda(item.totalLinha) }}</strong>
-            </li>
-          </ul>
-          <p v-if="pedido.endereco" class="intro">Entrega: {{ pedido.endereco }}{{ pedido.cep ? ` · CEP ${pedido.cep}` : "" }}</p>
-          <p v-if="pedido.freteCobrado > 0 || pedido.freteNome" class="intro">{{ pedido.freteNome || "Frete" }} · {{ moeda(pedido.freteCobrado) }}</p>
-          <p class="total"><span>Total</span><strong>{{ moeda(pedido.total) }}</strong></p>
-          <div class="acoes">
-            <button v-if="simulaPagamento && aberto(pedido.status)" type="button" class="botao" :disabled="agindo === pedido.id" @click="agir(pedido.id, 'pagar')">Simular pagamento</button>
-            <p v-if="!simulaPagamento && aberto(pedido.status)" class="intro">Combinamos o pagamento pelo contato da loja.</p>
-            <button v-if="aberto(pedido.status)" type="button" class="linha" :disabled="agindo === pedido.id" @click="agir(pedido.id, 'cancelar')">Cancelar</button>
-            <button v-if="pedido.status === 'entregue'" type="button" class="linha" :disabled="agindo === pedido.id" @click="agir(pedido.id, 'devolver')">Pedir devolução</button>
-            <RouterLink v-if="recibo(pedido.status)" class="linha" :to="`/recibo/${pedido.id}`">Recibo</RouterLink>
-          </div>
-        </article>
-      </template>
-    </template>
-  </main>
+      </article>
+    </div>
+  </MolduraConta>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
+import { Check } from "@lucide/vue";
+import AvisoErro from "./AvisoErro.vue";
+import EstadoVazio from "./EstadoVazio.vue";
+import FiltrosConta from "./FiltrosConta.vue";
+import MolduraConta from "./MolduraConta.vue";
+import { ETAPAS_DO_PEDIDO, formaPagamento, posicaoDoPedido, tomDoStatus } from "./pedidos";
 import { lerToken } from "./sessao";
+import { dataCurta, moeda, paraCampoDataHora } from "../../shared/formato";
 import { requisitar } from "../../shared/http";
 
 interface ItemPedido {
@@ -95,6 +91,7 @@ const carregando = ref(false);
 const erro = ref("");
 const ok = ref("");
 const agindo = ref("");
+const confirmando = ref("");
 const simulaPagamento = ref(false);
 const total = ref(0);
 const abertos = ref(0);
@@ -122,14 +119,8 @@ function recibo(status: string) {
   return status !== "aguardando pagamento" && status !== "novo" && status !== "cancelado";
 }
 
-function moeda(valor: number) {
-  return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
-
 function quando(iso: string) {
-  const data = new Date(iso);
-  const parte = (numero: number) => String(numero).padStart(2, "0");
-  return `${parte(data.getDate())}/${parte(data.getMonth() + 1)}/${data.getFullYear()} ${parte(data.getHours())}:${parte(data.getMinutes())}`;
+  return dataCurta(paraCampoDataHora(new Date(iso)));
 }
 
 async function carregar() {
@@ -196,6 +187,7 @@ async function agir(id: string, acao: "pagar" | "cancelar" | "devolver") {
     erro.value = "Não foi possível atualizar o pedido.";
   } finally {
     agindo.value = "";
+    confirmando.value = "";
   }
 }
 
@@ -216,137 +208,93 @@ watch(filtro, () => {
 </script>
 
 <style scoped>
-.miolo {
-  width: min(720px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.5rem 0 2.5rem;
-  color: #1b2430;
-  font-family: "Segoe UI", sans-serif;
+.aviso-ok {
+  margin-bottom: 1.25rem;
 }
 
-.cabeca,
-.topo,
-.acoes,
-.total {
+.lista,
+.cartao,
+ul {
+  display: grid;
+  gap: 1.1rem;
+}
+
+header {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
+  gap: 0.5rem 1rem;
+  align-items: start;
   justify-content: space-between;
 }
 
-.olho {
-  margin: 0;
-  color: #c65a12;
-  font-weight: 800;
+h2 {
+  font-size: 1.2rem !important;
 }
 
-h1 {
-  margin: 0.15rem 0 0;
+header .discreto {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
-.intro {
-  color: #5c6b7a;
-}
-
-.kpis {
+.andamento {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 0.5rem;
-  margin: 1rem 0;
-}
-
-.kpis a,
-.cartao,
-.vazio {
-  border-radius: 18px;
-  background: #fff;
-}
-
-.kpis a {
-  display: grid;
-  min-height: 64px;
-  padding: 0.55rem 0.75rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.kpis a[aria-current="page"] {
-  outline: 2px solid #e8772a;
-}
-
-.cartao,
-.vazio {
-  display: grid;
-  gap: 0.55rem;
-  margin-bottom: 0.85rem;
-  padding: 1rem;
-}
-
-ul {
-  display: grid;
-  gap: 0.35rem;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-li {
+.andamento li {
+  padding-top: 0.45rem;
+  border-top: 6px solid var(--linha);
+  color: var(--tinta-suave);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.andamento .feita {
+  border-color: var(--verde);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+ul {
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul li {
   display: flex;
+  gap: 1rem;
   justify-content: space-between;
-  gap: 0.75rem;
 }
 
-.selo {
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: #f7f4ee;
-  font-weight: 800;
+.total {
+  margin-top: 0.3rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--linha);
+  font-weight: 600;
 }
 
-.botao,
-.linha,
-.aviso button {
-  min-height: 44px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
+.total strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
 }
 
-.botao,
-.aviso button {
-  display: inline-flex;
+.combinar {
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--raio-campo);
+  background: var(--laranja-claro);
+}
+
+.acoes,
+.confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   align-items: center;
-  justify-content: center;
-  padding: 0 1rem;
-  background: #e8772a;
-  color: #fff;
-  text-decoration: none;
-}
-
-.linha {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 1rem;
-  background: transparent;
-  color: #0f6e6e;
-  text-decoration: none;
-}
-
-.aviso {
-  color: #9b2c2c;
-}
-
-.ok {
-  color: #0f6e6e;
-  font-weight: 800;
-}
-
-.botao:disabled,
-.linha:disabled {
-  opacity: 0.7;
-  cursor: wait;
 }
 </style>

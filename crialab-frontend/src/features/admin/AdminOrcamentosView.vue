@@ -126,7 +126,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.miolo { width: min(860px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: "Segoe UI", sans-serif; }
+.miolo { width: min(860px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: var(--fonte); }
 .cabeca, .linha-lista { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
 .olho { margin: 0; color: #c65a12; font-weight: 800; }
 h1, h2 { margin: 0.15rem 0 0; }

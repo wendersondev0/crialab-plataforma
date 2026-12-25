@@ -1,225 +1,202 @@
 <template>
-  <div class="loja">
-    <main class="miolo">
-      <p v-if="carregando" class="aviso">Carregando a peça...</p>
-      <p v-else-if="naoEncontrado" class="vazio">Não encontrei essa peça.</p>
-      <Message v-else-if="erro" severity="error" :closable="false">
-        {{ erro }}
-        <Button class="tentar" label="Tentar de novo" @click="carregar" />
-      </Message>
+  <div class="miolo">
+    <p v-if="carregando" class="carregando" role="status">Carregando a peça...</p>
+    <EstadoVazio v-else-if="naoEncontrado" titulo="Não encontramos essa peça" texto="Ela pode ter saído da vitrine. Veja o que está disponível agora.">
+      <RouterLink class="botao" to="/produtos">Ver as peças</RouterLink>
+    </EstadoVazio>
+    <AvisoErro v-else-if="erro" :texto="erro" @tentar="carregar" />
 
-      <template v-else-if="dados">
-        <div class="ficha">
-          <div class="galeria">
-            <button class="principal" type="button" @click="zoom = true">
-              <img :src="caminhoMidia(fotoAtual?.arquivo)" :alt="fotoAtual?.legenda || dados.titulo" />
-            </button>
-            <div v-if="dados.fotos.length" class="miniaturas">
-              <button
-                v-for="foto in dados.fotos"
-                :key="foto.id"
-                type="button"
-                class="mini"
-                :class="{ ativa: foto.id === fotoAtual?.id }"
-                @click="fotoId = foto.id"
-              >
-                <img :src="caminhoMidia(foto.arquivo)" :alt="foto.legenda" />
-              </button>
-            </div>
-            <p class="legenda">{{ (fotoAtual?.legenda || dados.titulo) }} · sessão {{ dados.sessao }}</p>
-          </div>
+    <template v-else-if="dados">
+      <nav class="trilha" aria-label="Você está em">
+        <RouterLink to="/">Início</RouterLink>
+        <ChevronRight :size="16" aria-hidden="true" />
+        <RouterLink :to="{ path: '/produtos', query: { ModalidadeFiltro: dados.modalidadeId } }">{{ dados.modalidadeNome || dados.modalidadeId }}</RouterLink>
+        <ChevronRight :size="16" aria-hidden="true" />
+        <span aria-current="page">{{ dados.titulo }}</span>
+      </nav>
 
-          <div class="info">
-            <p class="tag">{{ dados.modalidadeNome || dados.modalidadeId }}</p>
-            <p class="tema">{{ dados.categoriaNome || dados.categoriaId }}</p>
-            <h1>{{ dados.titulo }}</h1>
-            <p v-if="dados.oferta && dados.precoComparativo > dados.preco" class="oferta">Oferta</p>
-            <p class="preco">
-              {{ moeda(dados.preco) }}
-              <s v-if="dados.precoComparativo > dados.preco">{{ moeda(dados.precoComparativo) }}</s>
-            </p>
-            <p v-if="personalizado" class="vista">Preço médio. O valor final sai depois do orçamento.</p>
-            <template v-else-if="dados.aVista">
-              <p class="vista">À vista {{ moeda(precoVista) }} no PIX ou boleto</p>
-              <p class="discreto">{{ dados.parcelas }} x de {{ moeda(parcela) }} no cartão, sem o desconto à vista</p>
-            </template>
-            <p>{{ textoPrazo(prazoItem) }}</p>
-            <p class="meta">
-              <span>{{ estoqueTexto }}</span>
-              <span>{{ pesoTexto }}</span>
-              <span>{{ dados.medidas }}</span>
-            </p>
-            <p>{{ dados.descricao }}</p>
-
-            <section v-for="eixo in dados.variacoes" :key="eixo.id" class="bloco">
-              <h2>{{ eixo.nome }}</h2>
-              <div v-if="eixo.tipo === 'cor'" class="amostras">
-                <button
-                  v-for="opc in eixo.opcoes"
-                  :key="opc.id"
-                  type="button"
-                  class="amostra"
-                  :class="{ ativa: escolha[eixo.id] === opc.nome }"
-                  :style="{ background: opc.hex }"
-                  :title="opc.nome"
-                  @click="escolha[eixo.id] = opc.nome"
-                />
-              </div>
-              <div v-else class="opcoes">
-                <button
-                  v-for="opc in eixo.opcoes"
-                  :key="opc.id"
-                  type="button"
-                  class="opcao"
-                  :class="{ ativa: escolha[eixo.id] === opc.nome }"
-                  @click="escolha[eixo.id] = opc.nome"
-                >{{ opc.nome }}</button>
-              </div>
-              <p>{{ escolha[eixo.id] }}</p>
-            </section>
-
-            <section v-if="dados.cores.length" class="bloco">
-              <h2>Cores</h2>
-              <div class="amostras">
-                <span v-for="cor in dados.cores" :key="cor.id" class="amostra fixa" :style="{ background: cor.hex }" :title="cor.nome" />
-              </div>
-              <p>{{ dados.cores.map(c => c.nome).join(", ") }}</p>
-            </section>
-
-            <section v-if="dados.tamanhos.length" class="bloco">
-              <h2>Tamanhos</h2>
-              <p>{{ dados.tamanhos.map(t => t.nome).join(", ") }}</p>
-            </section>
-
-            <section v-if="dados.personalizavel && dados.etapas.length" class="bloco">
-              <h2>Personalização</h2>
-              <label v-for="etapa in dados.etapas" :key="etapa.id" class="etapa">
-                {{ etapa.nome }}<template v-if="etapa.acresce > 0"> · +{{ moeda(etapa.acresce) }}</template>
-                <span v-if="etapa.tipo === 'arquivo'" class="arquivo">
-                  <input type="file" accept="image/*" @change="nomeArquivo(etapa.id, $event)" />
-                  <span>{{ arquivos[etapa.id] || "Nenhuma imagem" }}</span>
-                </span>
-                <input v-else-if="etapa.tipo === 'numero'" v-model="etapaValores[etapa.id]" type="number" min="1" />
-                <input v-else v-model="etapaValores[etapa.id]" type="text" />
-              </label>
-            </section>
-
-            <div v-if="!personalizado" class="compra">
-              <div class="qtd">
-                <span>Quantidade</span>
-                <button type="button" aria-label="Diminuir quantidade" @click="definirQuantidade(qtd - 1)">−</button>
-                <input v-model.number="qtd" type="number" min="1" :max="maxQtd" aria-label="Quantidade" @change="definirQuantidade(qtd)" />
-                <button type="button" aria-label="Aumentar quantidade" @click="definirQuantidade(qtd + 1)">+</button>
-              </div>
-              <p v-if="erroCompra" class="erro-compra">{{ erroCompra }}</p>
-              <button class="comprar" type="button" :disabled="esgotado || enviando" @click="adicionar('checkout')">{{ esgotado ? "Esgotado" : "Comprar agora" }}</button>
-              <button class="opcao" type="button" :disabled="esgotado || enviando" @click="adicionar('toast')">Adicionar ao carrinho</button>
-            </div>
-
-            <div class="acoes">
-              <button
-                type="button"
-                class="opcao"
-                :class="{ ativo: favorito }"
-                :aria-pressed="favorito ? 'true' : 'false'"
-                :disabled="enviandoFavorito"
-                @click="alternarFavorito"
-              >{{ favorito ? "Nos favoritos" : "Salvar nos favoritos" }}</button>
-            </div>
-            <p v-if="erroFavorito" class="erro-compra">{{ erroFavorito }}</p>
+      <div class="ficha">
+        <div class="galeria">
+          <button class="principal" type="button" aria-label="Ampliar a foto" @click="zoom = true">
+            <img :src="caminhoMidia(fotoAtual?.arquivo)" :alt="fotoAtual?.legenda || dados.titulo" />
+            <span class="lupa"><ZoomIn :size="20" aria-hidden="true" /></span>
+          </button>
+          <div v-if="dados.fotos.length > 1" class="miniaturas">
             <button
-              v-if="podeOrcar"
+              v-for="(foto, indice) in dados.fotos"
+              :key="foto.id"
               type="button"
-              class="orcamento"
-              :disabled="enviandoOrcamento"
-              @click="pedirOrcamento"
-            >Pedir orçamento</button>
-            <p v-if="erroOrcamento" class="erro-compra">{{ erroOrcamento }}</p>
-
-            <p class="canais" v-if="whats || dados.shopee || dados.mercadoLivre">
-              <a v-if="whats" :href="whats" target="_blank" rel="noopener">WhatsApp</a>
-              <a v-if="dados.shopee" :href="dados.shopee" target="_blank" rel="noopener">Shopee</a>
-              <a v-if="dados.mercadoLivre" :href="dados.mercadoLivre" target="_blank" rel="noopener">Mercado Livre</a>
-            </p>
-
-            <section class="frete">
-              <h2>Calcular frete</h2>
-              <form class="frete-form" @submit.prevent="cotarFrete">
-                <input v-model="cep" type="text" inputmode="numeric" maxlength="9" placeholder="00000-000" aria-label="CEP" />
-                <button class="comprar" type="submit" :disabled="cotando">Cotar</button>
-              </form>
-              <p v-if="erroFrete" class="erro-compra">{{ erroFrete }}</p>
-              <p v-for="op in opcoesFrete" :key="op.id">
-                <strong>{{ op.nome }}</strong> · {{ textoPrecoFrete(op) }} · {{ textoPrazoFrete(op.dias) }}
-                <span v-if="op.descricao" class="frete-desc">{{ op.descricao }}</span>
-              </p>
-            </section>
+              :aria-label="`Ver foto ${indice + 1}`"
+              :aria-pressed="foto.id === fotoAtual?.id"
+              @click="fotoId = foto.id"
+            >
+              <img :src="caminhoMidia(foto.arquivo)" alt="" />
+            </button>
           </div>
         </div>
 
-        <div class="painel">
-          <section class="cartao">
-            <h2>Perguntas</h2>
-            <p v-if="!dados.perguntas.length" class="discreto">Nenhuma pergunta ainda.</p>
-            <article v-for="p in dados.perguntas" :key="p.id" class="pergunta">
-              <strong>{{ p.autor }}</strong>
-              <p>{{ p.texto }}</p>
-              <p v-if="p.respondida" class="resposta"><strong>Cria Lab</strong> {{ p.resposta }}</p>
-              <p v-else class="discreto">Aguardando resposta</p>
-            </article>
-            <form class="pergunta-form" @submit.prevent="enviarPergunta">
-              <label class="etapa">Sua pergunta
-                <input v-model="textoPergunta" type="text" required placeholder="Escreva sua pergunta" />
-              </label>
-              <button class="comprar" type="submit" :disabled="enviandoPergunta">Enviar</button>
-              <p v-if="erroPergunta" class="erro-compra">{{ erroPergunta }}</p>
+        <div class="info">
+          <div class="titulo">
+            <h1>{{ dados.titulo }}</h1>
+            <button class="favorito" type="button" :aria-label="favorito ? 'Remover dos favoritos' : 'Salvar nos favoritos'" :title="favorito ? 'Remover dos favoritos' : 'Salvar nos favoritos'" :aria-pressed="favorito" :disabled="enviandoFavorito" @click="alternarFavorito">
+              <Heart :size="24" :fill="favorito ? 'currentColor' : 'none'" aria-hidden="true" />
+            </button>
+          </div>
+          <p v-if="erroFavorito" class="erro-campo" role="alert">{{ erroFavorito }}</p>
+          <a v-if="dados.avaliacoes.length" class="nota" href="#avaliacoes">
+            <EstrelasNota :nota="notaMedia" /> {{ numero(notaMedia) }} ({{ dados.avaliacoes.length }} {{ dados.avaliacoes.length === 1 ? "avaliação" : "avaliações" }})
+          </a>
+
+          <div class="valores">
+            <s v-if="dados.precoComparativo > dados.preco">{{ moeda(dados.precoComparativo) }}</s>
+            <p class="preco">{{ moeda(dados.preco) }} <span v-if="dados.oferta && dados.precoComparativo > dados.preco">Oferta</span></p>
+            <p v-if="personalizado" class="discreto">Preço médio. O valor final sai no orçamento, sem compromisso.</p>
+            <template v-else-if="dados.aVista">
+              <p class="vista">{{ moeda(precoVista) }} no Pix ou boleto</p>
+              <p class="discreto">ou {{ dados.parcelas }}x de {{ moeda(parcela) }} no cartão</p>
+            </template>
+          </div>
+
+          <ul class="prazos">
+            <li><Truck :size="20" aria-hidden="true" />{{ textoPrazo(dados) }}</li>
+            <li><Package :size="20" aria-hidden="true" />{{ estoqueTexto }}</li>
+          </ul>
+
+          <fieldset v-for="eixo in dados.variacoes" :key="eixo.id" class="eixo">
+            <legend>{{ eixo.nome }}: <span>{{ escolha[eixo.id] }}</span></legend>
+            <button
+              v-for="opc in eixo.opcoes"
+              :key="opc.id"
+              type="button"
+              :class="eixo.tipo === 'cor' ? 'amostra' : 'opcao'"
+              :aria-label="opc.nome"
+              :aria-pressed="escolha[eixo.id] === opc.nome"
+              :title="opc.nome"
+              @click="escolha[eixo.id] = opc.nome"
+            >
+              <span v-if="eixo.tipo === 'cor'" :style="{ background: opc.hex }"></span>
+              <template v-else>{{ opc.nome }}</template>
+            </button>
+          </fieldset>
+
+          <section v-if="dados.personalizavel && dados.etapas.length" class="formulario personalizar">
+            <h2>Personalize a sua</h2>
+            <label v-for="etapa in dados.etapas" :key="etapa.id" class="campo">
+              <span>{{ etapa.nome }}<template v-if="etapa.acresce > 0"> (+{{ moeda(etapa.acresce) }})</template></span>
+              <span v-if="etapa.tipo === 'arquivo'" class="arquivo">
+                <input class="so-leitor" type="file" accept="image/*" @change="nomeArquivo(etapa.id, $event)" />
+                <span class="botao-linha"><ImageUp :size="20" aria-hidden="true" />Escolher imagem</span>
+                <small>{{ arquivos[etapa.id] || "Nenhuma imagem" }}</small>
+              </span>
+              <input v-else-if="etapa.tipo === 'numero'" v-model="etapaValores[etapa.id]" type="number" min="1" />
+              <input v-else v-model="etapaValores[etapa.id]" type="text" />
+            </label>
+          </section>
+
+          <div v-if="!personalizado" class="compra">
+            <SeletorQuantidade v-if="!esgotado" :model-value="qtd" :maximo="maxQtd" @update:model-value="definirQuantidade" />
+            <button class="botao" type="button" :disabled="esgotado || enviando" @click="adicionar('checkout')">{{ esgotado ? "Esgotado" : "Comprar agora" }}</button>
+            <button v-if="!esgotado" class="botao-linha" type="button" :disabled="enviando" @click="adicionar('toast')"><ShoppingCart :size="20" aria-hidden="true" />Adicionar ao carrinho</button>
+          </div>
+          <p v-if="erroCompra" class="erro-campo" role="alert">{{ erroCompra }}</p>
+
+          <button v-if="podeOrcar" type="button" :class="personalizado ? 'botao' : 'botao-linha'" :disabled="enviandoOrcamento" @click="pedirOrcamento">
+            {{ enviandoOrcamento ? "Enviando o pedido..." : "Pedir orçamento" }}
+          </button>
+          <p v-if="erroOrcamento" class="erro-campo" role="alert">{{ erroOrcamento }}</p>
+
+          <section class="frete">
+            <h2>Calcule o frete</h2>
+            <form @submit.prevent="cotarFrete">
+              <input :value="cep" type="text" inputmode="numeric" maxlength="9" autocomplete="postal-code" placeholder="00000-000" aria-label="CEP" @input="digitarCep" />
+              <button class="botao-linha" type="submit" :disabled="cotando">{{ cotando ? "Calculando..." : "Calcular" }}</button>
             </form>
+            <p v-if="erroFrete" class="erro-campo" role="alert">{{ erroFrete }}</p>
+            <ul v-if="opcoesFrete.length" role="status">
+              <li v-for="op in opcoesFrete" :key="op.id">
+                <span><strong>{{ op.nome }}</strong> em {{ diasUteis(op.dias) }}<small v-if="op.descricao">{{ op.descricao }}</small></span>
+                <strong>{{ textoPrecoFrete(op) }}</strong>
+              </li>
+            </ul>
           </section>
-          <section class="cartao">
-            <h2>Avaliações</h2>
-            <p v-if="!dados.avaliacoes.length" class="discreto">Sem avaliações ainda.</p>
-            <article v-for="a in dados.avaliacoes" :key="a.id">
-              <p><strong>{{ a.autor }}</strong> {{ a.nota }}/5</p>
-              <p>{{ a.texto }}</p>
-            </article>
-          </section>
-        </div>
 
-        <section v-if="dados.relacionados.length" class="relacionados">
-          <h2>Relacionados</h2>
-          <div class="grade">
-            <RouterLink v-for="p in dados.relacionados" :key="p.id" class="peca" :to="`/produto/${p.id}`">
-              <img :src="caminhoMidia(p.foto)" :alt="p.titulo" />
-              <p class="tag">{{ p.modalidadeNome }}</p>
-              <h3>{{ p.titulo }}</h3>
-              <p class="preco">{{ moeda(p.preco) }}</p>
-              <p v-if="p.modalidadeId === 'personalizado'" class="media">Preço médio · fecha no orçamento</p>
-              <p>{{ textoPrazo({ ...p, maisVendido: false, categoriaNome: "" }) }}</p>
-            </RouterLink>
-          </div>
+          <p v-if="whats || dados.shopee || dados.mercadoLivre" class="canais">
+            <a v-if="whats" :href="whats" target="_blank" rel="noopener"><MessageCircle :size="20" aria-hidden="true" />Tirar dúvida no WhatsApp</a>
+            <a v-if="dados.shopee" :href="dados.shopee" target="_blank" rel="noopener">Shopee</a>
+            <a v-if="dados.mercadoLivre" :href="dados.mercadoLivre" target="_blank" rel="noopener">Mercado Livre</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="detalhes">
+        <section>
+          <h2>Sobre a peça</h2>
+          <p class="descricao">{{ dados.descricao }}</p>
+          <dl>
+            <div v-for="item in caracteristicas" :key="item.nome"><dt>{{ item.nome }}</dt><dd>{{ item.valor }}</dd></div>
+          </dl>
         </section>
 
-        <button v-if="zoom" class="zoom" type="button" @click="zoom = false">
-          <img :src="caminhoMidia(fotoAtual?.arquivo)" alt="" />
-        </button>
-        <p v-if="toast" class="toast" role="status">
-          <strong>Adicionado ao carrinho</strong>
-          <RouterLink to="/carrinho">Ver carrinho</RouterLink>
-          <RouterLink to="/checkout">Finalizar</RouterLink>
-        </p>
-      </template>
-    </main>
+        <section id="avaliacoes">
+          <h2>Avaliações</h2>
+          <p v-if="!dados.avaliacoes.length" class="discreto">Esta peça ainda não foi avaliada.</p>
+          <article v-for="a in dados.avaliacoes" :key="a.id">
+            <p class="autor"><strong>{{ a.autor }}</strong> <EstrelasNota :nota="a.nota" /></p>
+            <p>{{ a.texto }}</p>
+          </article>
+        </section>
+
+        <section class="perguntas">
+          <h2>Perguntas</h2>
+          <form @submit.prevent="enviarPergunta">
+            <input v-model="textoPergunta" type="text" required placeholder="Escreva sua pergunta" aria-label="Sua pergunta" />
+            <button class="botao-linha" type="submit" :disabled="enviandoPergunta">{{ enviandoPergunta ? "Enviando..." : "Perguntar" }}</button>
+          </form>
+          <p v-if="erroPergunta" class="erro-campo" role="alert">{{ erroPergunta }}</p>
+          <p v-if="!dados.perguntas.length" class="discreto">Ninguém perguntou ainda. A oficina responde aqui mesmo.</p>
+          <article v-for="p in dados.perguntas" :key="p.id">
+            <p><strong>{{ p.texto }}</strong></p>
+            <p class="discreto">{{ p.autor }}</p>
+            <p v-if="p.respondida" class="resposta"><strong>Cria Lab:</strong> {{ p.resposta }}</p>
+            <p v-else class="resposta discreto">Aguardando resposta</p>
+          </article>
+        </section>
+      </div>
+
+      <section v-if="dados.relacionados.length" class="relacionados">
+        <h2>Você também pode gostar</h2>
+        <div class="grade-pecas">
+          <CartaoProduto v-for="p in dados.relacionados" :key="p.id" :peca="p" />
+        </div>
+      </section>
+
+      <dialog ref="janelaZoom" class="zoom" aria-label="Foto ampliada" @close="zoom = false" @click="zoom = false">
+        <img :src="caminhoMidia(fotoAtual?.arquivo)" :alt="fotoAtual?.legenda || dados.titulo" />
+        <button type="button" aria-label="Fechar a foto"><X :size="24" aria-hidden="true" /></button>
+      </dialog>
+      <div v-if="toast" class="toast" role="status">
+        <Check :size="22" aria-hidden="true" />
+        <strong>Adicionado ao carrinho</strong>
+        <RouterLink to="/carrinho">Ver carrinho</RouterLink>
+      </div>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
-import Button from "primevue/button";
-import Message from "primevue/message";
-import { caminhoMidia, moeda, textoPrazo, type DestaqueHome } from "./home";
+import { Check, ChevronRight, Heart, ImageUp, MessageCircle, Package, ShoppingCart, Truck, X, ZoomIn } from "@lucide/vue";
+import AvisoErro from "./AvisoErro.vue";
+import CartaoProduto from "./CartaoProduto.vue";
+import EstadoVazio from "./EstadoVazio.vue";
+import EstrelasNota from "./EstrelasNota.vue";
+import SeletorQuantidade from "./SeletorQuantidade.vue";
+import { caminhoMidia, moeda, textoPrazo } from "./home";
+import { NOME_DA_LOJA } from "../../app/titulos";
 import { useCarrinho, type ItemCarrinho } from "./carrinho";
 import { lerToken, useFavoritos } from "./favoritos";
+import { diasUteis, mascaraCep, numero } from "../../shared/formato";
 import { requisitar } from "../../shared/http";
 
 interface Foto {
@@ -303,6 +280,8 @@ interface Ficha {
   relacionados: Relacionado[];
 }
 
+const MEDIDA_PENDENTE = "a confirmar";
+const TAMANHO_UNICO = "Único";
 const route = useRoute();
 const router = useRouter();
 const carrinho = useCarrinho();
@@ -313,6 +292,7 @@ const erro = ref("");
 const naoEncontrado = ref(false);
 const fotoId = ref<number | null>(null);
 const zoom = ref(false);
+const janelaZoom = ref<HTMLDialogElement | null>(null);
 const escolha = reactive<Record<string, string>>({});
 const arquivos = reactive<Record<string, string>>({});
 const etapaValores = reactive<Record<string, string>>({});
@@ -348,20 +328,32 @@ const estoqueTexto = computed(() => {
   if (personalizado.value) return "Sob encomenda";
   if (sobDemanda.value) return "Impressão após o pedido";
   if (dados.value.situacao === "esgotado" || dados.value.estoque <= 0) return "Sem unidade pronta";
-  return `${dados.value.estoque} em estoque`;
+  return dados.value.estoque === 1 ? "Última unidade pronta" : `${dados.value.estoque} unidades prontas`;
 });
-const pesoTexto = computed(() => (dados.value ? `${dados.value.peso.toLocaleString("pt-BR")} g` : ""));
+const notaMedia = computed(() => {
+  const avaliacoes = dados.value?.avaliacoes ?? [];
+  if (!avaliacoes.length) return 0;
+  return avaliacoes.reduce((soma, item) => soma + item.nota, 0) / avaliacoes.length;
+});
+const caracteristicas = computed(() => {
+  const peca = dados.value;
+  if (!peca) return [];
+  const temEscolhaDeCor = peca.variacoes.some((eixo) => eixo.tipo === "cor");
+  const tamanhos = peca.tamanhos.map((item) => item.nome).filter((nome) => nome !== TAMANHO_UNICO);
+  return [
+    { nome: "Tema", valor: peca.categoriaNome || peca.categoriaId },
+    { nome: "Peso", valor: peca.peso > 0 ? `${numero(peca.peso)} g` : "" },
+    { nome: "Medidas", valor: peca.medidas === MEDIDA_PENDENTE ? "" : peca.medidas },
+    { nome: "Tamanhos", valor: tamanhos.join(", ") },
+    { nome: "Cores", valor: temEscolhaDeCor ? "" : peca.cores.map((item) => item.nome).join(", ") },
+  ].filter((item) => item.valor);
+});
 const esgotado = computed(() => {
   if (!dados.value || personalizado.value || sobDemanda.value) return false;
   return dados.value.situacao === "esgotado" || dados.value.estoque <= 0;
 });
 const maxQtd = computed(() => (dados.value && dados.value.estoque > 0 ? dados.value.estoque : 99));
 const fotoAtual = computed(() => dados.value?.fotos.find(f => f.id === fotoId.value) ?? dados.value?.fotos[0] ?? null);
-const prazoItem = computed(() => {
-  const item = dados.value;
-  if (!item) return {} as DestaqueHome;
-  return { ...item, foto: null, maisVendido: false };
-});
 const whats = computed(() => {
   if (!dados.value) return "";
   const base = dados.value.whatsapp || "https://wa.me/";
@@ -448,7 +440,7 @@ async function adicionar(destino: "checkout" | "toast") {
     });
     if (!resposta.ok) throw new Error("falha");
     const item = (await resposta.json()) as ItemCarrinho & { destino: string };
-    carrinho.adicionar(item);
+    carrinho.adicionar({ ...item, foto: dados.value.fotos[0]?.arquivo ?? null });
     if (item.destino === "checkout") {
       toast.value = false;
       await router.push("/checkout");
@@ -467,12 +459,14 @@ async function adicionar(destino: "checkout" | "toast") {
 }
 
 function textoPrecoFrete(op: OpcaoFrete) {
-  if (op.gratis || op.preco === 0) return "grátis";
-  return `R$ ${op.preco.toFixed(2).replace(".", ",")}`;
+  if (op.gratis || op.preco === 0) return "Grátis";
+  return moeda(op.preco);
 }
 
-function textoPrazoFrete(dias: number) {
-  return dias === 1 ? "1 dia útil" : `${dias} dias úteis`;
+function digitarCep(evento: Event) {
+  if (!(evento.target instanceof HTMLInputElement)) return;
+  cep.value = mascaraCep(evento.target.value);
+  evento.target.value = cep.value;
 }
 
 async function cotarFrete() {
@@ -635,6 +629,7 @@ async function carregar() {
     if (!resposta.ok) throw new Error("falha");
     const ficha = (await resposta.json()) as Ficha;
     dados.value = ficha;
+    document.title = `${ficha.titulo} | ${NOME_DA_LOJA}`;
     preparar(ficha);
     await sincronizarFavorito(ficha.id);
   } catch {
@@ -644,316 +639,511 @@ async function carregar() {
   }
 }
 
-watch(() => route.params.id, () => void carregar());
+watch(zoom, (abrir) => {
+  if (abrir) janelaZoom.value?.showModal();
+  else janelaZoom.value?.close();
+});
+watch(() => route.params.id, (id) => {
+  if (id) void carregar();
+});
 onBeforeUnmount(() => window.clearTimeout(toastTimer));
 void carregar();
 </script>
 
 <style scoped>
-.loja {
-  min-height: 100vh;
-  color: #1b2430;
-  background: #f7f4ee;
-  font-family: "Segoe UI", sans-serif;
+.carregando {
+  min-height: 60vh;
 }
 
-.marca,
-.miolo {
-  width: min(1120px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.25rem 0 2.5rem;
+.trilha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.4rem;
+  align-items: center;
+  margin: -0.75rem 0 1rem;
+  color: var(--tinta-suave);
+  font-size: 0.925rem;
 }
 
-.ficha,
-.painel,
-.grade {
+.trilha a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: inherit;
+}
+
+.ficha {
   display: grid;
-  gap: 1rem;
+  gap: 1.75rem;
 }
 
-.info,
-.cartao,
-.peca,
-.vazio {
-  background: #fff;
-  border: 2px solid #eadfce;
-  border-radius: 16px;
-}
-
-.info,
-.cartao,
-.vazio {
-  padding: 1rem;
-}
-
-.principal,
-.mini,
-.amostra,
-.opcao,
-.zoom {
-  border: 2px solid #eadfce;
-  background: #fff;
+.galeria {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
 }
 
 .principal {
+  position: relative;
   width: 100%;
   padding: 0;
-  border-radius: 18px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--raio);
+  background: var(--fundo-suave);
   cursor: zoom-in;
 }
 
-.principal img,
-.peca img {
+.principal img {
+  display: block;
   width: 100%;
-  max-height: 320px;
-  object-fit: contain;
+  aspect-ratio: 1;
+  object-fit: cover;
 }
 
-.miniaturas,
-.amostras,
-.opcoes,
-.canais {
+.lupa {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--tinta);
+}
+
+.miniaturas {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding: 3px;
 }
 
-.mini {
-  width: 64px;
-  height: 64px;
+.miniaturas button {
+  flex: none;
+  width: 76px;
+  height: 76px;
   padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
   border-radius: 10px;
+  background: none;
+  cursor: pointer;
 }
 
-.mini img {
+.miniaturas button[aria-pressed="true"] {
+  border-color: var(--acao);
+}
+
+.miniaturas img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.mini.ativa,
-.opcao.ativa,
-.opcao.ativo,
-.amostra.ativa {
-  border-color: #e8772a;
-}
-
-.acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.orcamento {
-  min-height: 44px;
-  padding: 0.4rem 0.8rem;
-  border: 0;
-  border-radius: 999px;
-  background: #148f93;
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-}
-
-.orcamento:disabled {
-  opacity: 0.55;
-}
-
-.pergunta-form {
+.info {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
+  gap: 1.25rem;
+  align-content: start;
+  min-width: 0;
 }
 
-.pergunta-form input {
-  width: 100%;
-  box-sizing: border-box;
+.titulo {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+  justify-content: space-between;
 }
 
-.pergunta-form .comprar {
+.favorito {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.favorito:hover {
+  border-color: var(--tinta);
+}
+
+.favorito[aria-pressed="true"] {
+  color: #c32f1f;
+}
+
+.nota {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
   width: fit-content;
+  margin-top: -0.75rem;
+  color: var(--tinta-suave);
 }
 
-.frete,
-.frete-form {
+.valores s {
+  color: var(--tinta-suave);
+}
+
+.preco {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  font-family: var(--fonte-titulo);
+  font-size: 2.3rem;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.preco span {
+  padding: 0.15rem 0.6rem;
+  border-radius: 6px;
+  background: var(--laranja);
+  font-family: var(--fonte);
+  font-size: 0.925rem;
+  font-weight: 650;
+}
+
+.vista {
+  margin-top: 0.35rem;
+  color: var(--verde);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.prazos {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1rem 0;
+  border-block: 1px solid var(--linha);
+  list-style: none;
+}
+
+.prazos li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.prazos svg {
+  flex: none;
+  color: var(--verde);
+}
+
+.eixo {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.frete {
-  flex-direction: column;
-  margin-top: 1rem;
-}
-
-.frete h2,
-.frete p {
+  gap: 0.6rem;
   margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.frete-form input {
-  flex: 1 1 8rem;
-  min-width: 0;
-  width: auto;
-  box-sizing: border-box;
+.eixo legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-weight: 650;
 }
 
-.frete-form .comprar {
-  width: fit-content;
-}
-
-.frete-desc {
-  display: block;
-  color: #5c6b7a;
+.eixo legend span {
   font-weight: 400;
 }
 
 .amostra {
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
 }
 
-.amostra.fixa {
-  display: inline-block;
+.amostra span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgb(27 36 48 / 25%);
+  border-radius: 50%;
 }
 
-.opcao,
-.comprar,
-.qtd button {
+.amostra:hover {
+  border-color: var(--linha-campo);
+}
+
+.amostra[aria-pressed="true"] {
+  border-color: var(--tinta);
+}
+
+.opcao {
+  min-width: 48px;
   min-height: 44px;
-  padding: 0.4rem 0.8rem;
-  border-radius: 999px;
+  padding: 0 1rem;
+  border: 1px solid var(--linha-campo);
+  border-radius: var(--raio-campo);
+  background: #fff;
+  color: var(--tinta);
   font: inherit;
-  font-weight: 700;
+  font-weight: 550;
+  cursor: pointer;
 }
 
-.comprar {
-  border: 0;
-  background: #e8772a;
+.opcao[aria-pressed="true"] {
+  border-color: var(--tinta);
+  background: var(--tinta);
   color: #fff;
 }
 
-.compra,
-.qtd {
+.personalizar {
+  padding: 1.25rem;
+  border-radius: var(--raio);
+  background: var(--fundo-suave);
+}
+
+.arquivo {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
   align-items: center;
 }
 
-.qtd input {
-  width: 4.5rem;
+.arquivo input:focus-visible + .botao-linha {
+  outline: 3px solid var(--verde);
+  outline-offset: 2px;
 }
 
-.comprar:disabled,
-.opcao:disabled {
-  opacity: 0.55;
+.compra {
+  display: grid;
+  gap: 0.7rem;
 }
 
-.erro-compra {
-  width: 100%;
+.frete {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.frete h2 {
+  font-size: 1.1rem;
+}
+
+.frete form,
+.perguntas form {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.frete input {
+  max-width: 11rem;
+}
+
+.frete ul {
+  display: grid;
   margin: 0;
-  color: #9b2c2c;
-  font-weight: 700;
+  padding: 0;
+  list-style: none;
+}
+
+.frete li {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.frete small {
+  display: block;
+  color: var(--tinta-suave);
+  font-size: 0.875rem;
+}
+
+.canais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.canais a {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.detalhes {
+  display: grid;
+  gap: 2.75rem;
+  margin-top: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--linha);
+}
+
+.detalhes section {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.descricao {
+  max-width: 65ch;
+  white-space: pre-line;
+}
+
+dl {
+  margin: 0;
+}
+
+dl div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+dt {
+  color: var(--tinta-suave);
+}
+
+dd {
+  margin: 0;
+}
+
+.autor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+}
+
+.perguntas article + article {
+  padding-top: 1rem;
+  border-top: 1px solid var(--linha);
+}
+
+.resposta {
+  margin-top: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--raio-campo);
+  background: var(--fundo-suave);
+}
+
+.relacionados {
+  margin-top: 4rem;
+}
+
+.relacionados h2 {
+  margin-bottom: 1.25rem;
+}
+
+.zoom {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  background: rgb(14 20 28 / 92%);
+  cursor: zoom-out;
+}
+
+.zoom[open] {
+  display: grid;
+  place-items: center;
+}
+
+.zoom img {
+  max-width: 100%;
+  max-height: calc(100dvh - 2rem);
+  border-radius: 8px;
+}
+
+.zoom button {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--tinta);
+  cursor: pointer;
 }
 
 .toast {
   position: fixed;
   right: 1rem;
   bottom: 1rem;
-  z-index: 4;
+  z-index: 40;
   display: flex;
-  flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
-  max-width: min(420px, calc(100% - 2rem));
-  padding: 0.8rem 1rem;
-  border-radius: 16px;
-  background: #1b2430;
+  max-width: calc(100% - 2rem);
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--raio);
+  background: var(--tinta);
   color: #fff;
+  box-shadow: var(--sombra);
+  animation: surgir 0.35s var(--saida);
 }
 
 .toast a {
-  color: #fff;
-  font-weight: 800;
-}
-
-.preco {
-  font-size: 1.4rem;
-  font-weight: 800;
-}
-
-.vista {
-  color: #148f93;
-  font-weight: 800;
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-}
-
-.etapa {
-  display: grid;
-  gap: 0.3rem;
-  margin-top: 0.6rem;
-  font-weight: 700;
-}
-
-input[type="text"],
-input[type="number"] {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 0.4rem 0.6rem;
-  border: 2px solid #eadfce;
-  border-radius: 12px;
-  font: inherit;
+  color: #ffc698;
+  font-weight: 650;
 }
 
-a.peca {
-  color: inherit;
-  text-decoration: none;
-  padding: 0.9rem;
-}
-
-.tag {
-  font-weight: 800;
-}
-
-.zoom {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  display: grid;
-  place-items: center;
-  background: rgb(27 36 48 / 80%);
-}
-
-.zoom img {
-  max-width: min(920px, 92vw);
-  max-height: 88vh;
-}
-
-.tentar {
-  margin-left: 0.75rem;
-}
-
-@media (min-width: 700px) {
-  .grade {
-    grid-template-columns: repeat(2, 1fr);
+@keyframes surgir {
+  from {
+    transform: translateY(1.5rem);
   }
 }
 
-@media (min-width: 1024px) {
-  .ficha,
-  .painel {
-    grid-template-columns: 1fr 1fr;
+@media (min-width: 900px) {
+  .ficha {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 3.5rem;
     align-items: start;
   }
 
-  .grade {
-    grid-template-columns: repeat(4, 1fr);
+  .galeria {
+    position: sticky;
+    top: 100px;
+  }
+
+  .compra {
+    grid-template-columns: auto 1fr;
+  }
+
+  .compra > .botao-linha,
+  .compra > .botao:nth-child(1) {
+    grid-column: 1 / -1;
+  }
+
+  .detalhes {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem 3.5rem;
+  }
+
+  .perguntas {
+    grid-column: 1 / -1;
+    max-width: 720px;
   }
 }
 </style>

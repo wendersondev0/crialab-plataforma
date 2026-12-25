@@ -34,3 +34,20 @@ export function paraCampoDataHora(data: Date): string {
 export function hojeIso(): string {
   return paraCampoDataHora(new Date()).slice(0, 10);
 }
+
+const DIGITOS_DO_CEP = 8;
+const DIGITOS_ANTES_DO_HIFEN = 5;
+
+export function mascaraCep(valor: string): string {
+  const digitos = valor.replace(/\D/g, "").slice(0, DIGITOS_DO_CEP);
+  if (digitos.length <= DIGITOS_ANTES_DO_HIFEN) return digitos;
+  return `${digitos.slice(0, DIGITOS_ANTES_DO_HIFEN)}-${digitos.slice(DIGITOS_ANTES_DO_HIFEN)}`;
+}
+
+export function cepCompleto(valor: string): boolean {
+  return valor.replace(/\D/g, "").length === DIGITOS_DO_CEP;
+}
+
+export function diasUteis(dias: number): string {
+  return dias === 1 ? "1 dia útil" : `${dias} dias úteis`;
+}

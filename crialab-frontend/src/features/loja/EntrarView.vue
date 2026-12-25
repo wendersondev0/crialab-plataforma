@@ -1,38 +1,28 @@
 <template>
-  <main class="miolo">
-    <section class="cartao">
-      <h1>Entrar</h1>
-      <p class="intro">Acesse pedidos, orçamentos e favoritos.</p>
-      <p v-if="erroRede" class="aviso" role="alert">
-        {{ erroRede }}
-        <button type="button" @click="enviar">Tentar de novo</button>
-      </p>
-      <ul v-if="erros.length" class="erros" role="alert">
+  <PortaConta titulo="Que bom ter você aqui" texto="Entre para ver pedidos, orçamentos e favoritos.">
+    <form class="formulario" @submit.prevent="enviar">
+      <AvisoErro v-if="erroRede" :texto="erroRede" @tentar="enviar" />
+      <ul v-if="erros.length" class="aviso-erro" role="alert">
         <li v-for="erro in erros" :key="erro">{{ erro }}</li>
       </ul>
-      <form @submit.prevent="enviar">
-        <label>
-          E-mail
-          <input v-model="email" type="email" required autocomplete="username" />
-        </label>
-        <label>
-          Senha
-          <input v-model="senha" type="password" required autocomplete="current-password" />
-        </label>
-        <label class="lembrar">
-          <input v-model="lembrar" type="checkbox" />
-          Lembrar de mim
-        </label>
-        <button class="botao" type="submit" :disabled="enviando">{{ enviando ? "Entrando..." : "Entrar" }}</button>
-      </form>
-      <p class="troca">Ainda não tem conta? <RouterLink to="/conta/cadastrar">Cadastre-se</RouterLink></p>
-    </section>
-  </main>
+      <label class="campo">
+        E-mail
+        <input v-model="email" type="email" required autocomplete="username" />
+      </label>
+      <CampoSenha v-model="senha" rotulo="Senha" autocomplete="current-password" />
+      <label class="marcar"><input v-model="lembrar" type="checkbox" /> Continuar conectado neste aparelho</label>
+      <button class="botao" type="submit" :disabled="enviando">{{ enviando ? "Entrando..." : "Entrar" }}</button>
+    </form>
+    <p>Ainda não tem conta? <RouterLink :to="{ path: '/conta/cadastrar', query: rota.query }">Criar conta</RouterLink></p>
+  </PortaConta>
 </template>
 
 <script setup lang="ts">
 import { ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
+import AvisoErro from "./AvisoErro.vue";
+import CampoSenha from "./CampoSenha.vue";
+import PortaConta from "./PortaConta.vue";
 import { useFavoritos } from "./favoritos";
 import { destinoLocal, gravarToken } from "./sessao";
 
@@ -86,99 +76,3 @@ async function lerErros(resposta: Response) {
   }
 }
 </script>
-
-<style scoped>
-.miolo {
-  width: min(420px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.5rem 0 2.5rem;
-  color: #1b2430;
-  font-family: "Segoe UI", sans-serif;
-}
-
-.cartao {
-  padding: 1.25rem;
-  border-radius: 18px;
-  background: #fff;
-}
-
-h1 {
-  margin: 0;
-  font-size: 1.8rem;
-}
-
-.intro,
-.troca {
-  color: #5c6b7a;
-}
-
-form {
-  display: grid;
-  gap: 0.85rem;
-}
-
-label {
-  display: grid;
-  gap: 0.35rem;
-  font-weight: 700;
-}
-
-input[type="email"],
-input[type="password"] {
-  min-height: 44px;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid #eadfce;
-  border-radius: 12px;
-  font: inherit;
-}
-
-.lembrar {
-  display: flex;
-  grid-auto-flow: column;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: start;
-}
-
-.lembrar input {
-  width: 1.1rem;
-  height: 1.1rem;
-}
-
-.botao,
-.aviso button {
-  min-height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: #e8772a;
-  color: #fff;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.botao:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-.aviso,
-.erros {
-  color: #9b2c2c;
-}
-
-.erros {
-  margin: 0;
-  padding-left: 1.1rem;
-}
-
-.aviso button {
-  display: block;
-  margin-top: 0.5rem;
-}
-
-.troca a {
-  color: #0f6e6e;
-  font-weight: 800;
-}
-</style>

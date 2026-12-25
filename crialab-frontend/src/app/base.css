@@ -1,10 +1,43 @@
 :root {
   color-scheme: light;
-  background: #fbf7f0;
-  color: #1b2430;
+  --fonte: "Figtree Variable", "Segoe UI", sans-serif;
+  --fonte-titulo: "Gabarito Variable", "Segoe UI", sans-serif;
+  --tinta: #1b2430;
+  --tinta-suave: #51606f;
+  --laranja: #f0822f;
+  --laranja-claro: #fff1e6;
+  --acao: #bf4e0b;
+  --acao-escura: #9a3c06;
+  --verde: #0f6e6e;
+  --verde-escuro: #0b4f50;
+  --verde-claro: #e4f4f2;
+  --erro: #a3271b;
+  --erro-claro: #fdecea;
+  --linha: #dfe4e9;
+  --linha-campo: #8593a1;
+  --fundo: #ffffff;
+  --fundo-suave: #f5f7f8;
+  --raio: 14px;
+  --raio-campo: 10px;
+  --sombra: 0 10px 30px rgb(27 36 48 / 14%);
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--fundo);
+  color: var(--tinta);
 }
 
 body {
   margin: 0;
-  font-family: "Segoe UI", sans-serif;
+  font-family: var(--fonte);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

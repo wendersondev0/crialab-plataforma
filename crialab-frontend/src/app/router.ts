@@ -25,6 +25,10 @@ import { NOME_DA_LOJA, TITULOS } from "./titulos";
 
 export const router = createRouter({
   history: createWebHistory(),
+  scrollBehavior(para, de, salvo) {
+    if (salvo) return salvo;
+    return para.path === de.path ? false : { top: 0 };
+  },
   routes: [
     {
       path: "/admin",

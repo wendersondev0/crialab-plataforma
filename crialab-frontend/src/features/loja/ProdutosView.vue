@@ -1,39 +1,48 @@
 <template>
-  <div class="loja">
-    <main class="miolo">
-      <p v-if="carregando" class="aviso">Carregando a lista...</p>
-      <Message v-else-if="erro" severity="error" :closable="false">
-        {{ erro }}
-        <Button class="tentar" label="Tentar de novo" @click="carregar" />
-      </Message>
+  <div class="miolo">
+    <header class="cabeca-pagina">
+      <h1>{{ dados?.titulo ?? "Produtos" }}</h1>
+      <p v-if="dados" class="discreto">{{ dados.texto }}</p>
+    </header>
 
-      <template v-else-if="dados">
-        <h1 :title="dados.resumo || undefined">{{ dados.titulo }}</h1>
-        <p class="intro">{{ dados.texto }}</p>
-        <p v-if="!dados.produtos.length" class="vazio">Nada publicado nesta lista.</p>
-        <div v-else class="grade">
-          <RouterLink v-for="p in dados.produtos" :key="p.id" class="peca" :to="`/produto/${p.id}`">
-            <img :src="caminhoMidia(p.foto)" :alt="p.titulo" />
-            <p class="tag">{{ p.modalidadeNome }}</p>
-            <p class="tema">{{ p.categoriaNome }}</p>
-            <h3>{{ p.titulo }}</h3>
-            <p class="preco">{{ moeda(p.preco) }}</p>
-            <p v-if="p.modalidadeId === 'personalizado'" class="media">Preço médio · fecha no orçamento</p>
-            <p class="prazo">{{ textoPrazo({ ...p, maisVendido: false }) }}</p>
-          </RouterLink>
-        </div>
-      </template>
-    </main>
+    <nav class="modalidades" aria-label="Modalidades">
+      <RouterLink v-for="item in MODALIDADES" :key="item.id" :to="{ path: '/produtos', query: item.id ? { ModalidadeFiltro: item.id } : {} }" custom v-slot="{ href, navigate }">
+        <a :href="href" :aria-current="modalidade === item.id ? 'page' : undefined" @click="navigate">{{ item.nome }}</a>
+      </RouterLink>
+    </nav>
+
+    <GradeCarregando v-if="carregando" />
+    <AvisoErro v-else-if="erro" :texto="erro" @tentar="carregar" />
+    <EstadoVazio v-else-if="!pecas.length" titulo="Nenhuma peça por aqui ainda" texto="Veja as outras modalidades ou peça a sua sob medida.">
+      <RouterLink class="botao" to="/produtos">Ver todas as peças</RouterLink>
+    </EstadoVazio>
+    <template v-else>
+      <div class="barra">
+        <p class="discreto" role="status">{{ pecas.length }} {{ pecas.length === 1 ? "peça" : "peças" }}</p>
+        <label>
+          Ordenar por
+          <select v-model="ordem">
+            <option value="nome">Nome</option>
+            <option value="menor">Menor preço</option>
+            <option value="maior">Maior preço</option>
+          </select>
+        </label>
+      </div>
+      <div class="grade-pecas">
+        <CartaoProduto v-for="p in pecas" :key="p.id" :peca="p" />
+      </div>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
-import Button from "primevue/button";
-import Message from "primevue/message";
+import AvisoErro from "./AvisoErro.vue";
+import CartaoProduto from "./CartaoProduto.vue";
+import EstadoVazio from "./EstadoVazio.vue";
+import GradeCarregando from "./GradeCarregando.vue";
 import { obterJson } from "../../shared/http";
-import { caminhoMidia, moeda, textoPrazo } from "./home";
 
 interface ProdutoLista {
   id: string;
@@ -58,18 +67,36 @@ interface ListaDados {
   produtos: ProdutoLista[];
 }
 
+type Ordem = "nome" | "menor" | "maior";
+
+const MODALIDADES = [
+  { id: "", nome: "Todas" },
+  { id: "pronta-entrega", nome: "Pronta Entrega" },
+  { id: "sob-demanda", nome: "Sob Demanda" },
+  { id: "personalizado", nome: "Personalizados" },
+];
+const COMPARAR: Record<Ordem, (a: ProdutoLista, b: ProdutoLista) => number> = {
+  nome: (a, b) => a.titulo.localeCompare(b.titulo, "pt-BR"),
+  menor: (a, b) => a.preco - b.preco,
+  maior: (a, b) => b.preco - a.preco,
+};
 const route = useRoute();
+const ordem = ref<Ordem>("nome");
 const dados = ref<ListaDados | null>(null);
 const carregando = ref(true);
 const erro = ref("");
+const modalidade = computed(() => {
+  const filtro = route.query.ModalidadeFiltro;
+  return typeof filtro === "string" ? filtro : "";
+});
+const pecas = computed(() => [...(dados.value?.produtos ?? [])].sort(COMPARAR[ordem.value]));
 
 async function carregar() {
   carregando.value = true;
   erro.value = "";
   try {
-    const filtro = route.query.ModalidadeFiltro;
     const params = new URLSearchParams();
-    if (typeof filtro === "string" && filtro.trim()) params.set("modalidadeFiltro", filtro);
+    if (modalidade.value.trim()) params.set("modalidadeFiltro", modalidade.value);
     dados.value = await obterJson<ListaDados>(`/api/loja/produtos?${params.toString()}`);
   } catch {
     dados.value = null;
@@ -84,77 +111,64 @@ onMounted(carregar);
 </script>
 
 <style scoped>
-.loja {
-  min-height: 100vh;
-  color: #1b2430;
-  background: #f7f4ee;
-  font-family: "Segoe UI", sans-serif;
+.cabeca-pagina {
+  margin-bottom: 1.25rem;
 }
 
-.marca,
-.miolo {
-  width: min(1120px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.25rem 0 2.5rem;
+.modalidades {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 -1rem;
+  padding: 0 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-h1 {
-  margin: 0 0 0.35rem;
-}
-
-.intro {
-  max-width: 42rem;
-}
-
-.vazio,
-.peca {
-  background: #fff;
-  border: 2px solid #eadfce;
-  border-radius: 16px;
-}
-
-.vazio {
-  padding: 1rem;
-}
-
-.grade {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-.peca {
-  padding: 0.9rem;
-  color: inherit;
+.modalidades a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  color: var(--tinta);
+  font-weight: 550;
   text-decoration: none;
 }
 
-.peca img {
-  width: 100%;
-  max-width: 160px;
-  height: 140px;
-  object-fit: contain;
+.modalidades a:hover {
+  border-color: var(--tinta);
 }
 
-.preco {
-  font-size: 1.15rem;
-  font-weight: 800;
+.modalidades a[aria-current] {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: #fff;
 }
 
-.tentar {
-  margin-left: 0.75rem;
+.modalidades + * {
+  margin-top: 1.5rem;
 }
 
-@media (min-width: 700px) {
-  .grade {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.barra {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
 }
 
-@media (min-width: 1024px) {
-  .grade {
-    grid-template-columns: repeat(4, 1fr);
-  }
+.barra label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.barra select {
+  width: auto;
+  min-height: 44px;
 }
 </style>

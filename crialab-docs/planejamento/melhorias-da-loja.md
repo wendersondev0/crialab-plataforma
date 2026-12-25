@@ -63,8 +63,8 @@ Cada item só fecha com API, tela e teste prontos. Os itens com **Decisão** dep
 - [ ] **Exportar e apagar os próprios dados.** Pedido do cliente pela conta, conforme a LGPD.
 - [ ] **Testes automáticos e entrega.** Rodar testes e compilação a cada envio ao GitHub, e o smoke de navegador antes de publicar.
 - [ ] **Registro de erros em produção.** Aviso quando a API falhar, sem dados pessoais no registro.
-- [ ] **Imagens leves.** Gerar tamanhos menores e WebP no envio. O logo tem 500 KB e o mascote, 2,8 MB.
-- [ ] **Contraste e teclado.** Botões laranja com texto branco têm contraste baixo. Revisar também foco e leitor de tela.
+- [ ] **Imagens leves.** Gerar tamanhos menores e WebP no envio das fotos. O logo e o mascote da loja já estão em WebP.
+- [ ] **Contraste e teclado na administração.** A loja já foi refeita com contraste e foco visível. Falta a administração, que ainda tem botão laranja com texto branco, e o teste com leitor de tela.
 - [ ] **Loja em partes menores.** As telas da loja carregam todas juntas; só a administração já é dividida.
 - [ ] **Atualizar o `vue-tsc`.** O `npm audit` acusa três avisos moderados, só em ferramenta de desenvolvimento.
 

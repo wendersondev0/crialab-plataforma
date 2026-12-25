@@ -9,6 +9,7 @@ export interface ItemCarrinho {
   cor: string | null;
   tamanho: string | null;
   detalhes: string | null;
+  foto?: string | null;
 }
 
 const CHAVE = "crialab-carrinho";
@@ -40,6 +41,7 @@ export const useCarrinho = defineStore("carrinho", () => {
       cor: item.cor,
       tamanho: item.tamanho,
       detalhes: item.detalhes,
+      foto: item.foto ?? null,
     };
     const existente = itens.value.find(
       (x) => x.produtoId === limpo.produtoId && x.cor === limpo.cor && x.tamanho === limpo.tamanho && x.detalhes === limpo.detalhes,
@@ -49,8 +51,15 @@ export const useCarrinho = defineStore("carrinho", () => {
     salvar();
   }
 
-  function remover(produtoId: string, cor: string | null, tamanho: string | null) {
-    itens.value = itens.value.filter((x) => !(x.produtoId === produtoId && x.cor === cor && x.tamanho === tamanho));
+  function mudarQuantidade(indice: number, quantidade: number) {
+    const item = itens.value[indice];
+    if (!item) return;
+    item.quantidade = Math.max(1, quantidade);
+    salvar();
+  }
+
+  function remover(indice: number) {
+    itens.value.splice(indice, 1);
     salvar();
   }
 
@@ -63,5 +72,5 @@ export const useCarrinho = defineStore("carrinho", () => {
     salvar();
   }
 
-  return { itens, adicionar, remover, subtotal, limpar };
+  return { itens, adicionar, mudarQuantidade, remover, subtotal, limpar };
 });

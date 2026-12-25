@@ -1,83 +1,74 @@
 <template>
-  <div class="loja">
-    <main class="miolo">
-      <h1>Contato</h1>
-      <p class="intro">Manda uma mensagem para a oficina. Se for mais rápido, chama no WhatsApp.</p>
+  <div class="miolo">
+    <header class="cabeca-pagina">
+      <h1>Fale com a oficina</h1>
+      <p class="discreto">Tire uma dúvida, peça orçamento ou conte como foi. No WhatsApp a resposta sai mais rápido.</p>
+    </header>
 
-      <p v-if="carregando" class="aviso">Carregando o contato...</p>
-      <Message v-if="erroRede && !contato" severity="error" :closable="false">
-        {{ erroRede }}
-        <Button class="tentar" label="Tentar de novo" @click="carregar()" />
-      </Message>
+    <p v-if="carregando" role="status">Carregando o contato...</p>
+    <AvisoErro v-else-if="erroRede && !contato" :texto="erroRede" @tentar="carregar" />
 
-      <div v-else-if="contato" class="grade">
-        <aside class="cartao">
-          <h2>Fale direto</h2>
-          <a v-if="contato.whatsappHref" class="canal" :href="contato.whatsappHref" target="_blank" rel="noopener">
-            <strong>WhatsApp</strong>
-            <span>Resposta mais rápida</span>
-          </a>
-          <a v-if="contato.emailHref" class="canal" :href="contato.emailHref">
-            <strong>E-mail</strong>
-            <span>{{ contato.email }}</span>
-          </a>
-          <a v-if="contato.telefoneHref" class="canal" :href="contato.telefoneHref">
-            <strong>Telefone</strong>
-            <span>{{ contato.telefone }}</span>
-          </a>
-          <p v-if="contato.endereco || contato.horario" class="local">
-            <span v-if="contato.endereco">{{ contato.endereco }}</span>
-            <span v-if="contato.horario">{{ contato.horario }}</span>
-          </p>
-        </aside>
+    <div v-else-if="contato" class="colunas">
+      <aside>
+        <a v-if="contato.whatsappHref" class="canal destaque" :href="contato.whatsappHref" target="_blank" rel="noopener">
+          <MessageCircle :size="24" aria-hidden="true" /><span><strong>WhatsApp</strong>Conversar agora</span>
+        </a>
+        <a v-if="contato.emailHref" class="canal" :href="contato.emailHref">
+          <Mail :size="24" aria-hidden="true" /><span><strong>E-mail</strong>{{ contato.email }}</span>
+        </a>
+        <a v-if="contato.telefoneHref" class="canal" :href="contato.telefoneHref">
+          <Phone :size="24" aria-hidden="true" /><span><strong>Telefone</strong>{{ contato.telefone }}</span>
+        </a>
+        <p v-if="contato.endereco || contato.horario" class="canal">
+          <MapPin :size="24" aria-hidden="true" /><span><strong v-if="contato.endereco">{{ contato.endereco }}</strong>{{ contato.horario }}</span>
+        </p>
+      </aside>
 
-        <form class="cartao formulario" @submit.prevent="enviar">
-          <h2>Escreva para a oficina</h2>
-          <Message v-if="erroRede" severity="error" :closable="false">
-            {{ erroRede }}
-            <Button class="tentar" label="Tentar de novo" @click="enviar()" />
-          </Message>
-          <p v-if="enviado" class="ok" role="status">Mensagem enviada. A oficina responde no e-mail que você informou.</p>
-          <p v-else-if="erros.length" class="aviso-form" role="alert">Confira os campos antes de enviar.</p>
-          <label>
+      <form class="formulario" novalidate @submit.prevent="enviar">
+        <h2>Escreva para a gente</h2>
+        <AvisoErro v-if="erroRede" :texto="erroRede" @tentar="enviar" />
+        <p v-if="enviado" class="aviso-ok" role="status"><Check :size="20" aria-hidden="true" />Mensagem enviada. A resposta chega no e-mail que você informou.</p>
+        <p v-else-if="erros.length" class="aviso-erro" role="alert">Confira os campos marcados antes de enviar.</p>
+        <div class="dupla">
+          <label class="campo">
             Nome
-            <input v-model="nome" type="text" maxlength="120" autocomplete="name" />
-            <span v-if="erroNome" class="erro">{{ erroNome }}</span>
+            <input v-model="nome" type="text" maxlength="120" autocomplete="name" :aria-invalid="!!erroNome" />
+            <span v-if="erroNome" class="erro-campo">{{ erroNome }}</span>
           </label>
-          <label>
+          <label class="campo">
             E-mail
-            <input v-model="email" type="email" maxlength="180" autocomplete="email" />
-            <span v-if="erroEmail" class="erro">{{ erroEmail }}</span>
+            <input v-model="email" type="email" maxlength="180" autocomplete="email" :aria-invalid="!!erroEmail" />
+            <span v-if="erroEmail" class="erro-campo">{{ erroEmail }}</span>
           </label>
-          <label>
-            Tipo
-            <select v-model="tipo">
-              <option value="duvida">Dúvida</option>
-              <option value="sugestao">Sugestão</option>
-              <option value="elogio">Elogio</option>
-              <option value="reclamacao">Reclamação</option>
-              <option value="orcamento">Orçamento</option>
-              <option value="outro">Outro</option>
-            </select>
-            <span v-if="erroTipo" class="erro">{{ erroTipo }}</span>
-          </label>
-          <p v-if="tipo === 'orcamento'" class="dica">Conte o que quer imprimir, a quantidade e se já tem foto ou arquivo.</p>
-          <label>
-            Mensagem
-            <textarea v-model="texto" rows="6" maxlength="4000"></textarea>
-            <span v-if="erroTexto" class="erro">{{ erroTexto }}</span>
-          </label>
-          <button class="botao" type="submit" :disabled="enviando">{{ enviando ? "Enviando…" : "Enviar mensagem" }}</button>
-        </form>
-      </div>
-    </main>
+        </div>
+        <label class="campo">
+          Assunto
+          <select v-model="tipo" :aria-invalid="!!erroTipo">
+            <option value="duvida">Dúvida</option>
+            <option value="orcamento">Orçamento</option>
+            <option value="sugestao">Sugestão</option>
+            <option value="elogio">Elogio</option>
+            <option value="reclamacao">Reclamação</option>
+            <option value="outro">Outro</option>
+          </select>
+          <span v-if="erroTipo" class="erro-campo">{{ erroTipo }}</span>
+        </label>
+        <label class="campo">
+          Mensagem
+          <small v-if="tipo === 'orcamento'">Conte o que quer imprimir, a quantidade e se já tem foto ou arquivo.</small>
+          <textarea v-model="texto" rows="6" maxlength="4000" :aria-invalid="!!erroTexto"></textarea>
+          <span v-if="erroTexto" class="erro-campo">{{ erroTexto }}</span>
+        </label>
+        <button class="botao" type="submit" :disabled="enviando">{{ enviando ? "Enviando..." : "Enviar mensagem" }}</button>
+      </form>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import Button from "primevue/button";
-import Message from "primevue/message";
+import { Check, Mail, MapPin, MessageCircle, Phone } from "@lucide/vue";
+import AvisoErro from "./AvisoErro.vue";
 import { lerToken } from "./favoritos";
 import { requisitar } from "../../shared/http";
 
@@ -169,133 +160,73 @@ void carregar();
 </script>
 
 <style scoped>
-.loja {
-  min-height: 100vh;
-  color: #1b2430;
-  background: #f7f4ee;
-  font-family: "Segoe UI", sans-serif;
-}
-
-.marca,
-.miolo {
-  width: min(1120px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.25rem 0 2.5rem;
-}
-
-h1,
-h2 {
-  margin-top: 0;
-}
-
-.intro {
-  max-width: 42rem;
-  color: #5c6b7a;
-}
-
-.grade {
+.colunas {
   display: grid;
-  gap: 1rem;
+  gap: 2.5rem;
 }
 
-.cartao {
-  padding: 1rem;
-  background: #fff;
-  border: 2px solid #eadfce;
-  border-radius: 16px;
-}
-
-.canal,
-.local span {
-  display: block;
+aside {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
 }
 
 .canal {
-  margin-bottom: 0.75rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.canal span,
-.dica,
-.local {
-  color: #5c6b7a;
-}
-
-.formulario,
-label {
-  display: grid;
-  gap: 0.35rem;
-}
-
-label {
-  margin-bottom: 0.75rem;
-  font-weight: 700;
-}
-
-input,
-select,
-textarea {
-  min-height: 44px;
-  width: 100%;
-  padding: 0.4rem 0.6rem;
-  border: 2px solid #eadfce;
-  border-radius: 12px;
-  font: inherit;
-  font-weight: 400;
-}
-
-textarea {
-  min-height: 8rem;
-  resize: vertical;
-}
-
-.ok {
-  margin: 0 0 1rem;
-  color: #176b3a;
-  font-weight: 700;
-}
-
-.aviso-form,
-.erro {
-  color: #9b2c2c;
-  font-weight: 700;
-}
-
-.erro {
-  font-size: 0.95rem;
-}
-
-.botao {
-  display: inline-flex;
+  display: flex;
+  gap: 1rem;
   align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.4rem 0.9rem;
-  border: 0;
-  border-radius: 999px;
-  background: #e8772a;
+  min-height: 72px;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  color: var(--tinta);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.canal:hover {
+  border-color: var(--tinta);
+}
+
+.canal svg {
+  flex: none;
+}
+
+.canal strong {
+  display: block;
+}
+
+.canal.destaque {
+  border-color: transparent;
+  background: var(--verde);
   color: #fff;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
 }
 
-.botao:disabled {
-  opacity: 0.55;
+.canal.destaque:hover {
+  background: var(--verde-escuro);
 }
 
-.aviso {
-  font-weight: 700;
+.dupla {
+  display: grid;
+  gap: 1.1rem;
 }
 
-.tentar {
-  margin-left: 0.75rem;
+[aria-invalid="true"] {
+  border-color: var(--erro) !important;
+}
+
+.formulario .botao {
+  justify-self: start;
 }
 
 @media (min-width: 900px) {
-  .grade {
-    grid-template-columns: 0.8fr 1.2fr;
+  .colunas {
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 4rem;
+  }
+
+  .dupla {
+    grid-template-columns: 1fr 1fr;
     align-items: start;
   }
 }

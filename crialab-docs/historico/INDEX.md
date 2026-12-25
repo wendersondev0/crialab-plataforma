@@ -4,6 +4,7 @@ Mais recente primeiro. Convenção em [../README.md](../README.md).
 
 | Data | Título | Arquivo |
 | --- | --- | --- |
+| 2026-12-24 21:30 | Novo visual da loja | [2026/12/2026-12-24-2130-novo-visual-da-loja.md](2026/12/2026-12-24-2130-novo-visual-da-loja.md) |
 | 2026-12-24 04:15 | Fases 7 a 12 da conversão | [2026/12/2026-12-24-0415-fases-7-a-12.md](2026/12/2026-12-24-0415-fases-7-a-12.md) |
 | 2026-11-29 21:20 | Atalhos de atendimento | [2026/11/2026-11-29-2120-atalhos-de-atendimento.md](2026/11/2026-11-29-2120-atalhos-de-atendimento.md) |
 | 2026-11-29 21:18 | Fiscal dos pedidos | [2026/11/2026-11-29-2118-fiscal-dos-pedidos.md](2026/11/2026-11-29-2118-fiscal-dos-pedidos.md) |

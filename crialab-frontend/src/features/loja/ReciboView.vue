@@ -1,65 +1,71 @@
 <template>
-  <div class="loja">
-    <header class="topo no-print">
-      <RouterLink class="marca" to="/">Cria Lab DM</RouterLink>
-      <p class="atalho">Recibo</p>
-    </header>
+  <div class="miolo">
+    <EstadoVazio v-if="!token" titulo="Entre para ver o recibo">
+      <RouterLink class="botao" :to="{ path: '/conta/entrar', query: { returnUrl: `/recibo/${id}` } }">Entrar</RouterLink>
+    </EstadoVazio>
+    <p v-else-if="carregando" role="status">Carregando o recibo...</p>
+    <AvisoErro v-else-if="erroRede" :texto="erroRede" @tentar="carregar" />
+    <EstadoVazio v-else-if="naoEncontrado" titulo="Recibo não encontrado" texto="Confira o endereço ou abra o recibo pela lista de pedidos.">
+      <RouterLink class="botao" to="/conta/pedidos">Meus pedidos</RouterLink>
+    </EstadoVazio>
 
-    <main class="miolo">
-      <div v-if="!token" class="vazio">
-        <p>Entre na sua conta para ver o recibo.</p>
-        <RouterLink class="botao" :to="{ path: '/conta/entrar', query: { returnUrl: `/recibo/${id}` } }">Entrar</RouterLink>
+    <template v-else-if="recibo">
+      <div class="sucesso no-print">
+        <img src="/loja/mascote.webp" alt="" width="130" height="110" />
+        <div>
+          <h1>{{ novo ? "Pedido registrado!" : "Seu recibo" }}</h1>
+          <p class="discreto">{{ novo ? "Obrigado pela compra. Acompanhe cada etapa em Meus pedidos." : "Imprima ou volte para os seus pedidos." }}</p>
+          <div class="acoes">
+            <RouterLink class="botao" to="/conta/pedidos">Ver meus pedidos</RouterLink>
+            <button class="botao-linha" type="button" @click="imprimir"><Printer :size="20" aria-hidden="true" />Imprimir</button>
+          </div>
+        </div>
       </div>
 
-      <template v-else>
-        <p v-if="carregando" class="aviso">Carregando o recibo...</p>
-        <Message v-if="erroRede" severity="error" :closable="false">
-          {{ erroRede }}
-          <Button class="tentar" label="Tentar de novo" @click="carregar" />
-        </Message>
-        <div v-else-if="naoEncontrado" class="vazio">
-          <p>Recibo não encontrado.</p>
-        </div>
-        <article v-else-if="recibo" class="folha">
+      <article class="cartao folha">
+        <header>
           <img :src="logo" alt="Cria Lab DM" />
-          <h1>Recibo</h1>
-          <p>{{ recibo.nomeLoja }} · CNPJ {{ recibo.cnpj }}</p>
-          <p>{{ recibo.id }} · {{ dataHora(recibo.criadoEm) }}</p>
-          <p class="discreto">{{ recibo.endereco }} · CEP {{ recibo.cep }} · {{ recibo.forma }} · frete {{ recibo.freteNome }}</p>
-          <ul>
-            <li v-for="(item, indice) in recibo.itens" :key="`${item.titulo}-${indice}`">
-              <span>
-                {{ item.titulo }}
-                <span v-if="variacao(item)" class="discreto">({{ variacao(item) }})</span>
-                <span v-if="item.detalhes" class="discreto">{{ item.detalhes }}</span>
-              </span>
-              <span>{{ item.quantidade }}</span>
-              <strong>{{ moeda(item.totalLinha) }}</strong>
-            </li>
-          </ul>
-          <p>Desconto cupom {{ moeda(recibo.descontoCupom) }}</p>
-          <p>Desconto à vista {{ moeda(recibo.descontoAVista) }}</p>
-          <p>Frete {{ moeda(recibo.freteCobrado) }}</p>
-          <p class="total">Total {{ moeda(recibo.total) }}</p>
-          <p>Nota fiscal: pendente de transmissão</p>
-          <div class="acoes no-print">
-            <button class="botao" type="button" @click="imprimir">Imprimir</button>
-            <RouterLink class="botao-linha" to="/conta/pedidos">Meus pedidos</RouterLink>
-            <RouterLink class="botao-linha" to="/conta">Minha conta</RouterLink>
+          <div>
+            <h2>Recibo</h2>
+            <p class="discreto">{{ recibo.id }}<br />{{ dataHora(recibo.criadoEm) }}</p>
           </div>
-        </article>
-      </template>
-    </main>
+        </header>
+        <ul>
+          <li v-for="(item, indice) in recibo.itens" :key="`${item.titulo}-${indice}`">
+            <span>
+              <strong>{{ item.quantidade }}x {{ item.titulo }}</strong>
+              <small v-if="item.detalhes || variacao(item)">{{ item.detalhes || variacao(item) }}</small>
+            </span>
+            <span>{{ moeda(item.totalLinha) }}</span>
+          </li>
+        </ul>
+        <dl>
+          <div v-if="recibo.descontoCupom > 0"><dt>Cupom</dt><dd>− {{ moeda(recibo.descontoCupom) }}</dd></div>
+          <div v-if="recibo.descontoAVista > 0"><dt>Desconto à vista</dt><dd>− {{ moeda(recibo.descontoAVista) }}</dd></div>
+          <div><dt>Frete ({{ recibo.freteNome }})</dt><dd>{{ recibo.freteCobrado === 0 ? "Grátis" : moeda(recibo.freteCobrado) }}</dd></div>
+          <div class="total"><dt>Total</dt><dd>{{ moeda(recibo.total) }}</dd></div>
+        </dl>
+        <dl class="entrega">
+          <div><dt>Entrega</dt><dd>{{ recibo.endereco }}<br />CEP {{ mascaraCep(recibo.cep) }}</dd></div>
+          <div><dt>Pagamento</dt><dd>{{ formaPagamento(recibo.forma) }}</dd></div>
+          <div><dt>Nota fiscal</dt><dd>Pendente de transmissão</dd></div>
+        </dl>
+        <footer class="discreto">{{ recibo.nomeLoja }} · CNPJ {{ recibo.cnpj }}</footer>
+      </article>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
-import Button from "primevue/button";
-import Message from "primevue/message";
+import { Printer } from "@lucide/vue";
+import AvisoErro from "./AvisoErro.vue";
+import EstadoVazio from "./EstadoVazio.vue";
 import { moeda } from "./home";
 import { lerToken } from "./favoritos";
+import { formaPagamento } from "./pedidos";
+import { mascaraCep } from "../../shared/formato";
 import { requisitar } from "../../shared/http";
 
 interface ItemRecibo {
@@ -91,6 +97,7 @@ interface Recibo {
 const logo = "/marca/logo-preta.svg";
 const route = useRoute();
 const id = computed(() => String(route.params.id ?? ""));
+const novo = computed(() => route.query.novo === "1");
 const token = ref(lerToken());
 const carregando = ref(false);
 const erroRede = ref("");
@@ -152,129 +159,87 @@ watch(id, () => void carregar(), { immediate: true });
 </script>
 
 <style scoped>
-.loja {
-  min-height: 100vh;
-  color: #1b2430;
-  background: #f7f4ee;
-  font-family: "Segoe UI", sans-serif;
+.miolo {
+  max-width: 760px;
 }
 
-.topo {
+.sucesso {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.folha,
+ul,
+dl {
+  display: grid;
+  gap: 1.25rem;
+}
+
+header {
+  display: flex;
+  gap: 1rem;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 1rem;
-  background: #e8772a;
-  color: #fff;
 }
 
-.marca,
-.atalho {
+header div {
+  text-align: right;
+}
+
+header img {
+  height: 56px;
+}
+
+ul,
+dl {
+  gap: 0.6rem;
   margin: 0;
-  color: #fff;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.miolo {
-  width: min(720px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.25rem 0 2.5rem;
-}
-
-.vazio,
-.folha {
-  padding: 1rem;
-  background: #fff;
-  border: 2px solid #eadfce;
-  border-radius: 16px;
-}
-
-img {
-  height: 64px;
-  max-width: 100%;
-}
-
-h1 {
-  margin: 0.75rem 0;
-}
-
-.discreto {
-  color: #5c6b7a;
-}
-
-ul {
-  display: grid;
-  gap: 0.75rem;
-  margin: 1rem 0;
-  padding: 0;
+  padding: 1.1rem 0 0;
+  border-top: 1px solid var(--linha);
   list-style: none;
 }
 
 li,
-.acoes {
+dl div {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
+  gap: 1.5rem;
   justify-content: space-between;
 }
 
-li {
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #eadfce;
+small {
+  display: block;
+  color: var(--tinta-suave);
+  font-size: 0.9rem;
 }
 
-.total {
-  font-size: 1.25rem;
-  font-weight: 800;
+dt {
+  color: var(--tinta-suave);
 }
 
-.botao,
-.botao-linha {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  text-decoration: none;
-  cursor: pointer;
+dd {
+  margin: 0;
+  text-align: right;
 }
 
-.botao {
-  border: 0;
-  background: #e8772a;
-  color: #fff;
-}
-
-.botao-linha {
-  border: 2px solid #eadfce;
-  background: #fff;
-  color: #1b2430;
-}
-
-.aviso {
+.total,
+.total dt {
+  color: var(--tinta);
+  font-family: var(--fonte-titulo);
+  font-size: 1.4rem;
   font-weight: 700;
 }
 
-.tentar {
-  margin-left: 0.75rem;
-}
-
-@media print {
-  .no-print {
-    display: none;
-  }
-
-  .loja,
-  .folha {
-    background: #fff;
-    border: 0;
-  }
+.folha footer {
+  font-size: 0.9rem;
 }
 </style>

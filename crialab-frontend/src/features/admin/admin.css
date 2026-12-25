@@ -1,4 +1,4 @@
-.adm { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: "Segoe UI", sans-serif; }
+.adm { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: var(--fonte); }
 .adm h1 { margin: 0.15rem 0 0; }
 .adm h2 { margin: 1.75rem 0 0.5rem; font-size: 1.2rem; }
 .adm p { margin: 0.35rem 0; }

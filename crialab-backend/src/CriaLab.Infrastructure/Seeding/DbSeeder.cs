@@ -227,7 +227,7 @@ public static class DbSeeder
             });
 
         context.MenusAjuda.AddRange(
-            new MenuAjuda { Id = "inicio", Texto = "A home mostra o carrossel, os atalhos das três modalidades e a grade de peças. Clique no card para abrir a ficha completa." },
+            new MenuAjuda { Id = "inicio", Texto = "Peças feitas uma a uma, da miniatura ao utilitário. Toque na foto para ver cores, prazo e frete." },
             new MenuAjuda { Id = "busca", Texto = "Filtre por texto, categoria temática, preço e ordenação. O link da busca pode ser compartilhado com os mesmos filtros." },
             new MenuAjuda { Id = "carrinho", Texto = "Revise quantidades e remova itens. O cupom e o frete entram no fechamento do pedido." },
             new MenuAjuda { Id = "checkout", Texto = "Informe CEP, escolha PAC, SEDEX ou Entrega Local, use cupom se tiver e confirme o pagamento simulado." },

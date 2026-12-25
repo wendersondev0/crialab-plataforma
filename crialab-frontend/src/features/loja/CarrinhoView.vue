@@ -1,52 +1,50 @@
 <template>
-  <div class="loja">
-    <main class="miolo">
-      <h1>Carrinho</h1>
+  <div class="miolo">
+    <header class="cabeca-pagina"><h1>Carrinho</h1></header>
 
-      <div v-if="!carrinho.itens.length" class="vazio">
-        <p>Seu carrinho está vazio.</p>
-        <RouterLink class="botao" to="/produtos">Ver produtos</RouterLink>
+    <EstadoVazio v-if="!carrinho.itens.length" titulo="Seu carrinho está vazio" texto="Escolha uma peça pronta ou peça uma do seu jeito.">
+      <RouterLink class="botao" to="/produtos">Ver as peças</RouterLink>
+    </EstadoVazio>
+
+    <div v-else class="colunas">
+      <div>
+        <AvisoErro v-if="erro" :texto="erro" @tentar="atualizar" />
+        <ul class="itens">
+          <li v-for="(item, indice) in linhas" :key="chave(item, indice)">
+            <RouterLink class="foto" :to="`/produto/${item.produtoId}`" tabindex="-1" aria-hidden="true"><img :src="caminhoMidia(item.foto)" alt="" width="112" height="112" /></RouterLink>
+            <div class="dados">
+              <RouterLink class="nome" :to="`/produto/${item.produtoId}`">{{ item.titulo }}</RouterLink>
+              <span v-if="item.detalhes" class="discreto">{{ item.detalhes }}</span>
+              <span class="discreto">{{ moeda(item.precoUnitario) }} cada</span>
+            </div>
+            <strong class="valor">{{ moeda(item.totalLinha) }}</strong>
+            <div class="controles">
+              <SeletorQuantidade :model-value="item.quantidade" :maximo="QUANTIDADE_MAXIMA" @update:model-value="mudarQuantidade(indice, $event)" />
+              <button class="botao-texto" type="button" :aria-label="`Remover ${item.titulo}`" @click="remover(indice)"><Trash2 :size="18" aria-hidden="true" />Remover</button>
+            </div>
+          </li>
+        </ul>
+        <RouterLink class="botao-texto" to="/produtos"><ArrowLeft :size="18" aria-hidden="true" />Continuar comprando</RouterLink>
       </div>
 
-      <template v-else>
-        <p v-if="carregando" class="aviso">Atualizando o carrinho...</p>
-        <Message v-if="erro" severity="error" :closable="false">
-          {{ erro }}
-          <Button class="tentar" label="Tentar de novo" @click="atualizar" />
-        </Message>
-
-        <div class="grade">
-          <article v-for="(item, indice) in linhas" :key="chave(item, indice)" class="cartao">
-            <div>
-              <strong class="titulo">{{ item.titulo }}</strong>
-              <span v-if="item.detalhes" class="discreto">{{ item.detalhes }}</span>
-              <span class="discreto">{{ item.quantidade }} × {{ moeda(item.precoUnitario) }}</span>
-            </div>
-            <div class="lado">
-              <strong>{{ moeda(item.totalLinha) }}</strong>
-              <button class="botao-linha" type="button" @click="remover(item)">Remover</button>
-            </div>
-          </article>
-        </div>
-
-        <div class="cartao fechamento">
-          <p class="subtotal">Subtotal: {{ moeda(subtotal) }}</p>
-          <div class="acoes">
-            <RouterLink class="botao-linha" to="/produtos">Continuar comprando</RouterLink>
-            <RouterLink class="botao" to="/checkout">Finalizar pedido</RouterLink>
-          </div>
-        </div>
-      </template>
-    </main>
+      <aside class="cartao resumo">
+        <h2>Resumo</h2>
+        <p class="subtotal"><span>Subtotal</span><strong aria-live="polite">{{ moeda(subtotal) }}</strong></p>
+        <p class="discreto">Frete, cupom e desconto do Pix entram na próxima etapa.</p>
+        <RouterLink class="botao" to="/checkout">Finalizar pedido</RouterLink>
+      </aside>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
-import Button from "primevue/button";
-import Message from "primevue/message";
-import { moeda } from "./home";
+import { ArrowLeft, Trash2 } from "@lucide/vue";
+import AvisoErro from "./AvisoErro.vue";
+import EstadoVazio from "./EstadoVazio.vue";
+import SeletorQuantidade from "./SeletorQuantidade.vue";
+import { caminhoMidia, moeda } from "./home";
 import { useCarrinho, type ItemCarrinho } from "./carrinho";
 import { requisitar } from "../../shared/http";
 
@@ -54,10 +52,11 @@ interface LinhaVista extends ItemCarrinho {
   totalLinha: number;
 }
 
+const QUANTIDADE_MAXIMA = 999;
 const carrinho = useCarrinho();
 const erro = ref("");
-const carregando = ref(false);
 const subtotalServidor = ref<number | null>(null);
+let consulta = 0;
 
 const linhas = computed<LinhaVista[]>(() =>
   carrinho.itens.map((item) => ({
@@ -75,8 +74,8 @@ function chave(item: LinhaVista, indice: number) {
 async function atualizar() {
   erro.value = "";
   subtotalServidor.value = null;
+  const atual = ++consulta;
   if (!carrinho.itens.length) return;
-  carregando.value = true;
   try {
     const resposta = await requisitar("/api/loja/carrinho/resumo", {
       method: "POST",
@@ -85,16 +84,19 @@ async function atualizar() {
     });
     if (!resposta.ok) throw new Error("resumo");
     const corpo = (await resposta.json()) as { subtotal: number };
-    subtotalServidor.value = corpo.subtotal;
+    if (atual === consulta) subtotalServidor.value = corpo.subtotal;
   } catch {
-    erro.value = "Não foi possível atualizar o carrinho.";
-  } finally {
-    carregando.value = false;
+    if (atual === consulta) erro.value = "Não foi possível atualizar o carrinho.";
   }
 }
 
-function remover(item: LinhaVista) {
-  carrinho.remover(item.produtoId, item.cor, item.tamanho);
+function mudarQuantidade(indice: number, quantidade: number) {
+  carrinho.mudarQuantidade(indice, quantidade);
+  void atualizar();
+}
+
+function remover(indice: number) {
+  carrinho.remover(indice);
   void atualizar();
 }
 
@@ -102,94 +104,107 @@ void atualizar();
 </script>
 
 <style scoped>
-.loja {
-  min-height: 100vh;
-  color: #1b2430;
-  background: #f7f4ee;
-  font-family: "Segoe UI", sans-serif;
-}
-
-.marca,
-.miolo {
-  width: min(1120px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.25rem 0 2.5rem;
-}
-
-h1 {
-  margin-top: 0;
-}
-
-.grade {
+.colunas {
   display: grid;
-  gap: 0.75rem;
+  gap: 2rem;
 }
 
-.vazio,
-.cartao {
-  padding: 1rem;
-  background: #fff;
-  border: 2px solid #eadfce;
-  border-radius: 16px;
+.itens {
+  margin: 0 0 1rem;
+  padding: 0;
+  border-top: 1px solid var(--linha);
+  list-style: none;
 }
 
-.cartao,
-.lado,
-.acoes,
-.fechamento {
+.itens li {
+  display: grid;
+  grid-template-columns: 88px 1fr auto;
+  gap: 0.75rem 1rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.foto {
+  grid-row: span 2;
+}
+
+.foto img {
+  display: block;
+  width: 88px;
+  height: 88px;
+  border-radius: 10px;
+  background: var(--fundo-suave);
+  object-fit: cover;
+}
+
+.dados {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.nome {
+  color: var(--tinta);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.nome:hover {
+  text-decoration: underline;
+}
+
+.dados .discreto {
+  font-size: 0.925rem;
+}
+
+.valor {
+  font-size: 1.1rem;
+}
+
+.controles {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  grid-column: 2 / -1;
+  gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
 }
 
-.titulo,
-.discreto {
-  display: block;
-}
-
-.discreto {
-  color: #5c6b7a;
+.resumo {
+  display: grid;
+  gap: 1rem;
 }
 
 .subtotal {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 800;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
-.botao,
-.botao-linha {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  text-decoration: none;
-  cursor: pointer;
+.subtotal strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.6rem;
 }
 
-.botao {
-  border: 0;
-  background: #e8772a;
-  color: #fff;
-}
+@media (min-width: 900px) {
+  .colunas {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 3.5rem;
+    align-items: start;
+  }
 
-.botao-linha {
-  border: 2px solid #eadfce;
-  background: #fff;
-  color: #1b2430;
-}
+  .itens li {
+    grid-template-columns: 112px 1fr auto;
+  }
 
-.aviso {
-  font-weight: 700;
-}
+  .foto img {
+    width: 112px;
+    height: 112px;
+  }
 
-.tentar {
-  margin-left: 0.75rem;
+  .resumo {
+    position: sticky;
+    top: 100px;
+  }
 }
 </style>

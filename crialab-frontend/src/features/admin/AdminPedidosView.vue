@@ -243,7 +243,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.miolo { width: min(860px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: "Segoe UI", sans-serif; }
+.miolo { width: min(860px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: var(--fonte); }
 .abas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0; }
 .abas a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border-radius: 999px; color: #0f6e6e; font-weight: 800; text-decoration: none; }
 .abas a[aria-current="page"] { background: #e8772a; color: #fff; }

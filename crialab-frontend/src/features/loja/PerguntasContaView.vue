@@ -1,53 +1,36 @@
 <template>
-  <main class="miolo">
-    <p v-if="!token">Redirecionando para o login...</p>
-    <template v-else>
-      <header class="cabeca">
-        <div>
-          <p class="olho">Conta</p>
-          <h1>Perguntas</h1>
-          <p class="intro">O que você perguntou nos anúncios e o que a oficina respondeu.</p>
-        </div>
-        <RouterLink class="linha" to="/conta">Minha conta</RouterLink>
-      </header>
-      <nav class="kpis" aria-label="Filtros">
-        <RouterLink v-for="item in filtros" :key="item.id" :to="{ path: '/conta/perguntas', query: { filtro: item.id } }" custom v-slot="{ href, navigate }">
-          <a :href="href" :aria-current="filtro === item.id ? 'page' : undefined" @click="navigate">
-            <strong>{{ item.total }}</strong>
-            <span>{{ item.nome }}</span>
-          </a>
-        </RouterLink>
-      </nav>
-      <p v-if="carregando">Carregando as perguntas...</p>
-      <p v-else-if="erro" class="aviso" role="alert">
-        {{ erro }}
-        <button type="button" @click="carregar">Tentar de novo</button>
-      </p>
-      <template v-else>
-        <p v-if="!perguntas.length" class="vazio">
-          {{ total === 0 ? "Você ainda não fez perguntas nos anúncios." : "Nenhuma pergunta nesse filtro." }}
-          <RouterLink class="botao" to="/produtos">Ver produtos</RouterLink>
-        </p>
-        <article v-for="item in perguntas" :key="item.id" class="cartao">
-          <div class="topo">
-            <div>
-              <strong>{{ item.produtoId }}</strong>
-              <p class="intro">{{ quando(item.criadoEm) }}</p>
-            </div>
-            <span class="selo">{{ respondida(item.resposta) ? "Respondida" : "Aguardando" }}</span>
+  <MolduraConta v-if="token" titulo="Perguntas" texto="O que você perguntou nas peças e o que a oficina respondeu.">
+    <FiltrosConta caminho="/conta/perguntas" :atual="filtro" :itens="filtros" />
+
+    <p v-if="carregando && !perguntas.length" role="status">Carregando as perguntas...</p>
+    <AvisoErro v-else-if="erro" :texto="erro" @tentar="carregar" />
+    <EstadoVazio v-else-if="!perguntas.length" :titulo="total === 0 ? 'Você ainda não fez perguntas' : 'Nenhuma pergunta nesse filtro'" texto="Ficou em dúvida sobre uma peça? Pergunte na página dela.">
+      <RouterLink class="botao" to="/produtos">Ver as peças</RouterLink>
+    </EstadoVazio>
+    <div v-else class="lista">
+      <article v-for="item in perguntas" :key="item.id" class="cartao">
+        <header>
+          <div>
+            <h2>{{ item.texto }}</h2>
+            <p class="discreto">Enviada em {{ quando(item.criadoEm) }}</p>
           </div>
-          <p>{{ item.texto }}</p>
-          <p class="intro">{{ respondida(item.resposta) ? item.resposta : "A oficina ainda não respondeu." }}</p>
-          <RouterLink class="linha" :to="`/produto/${item.produtoId}`">Ver produto</RouterLink>
-        </article>
-      </template>
-    </template>
-  </main>
+          <span class="selo-status" :data-tom="respondida(item.resposta) ? 'bom' : 'espera'">{{ respondida(item.resposta) ? "Respondida" : "Aguardando" }}</span>
+        </header>
+        <p v-if="respondida(item.resposta)" class="resposta"><strong>Cria Lab:</strong> {{ item.resposta }}</p>
+        <p v-else class="discreto">A oficina ainda não respondeu.</p>
+        <RouterLink :to="`/produto/${item.produtoId}`">Ver a peça</RouterLink>
+      </article>
+    </div>
+  </MolduraConta>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
+import AvisoErro from "./AvisoErro.vue";
+import EstadoVazio from "./EstadoVazio.vue";
+import FiltrosConta from "./FiltrosConta.vue";
+import MolduraConta from "./MolduraConta.vue";
 import { lerToken } from "./sessao";
 import { requisitar } from "../../shared/http";
 
@@ -131,97 +114,32 @@ watch(filtro, () => {
 </script>
 
 <style scoped>
-.miolo {
-  width: min(720px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.5rem 0 2.5rem;
-  color: #1b2430;
-  font-family: "Segoe UI", sans-serif;
+.lista,
+.cartao {
+  display: grid;
+  gap: 1rem;
 }
 
-.cabeca,
-.topo {
+header {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
+  gap: 0.5rem 1rem;
+  align-items: start;
   justify-content: space-between;
 }
 
-.olho { margin: 0; color: #c65a12; font-weight: 800; }
-h1 { margin: 0.15rem 0 0; }
-.intro { color: #5c6b7a; }
-
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 0.5rem;
-  margin: 1rem 0;
+h2 {
+  font-size: 1.2rem !important;
 }
 
-.kpis a,
-.cartao,
-.vazio {
-  border-radius: 18px;
-  background: #fff;
+.resposta {
+  padding: 0.8rem 1rem;
+  border-radius: var(--raio-campo);
+  background: var(--fundo-suave);
 }
 
-.kpis a {
-  display: grid;
-  min-height: 64px;
-  padding: 0.55rem 0.75rem;
-  color: inherit;
-  text-decoration: none;
-}
-
-.kpis a[aria-current="page"] { outline: 2px solid #e8772a; }
-
-.cartao,
-.vazio {
-  display: grid;
-  gap: 0.55rem;
-  margin-bottom: 0.85rem;
-  padding: 1rem;
-}
-
-.selo {
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: #f7f4ee;
-  font-weight: 800;
-}
-
-.botao,
-.linha,
-.aviso button {
-  min-height: 44px;
-  border: 0;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.botao,
-.aviso button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 1rem;
-  background: #e8772a;
-  color: #fff;
-  text-decoration: none;
-}
-
-.linha {
-  display: inline-flex;
-  align-items: center;
+.cartao > a {
   width: fit-content;
-  padding: 0 1rem;
-  background: transparent;
-  color: #0f6e6e;
-  text-decoration: none;
+  font-weight: 600;
 }
-
-.aviso { color: #9b2c2c; }
 </style>

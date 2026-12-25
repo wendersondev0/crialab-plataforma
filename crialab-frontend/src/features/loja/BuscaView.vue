@@ -1,134 +1,116 @@
 <template>
-  <div class="loja">
-    <main class="miolo">
-      <p v-if="carregando" class="aviso">Carregando a busca...</p>
-      <Message v-else-if="erro" severity="error" :closable="false">
-        {{ erro }}
-        <Button class="tentar" label="Tentar de novo" @click="carregar" />
-      </Message>
+  <div class="miolo">
+    <header class="cabeca-pagina">
+      <h1>{{ termoAplicado ? `Resultados para “${termoAplicado}”` : "Buscar peças" }}</h1>
+      <p v-if="dados" class="discreto" role="status">{{ dados.resumo }}</p>
+    </header>
 
-      <template v-else-if="dados">
-        <header class="cab">
-          <div>
-            <h1>Busca</h1>
-            <p>{{ dados.ajuda }}</p>
-          </div>
-          <p class="contagem">{{ dados.resumo }}</p>
-        </header>
+    <GradeCarregando v-if="carregando && !dados" texto="Carregando a busca..." />
+    <AvisoErro v-else-if="erro" :texto="erro" @tentar="carregar" />
 
-        <form class="painel" autocomplete="off" @submit.prevent="aplicar">
-          <p v-if="dados.mensagem" class="aviso-filtro" role="status">{{ dados.mensagem }}</p>
-          <label class="rotulo texto">
-            Texto
-            <span class="caixa">
+    <div v-else-if="dados" class="colunas">
+      <form autocomplete="off" @submit.prevent="aplicar">
+        <button class="botao-linha abrir-filtros" type="button" :aria-expanded="filtrosAbertos" aria-controls="filtros" @click="filtrosAbertos = !filtrosAbertos">
+          <SlidersHorizontal :size="20" aria-hidden="true" />{{ filtrosAbertos ? "Fechar filtros" : "Filtrar e ordenar" }}
+        </button>
+        <div id="filtros" class="filtros" :class="{ abertos: filtrosAbertos }">
+          <div ref="caixa" class="caixa">
+            <label class="campo">
+              Texto
               <input
                 v-model="termo"
                 type="search"
-                placeholder="Nome, material ou categoria"
+                placeholder="Nome, material ou tema"
                 autocomplete="off"
+                role="combobox"
                 aria-autocomplete="list"
                 :aria-expanded="sugestoes.length > 0"
                 aria-controls="sugestoes"
                 @input="agendarSugestoes"
                 @keydown.esc="fecharSugestoes"
               />
-              <div v-if="sugestoes.length" id="sugestoes" class="sugestoes">
-                <RouterLink v-for="s in sugestoes" :key="s.id" :to="`/produto/${s.id}`" @click="fecharSugestoes">
-                  <img v-if="s.foto" :src="caminhoMidia(s.foto)" alt="" />
-                  <span>
-                    <strong>{{ s.titulo }}</strong>
-                    <em>{{ moeda(s.preco) }}<template v-if="s.categoria"> · {{ s.categoria }}</template></em>
-                  </span>
-                </RouterLink>
-              </div>
-            </span>
+            </label>
+            <div v-if="sugestoes.length" id="sugestoes" class="sugestoes">
+              <RouterLink v-for="s in sugestoes" :key="s.id" :to="`/produto/${s.id}`" @click="fecharSugestoes">
+                <img :src="caminhoMidia(s.foto)" alt="" width="48" height="48" />
+                <span>
+                  <strong>{{ s.titulo }}</strong>
+                  <span class="discreto">{{ moeda(s.preco) }}<template v-if="s.categoria"> · {{ s.categoria }}</template></span>
+                </span>
+              </RouterLink>
+            </div>
+          </div>
+          <label class="campo">Ordenar por
+            <select v-model="ordem" @change="aplicar">
+              <option value="relevancia">Relevância</option>
+              <option value="preco">Menor preço</option>
+              <option value="preco-desc">Maior preço</option>
+              <option value="vendas">Mais vendidos</option>
+              <option value="novidade">Novidades</option>
+            </select>
           </label>
-
-          <div class="grade-form">
-            <label class="rotulo">Categoria
-              <select v-model="categoria">
-                <option value="">Todas</option>
-                <option v-for="c in dados.categorias" :key="c.id" :value="c.id">{{ c.nome }}</option>
-              </select>
-            </label>
-            <label class="rotulo">Preço mínimo
-              <input v-model="precoMin" type="text" inputmode="decimal" placeholder="0,00" />
-            </label>
-            <label class="rotulo">Preço máximo
-              <input v-model="precoMax" type="text" inputmode="decimal" placeholder="0,00" />
-            </label>
-            <label class="rotulo">Nota mínima
-              <select v-model="nota">
-                <option value="">Qualquer</option>
-                <option value="4">4 ou mais</option>
-                <option value="5">5</option>
-              </select>
-            </label>
-            <label class="rotulo">Ordenar
-              <select v-model="ordem">
-                <option value="relevancia">Relevância</option>
-                <option value="preco">Menor preço</option>
-                <option value="preco-desc">Maior preço</option>
-                <option value="vendas">Mais vendidos</option>
-                <option value="novidade">Novidades</option>
-              </select>
-            </label>
+          <label class="campo">Tema
+            <select v-model="categoria" @change="aplicar">
+              <option value="">Todos</option>
+              <option v-for="c in dados.categorias" :key="c.id" :value="c.id">{{ c.nome }}</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>Preço</legend>
+            <label><span class="so-leitor">Preço mínimo</span><input v-model="precoMin" type="text" inputmode="decimal" placeholder="De R$" /></label>
+            <label><span class="so-leitor">Preço máximo</span><input v-model="precoMax" type="text" inputmode="decimal" placeholder="Até R$" /></label>
+          </fieldset>
+          <label class="campo">Avaliação
+            <select v-model="nota" @change="aplicar">
+              <option value="">Qualquer nota</option>
+              <option value="4">4 estrelas ou mais</option>
+              <option value="5">5 estrelas</option>
+            </select>
+          </label>
+          <div>
+            <label class="marcar"><input v-model="freteGratis" type="checkbox" @change="aplicar" /> Frete grátis</label>
+            <label class="marcar"><input v-model="aVista" type="checkbox" @change="aplicar" /> Desconto à vista</label>
+            <label class="marcar"><input v-model="personalizavel" type="checkbox" @change="aplicar" /> Aceita personalização</label>
           </div>
+          <button class="botao" type="submit">Aplicar filtros</button>
+          <p class="discreto dica">Frete grátis a partir de {{ dados.freteGratisTexto }}.</p>
+        </div>
+      </form>
 
-          <div class="opcoes">
-            <p>Opções</p>
-            <label><input v-model="freteGratis" type="checkbox" /> Frete grátis</label>
-            <label><input v-model="aVista" type="checkbox" /> À vista</label>
-            <label><input v-model="personalizavel" type="checkbox" /> Personalizável</label>
-          </div>
-          <p class="dica">Frete grátis vale para peças a partir de {{ dados.freteGratisTexto }}.</p>
-          <div class="acoes">
-            <RouterLink v-if="dados.temFiltro" class="botao linha" to="/busca">Limpar</RouterLink>
-            <Button type="submit" label="Aplicar filtros" />
-          </div>
-        </form>
-
+      <div class="resultados" :class="{ atualizando: carregando }" :aria-busy="carregando">
+        <p v-if="dados.mensagem" class="aviso-erro" role="status">{{ dados.mensagem }}</p>
         <div v-if="dados.ativos.length" class="ativos" aria-label="Filtros aplicados">
-          <RouterLink
-            v-for="ativo in dados.ativos"
-            :key="ativo.rotulo"
-            class="chip"
-            :to="sem(ativo.remover)"
-            :aria-label="`Remover filtro ${ativo.rotulo}`"
-          >
-            {{ ativo.rotulo }} <span aria-hidden="true">×</span>
+          <RouterLink v-for="ativo in dados.ativos" :key="ativo.rotulo" :to="sem(ativo.remover)" :aria-label="`Remover filtro ${ativo.rotulo}`">
+            {{ ativo.rotulo }} <X :size="16" aria-hidden="true" />
           </RouterLink>
-          <RouterLink class="chip limpar" to="/busca">Limpar tudo</RouterLink>
+          <RouterLink class="limpar" to="/busca">Limpar tudo</RouterLink>
         </div>
-
-        <div v-if="!dados.resultados.length" class="vazio">
-          <img :src="mascote" alt="" width="120" height="120" />
-          <p>{{ dados.temFiltro ? "Nenhuma peça com esses filtros." : "A vitrine ainda não tem peças publicadas." }}</p>
-          <RouterLink v-if="dados.temFiltro" class="botao linha" to="/busca">Limpar filtros</RouterLink>
+        <EstadoVazio
+          v-if="!dados.resultados.length"
+          :titulo="dados.temFiltro ? 'Nenhuma peça com esses filtros' : 'A vitrine ainda não tem peças'"
+          texto="Tente outra palavra ou conte a sua ideia: a oficina cria sob medida."
+        >
+          <RouterLink v-if="dados.temFiltro" class="botao-linha" to="/busca">Limpar filtros</RouterLink>
+          <RouterLink class="botao" :to="{ path: '/produtos', query: { ModalidadeFiltro: 'personalizado' } }">Pedir sob medida</RouterLink>
+        </EstadoVazio>
+        <div v-else class="grade-pecas">
+          <CartaoProduto v-for="p in dados.resultados" :key="p.id" :peca="p" />
         </div>
-        <div v-else class="grade">
-          <RouterLink v-for="p in dados.resultados" :key="p.id" class="peca" :to="`/produto/${p.id}`">
-            <img :src="caminhoMidia(p.foto)" :alt="p.titulo" />
-            <p class="tag">{{ p.modalidadeNome }}</p>
-            <p class="tema">{{ p.categoriaNome }}</p>
-            <h3>{{ p.titulo }}</h3>
-            <p class="preco">{{ moeda(p.preco) }}</p>
-            <p v-if="p.modalidadeId === 'personalizado'" class="media">Preço médio · fecha no orçamento</p>
-            <p class="prazo">{{ textoPrazo({ ...p, maisVendido: false }) }}</p>
-          </RouterLink>
-        </div>
-      </template>
-    </main>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
-import Button from "primevue/button";
-import Message from "primevue/message";
+import { SlidersHorizontal, X } from "@lucide/vue";
+import AvisoErro from "./AvisoErro.vue";
+import CartaoProduto from "./CartaoProduto.vue";
+import EstadoVazio from "./EstadoVazio.vue";
+import GradeCarregando from "./GradeCarregando.vue";
 import { obterJson } from "../../shared/http";
-import { caminhoMidia, moeda, textoPrazo } from "./home";
+import { caminhoMidia, moeda } from "./home";
 
 interface Categoria {
   id: string;
@@ -186,7 +168,6 @@ interface BuscaDados {
   resultados: BuscaItem[];
 }
 
-const mascote = "/marca/mascote.png";
 const route = useRoute();
 const router = useRouter();
 const dados = ref<BuscaDados | null>(null);
@@ -202,6 +183,9 @@ const freteGratis = ref(false);
 const aVista = ref(false);
 const personalizavel = ref(false);
 const sugestoes = ref<Sugestao[]>([]);
+const filtrosAbertos = ref(false);
+const caixa = ref<HTMLElement | null>(null);
+const termoAplicado = computed(() => dados.value?.filtros.q ?? "");
 let timer = 0;
 
 function queryAtual(): Record<string, string> {
@@ -298,7 +282,7 @@ function fecharSugestoes() {
 
 function cliqueFora(evento: MouseEvent) {
   const alvo = evento.target;
-  if (alvo instanceof Node && !document.querySelector(".caixa")?.contains(alvo)) fecharSugestoes();
+  if (alvo instanceof Node && !caixa.value?.contains(alvo)) fecharSugestoes();
 }
 
 watch(() => route.query, () => void carregar());
@@ -313,62 +297,19 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.loja {
-  min-height: 100vh;
-  color: #1b2430;
-  background: #f7f4ee;
-  font-family: "Segoe UI", sans-serif;
-}
-
-.marca,
-.miolo {
-  width: min(1120px, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: 1.25rem 0 2.5rem;
-}
-
-.cab {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: end;
-  justify-content: space-between;
-}
-
-h1 {
-  margin: 0 0 0.25rem;
-}
-
-.painel,
-.vazio,
-.peca,
-.sugestoes a {
-  background: #fff;
-  border: 2px solid #eadfce;
-  border-radius: 16px;
-}
-
-.painel {
+.colunas,
+.filtros,
+form {
   display: grid;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  padding: 1rem;
+  gap: 1.1rem;
 }
 
-.rotulo,
-.opcoes label {
-  display: grid;
-  gap: 0.3rem;
-  font-weight: 700;
+.colunas {
+  gap: 1.5rem;
 }
 
-input,
-select {
-  min-height: 44px;
-  padding: 0.4rem 0.6rem;
-  border: 2px solid #eadfce;
-  border-radius: 12px;
-  font: inherit;
+.filtros:not(.abertos) {
+  display: none;
 }
 
 .caixa {
@@ -377,119 +318,114 @@ select {
 
 .sugestoes {
   position: absolute;
-  z-index: 2;
-  left: 0;
+  z-index: 5;
+  top: calc(100% + 0.35rem);
   right: 0;
+  left: 0;
   display: grid;
-  gap: 0.35rem;
-  margin-top: 0.35rem;
+  padding: 0.4rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: #fff;
+  box-shadow: var(--sombra);
 }
 
 .sugestoes a {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.7rem;
   align-items: center;
-  padding: 0.45rem;
-  color: inherit;
+  padding: 0.4rem;
+  border-radius: 8px;
+  color: var(--tinta);
+  line-height: 1.3;
   text-decoration: none;
 }
 
+.sugestoes a:hover {
+  background: var(--fundo-suave);
+}
+
 .sugestoes img {
-  width: 48px;
-  height: 48px;
+  flex: none;
   object-fit: cover;
   border-radius: 8px;
 }
 
-.sugestoes em {
+.sugestoes strong {
   display: block;
-  font-style: normal;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.grade-form,
-.grade,
-.opcoes,
-.ativos,
-.acoes {
+fieldset {
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.opcoes label {
-  grid-template-columns: auto 1fr;
-  align-items: center;
+legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.dica {
+  font-size: 0.9rem;
+}
+
+.resultados {
+  min-width: 0;
+  transition: opacity 0.2s;
+}
+
+.atualizando {
+  opacity: 0.5;
 }
 
 .ativos {
-  grid-auto-flow: column;
-  grid-auto-columns: max-content;
-  margin-top: 0.8rem;
-  overflow-x: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
 }
 
-.chip {
-  padding: 0.45rem 0.7rem;
+.ativos a {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
   border-radius: 999px;
-  background: #fff;
-  border: 2px solid #e8772a;
-  color: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.vazio {
-  margin-top: 1rem;
-  padding: 1rem;
-  text-align: center;
-}
-
-.grade {
-  grid-template-columns: 1fr;
-  margin-top: 1rem;
-}
-
-.peca {
-  padding: 0.9rem;
-  color: inherit;
+  background: var(--laranja-claro);
+  color: #8a3606;
+  font-weight: 600;
   text-decoration: none;
 }
 
-.peca img,
-.vazio img {
-  width: 100%;
-  max-width: 160px;
-  height: 140px;
-  object-fit: contain;
+.ativos .limpar {
+  background: transparent;
+  color: var(--verde);
 }
 
-.preco {
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-
-.tentar {
-  margin-left: 0.75rem;
-}
-
-@media (min-width: 700px) {
-  .grade-form {
-    grid-template-columns: repeat(2, 1fr);
+@media (min-width: 900px) {
+  .colunas {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
   }
 
-  .grade {
-    grid-template-columns: repeat(2, 1fr);
+  .abrir-filtros {
+    display: none;
   }
 
-  .opcoes {
-    grid-template-columns: repeat(3, max-content);
+  .filtros:not(.abertos) {
+    display: grid;
   }
-}
 
-@media (min-width: 1024px) {
-  .grade {
-    grid-template-columns: repeat(4, 1fr);
+  .resultados .grade-pecas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 </style>

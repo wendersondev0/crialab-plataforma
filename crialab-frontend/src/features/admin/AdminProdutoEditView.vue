@@ -334,7 +334,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.miolo { width: min(1100px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: "Segoe UI", sans-serif; }
+.miolo { width: min(1100px, calc(100% - 2rem)); margin: 0 auto; padding: 1.5rem 0 2.5rem; color: #1b2430; font-family: var(--fonte); }
 .grade { display: grid; grid-template-columns: 1fr 280px; gap: 1rem; align-items: start; }
 .cartao { display: grid; gap: 0.8rem; padding: 1rem; border-radius: 18px; background: #fff; }
 .campos, .fotos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 0.7rem; }

@@ -42,6 +42,8 @@ export interface DestaqueHome {
   prazoFim: string | null;
 }
 
+export type PecaCartao = Omit<DestaqueHome, "maisVendido" | "categoriaNome">;
+
 export interface DepoimentoHome {
   id: string;
   autor: string;
@@ -66,16 +68,14 @@ export interface HomeDados {
   parceiros: ParceiroHome[];
 }
 
-export function moeda(valor: number): string {
-  return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-}
+export { moeda } from "../../shared/formato";
 
-export function textoPrazo(item: DestaqueHome): string {
+export function textoPrazo(item: Pick<DestaqueHome, "prazoTipo" | "prazoDias" | "prazoInicio" | "prazoFim" | "freteGratis">): string {
   if (item.prazoTipo === "apos-orcamento") {
-    return `Prazo após orçamento · cerca de ${item.prazoDias} dias`;
+    return `Pronto em cerca de ${item.prazoDias} dias após o orçamento`;
   }
   if (!item.prazoInicio || !item.prazoFim) return "";
-  const prefixo = item.freteGratis ? "Entrega GRÁTIS: " : "Entrega: ";
+  const prefixo = item.freteGratis ? "Entrega grátis de " : "Entrega de ";
   return prefixo + faixa(item.prazoInicio, item.prazoFim);
 }
 
@@ -99,7 +99,7 @@ function mes(iso: string): string {
 }
 
 export function caminhoMidia(arquivo: string | null | undefined): string {
-  if (!arquivo) return "/marca/mascote.png";
+  if (!arquivo) return "/loja/mascote.webp";
   if (arquivo.startsWith("http") || arquivo.startsWith("/")) return arquivo;
   return `/${arquivo}`;
 }
